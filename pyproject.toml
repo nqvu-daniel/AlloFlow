@@ -87,7 +87,7 @@ Repository = "https://github.com/AlloFlow/alloflow"
 Issues = "https://github.com/AlloFlow/alloflow/issues"
 
 [project.scripts]
-alloflow = "alloflow.cli:main"
+alloflow = "alloflow_impl.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["."]

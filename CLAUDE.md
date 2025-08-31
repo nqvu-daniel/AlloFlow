@@ -4,101 +4,130 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-AlloFlow is a dual-mode computational framework for allosteric and cryptic pocket discovery in proteins. It combines ensemble generation with machine learning to predict allosteric sites through two complementary approaches:
+AlloFlow is a computational framework for allosteric and cryptic pocket discovery in proteins. The project is currently in development phase, building enhanced capabilities on top of DeepAllo's proven baseline (89.66% F1 score).
 
-- **AlloFlow-Lite**: Fast screening using Normal Mode Analysis (NMA) and Perturbation Response Scanning (PRS) with ProDy
-- **AlloFlow-Full**: High-accuracy predictions using flow-matched conformational sampling (P2DFlow/AlphaFlow)
+**Current Status**: The repository contains a scaffold implementation and a detailed implementation plan (`IMPLEMENTATION_PLAN.md`) that builds AlloFlow as an enhanced wrapper around DeepAllo rather than from scratch.
 
-This is a **research science project** with strict integrity requirements - no fallbacks, cherry-picking, or silent deviations are permitted.
+## Implementation Strategy
 
-## Architecture
+### Core Philosophy
+- **Build on DeepAllo**: Use working DeepAllo baseline (`vendor/deepallo-main/`) as foundation
+- **Add Enhancements**: Ensemble dynamics (ProDy NMA) + topological features (persistence diagrams) 
+- **Modular Design**: Clean separation between baseline and new contributions
+- **Research Integrity**: No fallbacks, transparent methodology, calibrated probabilities
 
-### Core Components
-- `alloflow_lite/` - Fast NMA/PRS-based ensemble generation and pocket analysis
-- `alloflow_full/` - Advanced flow-matching ensemble generation for high accuracy
-- `datasets/` - Target curation, splits, and leakage control
-- `evals/` - Evaluation protocols, metrics, and baseline comparisons
-- `third_party/` - External tool integration with license management
-- `docs/` - Research protocols, limitations, and reproducibility documentation
-- `ci/` - Continuous integration with gold set validation
-- `scripts/` - Helper utilities for pipeline execution
+### Architecture Overview
 
-### Key Python Modules
-- `ensemble_nma.py` - ProDy-based normal mode analysis and conformational sampling
-- `pocketing_fpocket.py` - fpocket integration for cavity detection across ensembles
-- `plm_features.py` - Protein language model (ESM-2/ProtT5) feature extraction
-- `pipeline.py` - Main prediction pipeline coordinating all components
-- `model.py` - XGBoost/LightGBM classifier with calibration
-- `calibration.py` - Temperature scaling for probability calibration
-- `generator_wrapper.py` - Interface for flow-matching models (P2DFlow/AlphaFlow)
-- `sanity_checks.py` - Quality control for generated ensembles
+```
+Enhanced AlloFlow Pipeline:
+PDB → NMA Ensemble → DeepAllo (on each conformer) → 
+      Persistence Features → Enhanced Prediction → Calibration → Results
+```
+
+## Current Repository Structure
+
+### Working Components
+- **`vendor/deepallo-main/`** - Functional DeepAllo implementation (AGPL-3.0)
+- **`IMPLEMENTATION_PLAN.md`** - Detailed 6-day implementation roadmap
+- **`alloflow/`** - Reference scaffold (not executable)
+- **`docs/`** - Architecture and integration documentation
+
+### Development Commands
+
+```bash
+# Test DeepAllo baseline (required first step)
+cd vendor/deepallo-main/
+python inference.py
+
+# Install development dependencies
+pip install -e ".[dev]"
+
+# Run tests (when implemented)
+pytest tests/
+
+# Code formatting
+black alloflow/
+isort alloflow/
+
+# Type checking
+mypy alloflow/
+
+# Linting
+flake8 alloflow/
+```
+
+### Implementation Timeline (from IMPLEMENTATION_PLAN.md)
+
+**Phase 1** (Day 1): DeepAllo validation and setup
+**Phase 2** (Days 2-3): Core components - NMA ensemble, persistence features, calibration  
+**Phase 3** (Day 4): Integration pipeline in `alloflow_impl/`
+**Phase 4** (Day 5): Enhanced model training
+**Phase 5** (Day 6): Comparative evaluation
+
+## Key Dependencies and Tools
+
+### Required for Implementation
+- **ProDy** (MIT) - NMA ensemble generation: `pip install prody`
+- **GUDHI/Ripser** - Persistence diagrams: `pip install gudhi ripser`  
+- **DeepAllo requirements** - Already in `vendor/deepallo-main/requirements.txt`
+
+### DeepAllo Integration
+- **License**: AGPL-3.0 (containerized/subprocess only, never vendored)
+- **Models**: Downloads from HuggingFace (`cosbi-ku/deepallo-mtl`)
+- **Usage**: Wrapper approach preserves original code
+
+### File Locations for New Implementation
+- Create: `alloflow_impl/` (new implementation directory)
+- Reference: `alloflow/` (scaffold for interfaces and structure)
+- Config: `config/lite_config.yaml` (configuration templates)
 
 ## Research Integrity Requirements
 
-**Critical**: This project follows strict research integrity protocols defined in `docs/INTEGRITY_CHARTER.md`:
+**Critical**: This project follows strict research integrity protocols:
 
 1. **No fallbacks** - Report failures, don't swap metrics post-hoc
-2. **Transparent splits** - Protein-wise grouping, family-wise holdouts (≤40% identity)
+2. **Transparent splits** - Protein-wise grouping, family-wise holdouts (≤40% identity)  
 3. **Calibration mandatory** - Report ECE/Brier + reliability diagrams
 4. **Reproducibility** - Pin environments, seeds, third-party versions
-5. **License compliance** - See `third_party/VENDORING_POLICY.md`
+5. **License compliance** - DeepAllo (AGPL) containerized, never vendored
 6. **Negative results** - Document and publish failures with equal prominence
 
-## Development Workflow
+## Core Implementation Files
 
-### Implementation Order
-1. **Lite Track First** - Complete AlloFlow-Lite before attempting Full mode
-2. **Pre-register protocols** - Update `docs/PROTOCOLS.md` before major changes
-3. **Validate on gold set** - Use 3-protein CI test set for rapid validation
-4. **Family-wise evaluation** - Final metrics require remote homology holdouts
+### Planned Structure (alloflow_impl/)
+Based on IMPLEMENTATION_PLAN.md, the new implementation will consist of:
 
-### Key Dependencies
-- **ProDy** (MIT) - Normal mode analysis and perturbation response
-- **fpocket** (MIT) - Pocket detection across conformational ensembles
-- **ESM-2/ProtT5** - Protein language model embeddings
-- **XGBoost/LightGBM** - Calibrated classification
-- **P2DFlow/AlphaFlow** - Flow-matching ensemble generation (Full mode only)
+- **`ensemble_generator.py`** (~100 lines) - ProDy NMA wrapper
+- **`deepallo_wrapper.py`** (~150 lines) - DeepAllo integration  
+- **`persistence_features.py`** (~100 lines) - Topological features
+- **`calibration.py`** (~50 lines) - Temperature scaling
+- **`enhanced_pipeline.py`** (~150 lines) - Main orchestration
 
-### License Considerations
-- **GPL tools** (e.g., DeepAllo) must be containerized/subprocess - never vendor into permissive repo
-- Pin exact versions/commits in `third_party/README.md`
-- Store license texts in `third_party/licenses/NOTICE`
+### Scaffold Reference (Archived)
+The original scaffold has been archived but provides useful patterns:
 
-## Evaluation Standards
+- **`archive/scaffold_reference/`** - Archived original scaffold
+- **`useful_stuff_from_old_scaffold.md`** - Mining guide for useful patterns
+- **Key Data Structures**: Protein, Ensemble, FeatureMatrix classes with validation
+- **Patterns**: Base classes, async patterns, validation logic
 
-### Required Metrics
-- **Performance**: AUPR, ROC-AUC, Top-k@{1,3}, cryptic-recall@fixed-FP
-- **Calibration**: ECE (Expected Calibration Error), Brier score, reliability diagrams
-- **Computational**: Wall-clock time, GPU-hours
+### Target Evaluation Metrics
+- **F1 Score**: Target 91%+ (vs DeepAllo's 89.66%)
+- **Cryptic Recall**: Find ≥1 cryptic site missed by DeepAllo
+- **ECE**: < 0.10 (well-calibrated probabilities)
+- **Runtime**: < 5 minutes per protein (acceptable for drug discovery)
 
-### Baseline Comparisons
-- Single-structure fpocket and P2Rank
-- PASSerRank (allosteric prediction)
-- PocketMiner (cryptic pocket detection)
+## Documentation and Architecture
 
-### Acceptance Criteria
-- **Lite**: Improve Top-k hit-rate over baselines on ≥2/3 canonical cryptic targets
-- **Full**: Demonstrate cryptic-recall improvement over Lite on at least one target
-- **Calibration**: ECE < 0.10 on holdout set
-- **Reproducibility**: `make eval-lite` runs end-to-end in Docker
+### Key Documentation Files
+- **`docs/AlloFlow_Architecture.md`** - Comprehensive beginner's guide
+- **`docs/DEEPALLO_INTEGRATION.md`** - Detailed DeepAllo integration
+- **`IMPLEMENTATION_PLAN.md`** - Complete development roadmap
+- **`docs/INTEGRITY_CHARTER.md`** - Research integrity protocols
 
-## Target Proteins
-Initial evaluation focuses on well-characterized cryptic/allosteric systems:
-- PTP1B (cryptic pocket in cosolvent MD)
-- SARS-CoV-2 Main Protease (Mpro) - lateral pocket dynamics  
-- β2-adrenergic receptor - ligand-induced allosteric pockets
-
-See `datasets/targets.yaml` for complete target specifications.
-
-## File Naming Conventions
-- Configuration files: `configs/*.yaml`
-- Results: `results/figures/`, `results/tables/`, `results/checkpoints/`
-- Documentation: `docs/METHODS_LITE.md`, `docs/METHODS_FULL.md`
-- CI validation: `ci/goldset_design.md`
-
-## Important Notes
-- This is a **text-only scaffold** - no executable code exists yet
-- All implementations must follow pre-registered protocols in `docs/PROTOCOLS.md`
-- Any deviations from planned methods must be documented with timestamps and rationale
-- Focus on scientific rigor over performance optimization
-- fetch online sources to confirm. use mcp if needed
+### Important Notes
+- **Original scaffold** archived to `archive/scaffold_reference/` - mine for patterns
+- **Implementation focus**: Build working system in `alloflow_impl/`
+- **DeepAllo baseline**: Test in `vendor/deepallo-main/` first
+- **Research paper**: Available in `research_paper/alloflow.md`
+- **Mining guide**: `useful_stuff_from_old_scaffold.md` catalogs valuable patterns
