@@ -1,0 +1,35 @@
+# Development environment configuration
+# Extends lite_config.yaml with development-specific settings
+
+mode: lite
+
+# Development-friendly timeouts
+max_runtime: 120  # Shorter for faster iteration
+timeout_buffer: 1.1
+
+# Smaller ensemble for faster testing
+n_conformers: 10
+
+# Enable all debugging features
+log_level: DEBUG
+enable_profiling: true
+enable_monitoring: true
+
+# Local services
+redis_url: redis://localhost:6379/2
+postgres_url: postgresql://localhost:5432/alloflow_dev
+
+# Relaxed caching for development
+ensemble_cache_ttl: 600   # 10 minutes
+feature_cache_ttl: 1200   # 20 minutes
+
+# Development data paths
+model_dir: dev_models/
+data_dir: dev_data/
+cache_dir: dev_cache/
+
+# Allow non-pinned versions for development
+pin_versions: false
+
+# Test with different random seeds
+random_seed: null

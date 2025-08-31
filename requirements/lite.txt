@@ -1,0 +1,26 @@
+# AlloFlow-Lite specific dependencies (CPU-only)
+-r base.txt
+
+# Structural biology and NMA
+prody>=2.4.0,<3.0.0
+biopython>=1.79,<2.0.0
+
+# Machine learning
+xgboost>=1.6.0,<2.0.0
+lightgbm>=3.3.0,<5.0.0
+
+# Pocket detection
+fpocket>=4.0.0  # Will need to be installed separately
+
+# Protein language models (CPU inference)
+transformers>=4.21.0,<5.0.0
+tokenizers>=0.13.0,<1.0.0
+
+# Feature extraction and analysis
+networkx>=2.8.0,<4.0.0
+persim>=0.3.0  # For persistent homology
+ripser>=0.6.0
+
+# Optimization and numerical methods
+cvxpy>=1.2.0,<2.0.0
+numba>=0.56.0,<1.0.0
