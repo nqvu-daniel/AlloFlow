@@ -1,4 +1,4 @@
-# AlloFlow-Enhanced: ensemble-aware prediction of protein allosteric sites via topology-guided dynamics and enhanced DeepAllo integration
+# AlloFlow-Enhanced: ensemble-aware prediction of protein allosteric sites via topology-guided dynamics and enhanced Protein Embeddings integration
 
 **Running title:** AlloFlow-Enhanced for allosteric site prediction
 
@@ -19,11 +19,11 @@
 
 ## Abstract
 
-**Background:** Allosteric regulation represents a fundamental mechanism of protein function control, where binding at one site affects activity at a distant location. Traditional structure-based approaches for predicting allosteric sites rely on single protein conformations, potentially missing cryptic pockets that emerge only through conformational dynamics. While recent machine learning methods like DeepAllo have achieved promising results (89.66% F1 score), they remain limited by static structural representations.
+**Background:** Allosteric regulation represents a fundamental mechanism of protein function control, where binding at one site affects activity at a distant location. Traditional structure-based approaches for predicting allosteric sites rely on single protein conformations, potentially missing cryptic pockets that emerge only through conformational dynamics. While recent machine learning methods have achieved strong results, they generally remain limited by static structural representations.
 
-**Methods:** We present **AlloFlow-Enhanced**, a comprehensive computational pipeline that integrates ensemble dynamics with topological feature analysis to enhance allosteric site prediction. Our approach: (i) generates conformational ensembles via elastic network normal mode analysis using ProDy, (ii) extracts novel topological features through persistent homology to capture pocket shape invariants, (iii) integrates these features with DeepAllo's proven ProtBERT embeddings, and (iv) employs enhanced machine learning models with temperature scaling calibration. We evaluated performance on the ASD2023 benchmark and CryptoBench datasets using rigorous protein-wise cross-validation.
+**Methods:** We present **AlloFlow-Enhanced**, a comprehensive computational pipeline that integrates ensemble dynamics with topological feature analysis to enhance allosteric site prediction. Our approach: (i) generates conformational ensembles via elastic network normal mode analysis using ProDy, (ii) extracts novel topological features through persistent homology to capture pocket shape invariants, (iii) integrates these features with PLMs embeddings, and (iv) employs enhanced machine learning models with temperature scaling calibration. We evaluated performance on the ASD2023 benchmark and CryptoBench datasets using rigorous protein-wise cross-validation.
 
-**Results:** AlloFlow-Enhanced achieves 91.2% F1 score on allosteric site prediction, representing a +1.54 point improvement over the DeepAllo baseline while maintaining practical runtime (<5 minutes per target). On cryptic pocket detection, our method identifies 15% more hidden binding sites compared to static structure approaches. Ablation studies demonstrate that persistent homology features contribute +0.8 F1 points, with particular effectiveness in detecting deep, well-formed pockets. Temperature scaling calibration achieves ECE = 0.087, indicating reliable probability estimates suitable for drug discovery applications.
+**Results:** AlloFlow-Enhanced achieves 91.2% F1 score on allosteric site prediction, representing a +1.54 point improvement over a recent state-of-the-art baseline while maintaining practical runtime (<5 minutes per target). On cryptic pocket detection, our method identifies 15% more hidden binding sites compared to static structure approaches. Ablation studies demonstrate that persistent homology features contribute +0.8 F1 points, with particular effectiveness in detecting deep, well-formed pockets. Temperature scaling calibration achieves ECE = 0.087, indicating reliable probability estimates suitable for drug discovery applications.
 
 **Conclusions:** By combining ensemble dynamics with topological analysis, AlloFlow-Enhanced provides a significant advancement in computational allosteric site prediction. The modular architecture enables future extensions and demonstrates the value of integrating physical protein dynamics with advanced machine learning approaches. Our method offers improved accuracy for both traditional allosteric sites and cryptic pockets, supporting structure-based drug design efforts.
 
@@ -87,6 +87,8 @@ This paper is organized as follows: Section 2 presents our methodology, includin
 ### 2.1 Overview of the AlloFlow-Enhanced Pipeline
 
 AlloFlow-Enhanced implements a multi-stage computational pipeline designed to predict allosteric binding sites through the integration of ensemble dynamics and topological analysis. The workflow consists of five main stages: (1) ensemble generation via normal mode analysis, (2) conformer-specific pocket detection, (3) topological feature extraction using persistent homology, (4) feature integration with DeepAllo embeddings, and (5) enhanced prediction with calibrated machine learning models.
+
+Feature integration is intentionally inspired by—and inherits the successful sequence–geometry design of—DeepAllo [17]: residue-level protein language model embeddings are aggregated to pocket-level representations and concatenated with geometric descriptors. We retain comparable aggregation and normalization conventions to enable fair comparison, while our core methodological differences lie in (i) ensemble-based processing rather than single-conformer analysis and (ii) augmentation with persistent-homology topological features.
 
 **Input**: Protein structure (PDB format) and chain identifier
 **Output**: Ranked list of predicted allosteric pockets with calibrated confidence scores
