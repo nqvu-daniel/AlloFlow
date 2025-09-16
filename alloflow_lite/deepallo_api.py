@@ -1,0 +1,454 @@
+import argparse
+import json
+import math
+import os
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+
+# Ensure vendored DeepAllo utils are importable without modifying vendor code
+_PKG_ROOT = Path(__file__).resolve().parent
+_REPO_ROOT = _PKG_ROOT.parent
+_VENDOR_ROOT = (_REPO_ROOT / "vendor" / "deepallo-main").resolve()
+if str(_VENDOR_ROOT) not in sys.path:
+    sys.path.insert(0, str(_VENDOR_ROOT))
+
+# Delayed imports for heavy deps to keep import time light
+from utils.extract_sequence import extract_sequence  # type: ignore
+from utils.pocket_feature import pocket_feature  # type: ignore
+from utils.sequence_indices import sequence_indices  # type: ignore
+from utils.pocket_coordinates import pocket_coordinates  # type: ignore
+
+
+@dataclass
+class DeepAlloPaths:
+    models_deepallo: Path = _REPO_ROOT / "models" / "deepallo"
+    models_autogluon: Path = _REPO_ROOT / "models" / "autogluon"
+    cache_dir: Path = _REPO_ROOT / ".cache" / "alloflow_lite"
+
+
+@dataclass
+class PredictConfig:
+    chain_id: str
+    device: Optional[str] = None  # "cuda:0" or "cpu"; autodetect if None
+    fpocket_bin: str = "fpocket"
+    keep_fpocket_output: bool = True
+    # When True, do not attempt network downloads; require files locally
+    local_files_only: bool = False
+    # Allow overriding HF repos if needed
+    hf_repo_mtl: str = "cosbi-ku/deepallo-mtl"
+    hf_mtl_filename: str = "prot-bert-deepallo-mtl.bin"
+    hf_repo_automl: str = "cosbi-ku/deepallo-automl"
+    # For vendor mapping: RCSB mmCIF lookups require PDB ID, not local filename
+    mapping_pdb_id: Optional[str] = None
+
+
+def _ensure_dirs(paths: DeepAlloPaths) -> None:
+    paths.models_deepallo.mkdir(parents=True, exist_ok=True)
+    paths.models_autogluon.mkdir(parents=True, exist_ok=True)
+    paths.cache_dir.mkdir(parents=True, exist_ok=True)
+
+
+def _select_device(preferred: Optional[str]) -> str:
+    # Lazy import torch to avoid overhead on import
+    import torch  # type: ignore
+
+    if preferred:
+        return preferred
+    return "cuda:0" if torch.cuda.is_available() else "cpu"
+
+
+def _download_models(paths: DeepAlloPaths, cfg: PredictConfig) -> Tuple[Path, Path]:
+    """Download MTL weights and AutoGluon snapshot via HF Hub if needed.
+
+    Returns (mtl_weights_path, automl_dir).
+    """
+    from huggingface_hub import hf_hub_download, snapshot_download  # type: ignore
+
+    mtl_path = Path(
+        hf_hub_download(
+            repo_id=cfg.hf_repo_mtl,
+            filename=cfg.hf_mtl_filename,
+            local_dir=str(paths.models_deepallo),
+            local_files_only=cfg.local_files_only,
+        )
+    )
+    automl_dir = Path(
+        snapshot_download(
+            repo_id=cfg.hf_repo_automl,
+            local_dir=str(paths.models_autogluon),
+            local_files_only=cfg.local_files_only,
+            local_dir_use_symlinks=False,
+            resume_download=True,
+        )
+    )
+    return mtl_path, automl_dir
+
+
+def _run_fpocket(pdb_path: Path, chain_id: str, fpocket_bin: str, out_root: Path) -> Path:
+    """Run fpocket to generate pockets for given PDB and chain.
+
+    fpocket creates a "<pdb_basename>_out" folder next to the PDB by default.
+    We move/rename it into `out_root` for isolation.
+    Returns the final pocket directory path (ending with "_out").
+    """
+    import shutil
+    import subprocess
+
+    out_root.mkdir(parents=True, exist_ok=True)
+    pdb_path = pdb_path.resolve()
+    workdir = pdb_path.parent
+    pdb_basename = pdb_path.stem
+
+    # Run fpocket in-place; restrict to chain
+    subprocess.run(
+        [fpocket_bin, "-f", str(pdb_path), "-k", chain_id],
+        check=True,
+        cwd=str(workdir),
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+    )
+
+    produced_dir = workdir / f"{pdb_basename}_out"
+    if not produced_dir.exists():
+        raise RuntimeError("fpocket did not produce expected output directory.")
+
+    final_dir = out_root / produced_dir.name
+    if final_dir.exists():
+        shutil.rmtree(final_dir)
+    shutil.move(str(produced_dir), str(out_root))
+    return final_dir
+
+
+def _ensure_fpocket(fpocket_bin: str) -> None:
+    import shutil
+
+    if shutil.which(fpocket_bin) is None:
+        raise RuntimeError(
+            "fpocket binary not found in PATH. Install via conda-forge:\n"
+            "  conda config --add channels conda-forge\n"
+            "  conda install fpocket"
+        )
+
+
+def _get_fpocket_version(fpocket_bin: str) -> str:
+    import subprocess
+
+    try:
+        proc = subprocess.run(
+            [fpocket_bin, "-V"],
+            check=False,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+        )
+        out = (proc.stdout or "").strip()
+        if out:
+            return out.splitlines()[0]
+    except Exception:
+        pass
+
+    try:
+        proc = subprocess.run(
+            [fpocket_bin, "-h"],
+            check=False,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+        )
+        out = (proc.stdout or "").strip()
+        for line in out.splitlines():
+            if line.lower().startswith("fpocket") or "FPOCKET" in line.upper():
+                return line.strip()
+    except Exception:
+        pass
+
+    return ""
+
+
+def _list_pocket_files(pocket_dir: Path) -> List[Path]:
+    pockets = sorted(pocket_dir.glob("pockets/*.pdb"), key=_pocket_index_from_name)
+    return pockets
+
+
+def _pocket_index_from_name(pocket_pdb_path: Path) -> int:
+    name = pocket_pdb_path.name  # e.g., "pocket1_atm.pdb"
+    try:
+        return int(name.split("pocket")[-1].split("_")[0])
+    except Exception:
+        return 10**9  # send malformed names to end
+
+
+def _parse_pocket_residue_indices(pocket_pdb_paths: List[Path]) -> List[List[str]]:
+    residue_indices: List[List[str]] = []
+    for p in pocket_pdb_paths:
+        res_set = set()
+        with p.open("r") as fh:
+            for line in fh:
+                if line.startswith("ATOM"):
+                    res_index = line[22:26].strip()
+                    res_set.add(res_index)
+        if res_set:
+            def _sort_key(x: str) -> tuple:
+                digits = "".join(ch for ch in x if ch.isdigit())
+                num = int(digits) if digits else 999999
+                suffix = x[len(digits):] if digits and x.startswith(digits) else x
+                return (num, suffix)
+
+            residue_indices.append(sorted(res_set, key=_sort_key))
+    return residue_indices
+
+
+def _pocket_centroid_and_size(pocket_pdb_path: Path) -> Tuple[Optional[Tuple[float, float, float]], int]:
+    cnt = 0
+    sx = sy = sz = 0.0
+    with pocket_pdb_path.open("r") as fh:
+        for line in fh:
+            if line.startswith("ATOM"):
+                cnt += 1
+                sx += float(line[30:38])
+                sy += float(line[38:46])
+                sz += float(line[46:54])
+    if cnt == 0:
+        return None, 0
+    return (sx / cnt, sy / cnt, sz / cnt), cnt
+
+
+def _build_encoder_and_tokenizer(device: str, mtl_weights_path: Path):
+    import torch  # type: ignore
+    import torch.nn as nn  # type: ignore
+    from transformers import AutoModel, BertTokenizer  # type: ignore
+
+    class MultiTaskModel(nn.Module):
+        def __init__(self, model_name: str, num_labels_task1: int, num_labels_task2: int):
+            super().__init__()
+            self.encoder = AutoModel.from_pretrained(model_name)
+            self.head1 = nn.Linear(self.encoder.config.hidden_size, num_labels_task1)
+            self.head2 = nn.Linear(self.encoder.config.hidden_size, num_labels_task2)
+
+        def forward(self, input1=None, input2=None):
+            output1 = output2 = None
+            enc1 = enc2 = None
+            if input1 is not None:
+                enc1 = self.encoder(**input1).last_hidden_state
+                output1 = self.head1(enc1)
+            if input2 is not None:
+                enc2 = self.encoder(**input2).last_hidden_state
+                output2 = self.head2(enc2)
+            return (output1, output2), (enc1, enc2)
+
+    tokenizer = BertTokenizer.from_pretrained("Rostlab/prot_bert_bfd", do_lower_case=False)
+    model = MultiTaskModel("Rostlab/prot_bert_bfd", 2, 3)
+    state_dict = torch.load(str(mtl_weights_path), map_location=device)
+    model.load_state_dict(state_dict)
+    model = model.to(device)
+    model.eval()
+    return model, tokenizer
+
+
+def _embed_sequence_pockets(
+    sequence: str,
+    pockets_residue_indices: List[List[str]],
+    seq_indices_map: Dict[str, int],
+    device: str,
+    mtl_weights_path: Path,
+) -> List[List[Any]]:
+    import numpy as np  # type: ignore
+    import torch  # type: ignore
+
+    model, tokenizer = _build_encoder_and_tokenizer(device, mtl_weights_path)
+    poc_res_emb: List[List[Any]] = []
+
+    with torch.no_grad():
+        seq = " ".join(sequence)
+        encoding = tokenizer.batch_encode_plus([seq], add_special_tokens=True, padding="max_length")
+        input_ids = torch.tensor(encoding["input_ids"]).to(device)
+        attention_mask = torch.tensor(encoding["attention_mask"]).to(device)
+        inputs = {"input_ids": input_ids, "attention_mask": attention_mask}
+        _, (last_hidden_state, _) = model(input1=inputs)
+        embedding = last_hidden_state.cpu().numpy()
+
+        seq_len = int((attention_mask[0] == 1).sum())
+        token_emb = embedding[0][1 : seq_len - 1]
+
+        for residues in pockets_residue_indices:
+            cur_poc_emb: List[Any] = []
+            add_pocket = True
+            for res_idx in residues:
+                if res_idx not in seq_indices_map:
+                    add_pocket = False
+                    break
+                token = token_emb[seq_indices_map[res_idx]]
+                cur_poc_emb.append(token)
+            if add_pocket and len(cur_poc_emb) > 0:
+                poc_res_emb.append(cur_poc_emb)
+
+    # free GPU memory proactively
+    del model
+    try:
+        import torch  # type: ignore
+
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+    except Exception:
+        pass
+
+    return poc_res_emb
+
+
+def _build_tabular_features(
+    poc_res_emb: List[List[Any]],
+    pocket_coords: List[List[Any]],
+    pocket_features_vec: List[List[float]],
+):
+    import numpy as np  # type: ignore
+
+    X = []
+    for i in range(min(len(poc_res_emb), len(pocket_coords))):
+        seq_embs = []
+        for j in range(min(len(poc_res_emb[i]), len(pocket_coords[i]))):
+            seq_embs.append(poc_res_emb[i][j])
+        if not seq_embs:
+            continue
+        seq_emb = np.array(seq_embs).mean(axis=0)
+        poc = pocket_features_vec[i]
+        X.append(np.concatenate((seq_emb, poc)))
+    return X
+
+
+def _predict_probas_ag(X: List[Any], automl_dir: Path) -> List[float]:
+    import numpy as np  # type: ignore
+    from autogluon.tabular import TabularDataset, TabularPredictor  # type: ignore
+
+    X_np = np.array(X)
+    if X_np.size == 0:
+        return []
+    test_data = TabularDataset(X_np)
+    test_data.columns = [str(i) for i in range(1, X_np.shape[1] + 1)]
+    predictor = TabularPredictor.load(str(automl_dir))
+    y_pred = predictor.predict_proba(test_data).to_numpy()[:, 1]
+    return [float(x) for x in y_pred]
+
+
+def predict_all_pockets(
+    pdb_path: str,
+    chain_id: str,
+    *,
+    cfg: Optional[PredictConfig] = None,
+    paths: Optional[DeepAlloPaths] = None,
+) -> Dict[str, Any]:
+    """Run the DeepAllo baseline end-to-end and return a full pocket list.
+
+    Returns a dictionary with keys:
+    - pockets: list of {index, probability, residue_indices, centroid, size_atoms}
+    - meta: info about sequence length, pocket_count, paths used
+    """
+    pdb_path_obj = Path(pdb_path).resolve()
+    if paths is None:
+        paths = DeepAlloPaths()
+    if cfg is None:
+        cfg = PredictConfig(chain_id=chain_id)
+    _ensure_dirs(paths)
+
+    device = _select_device(cfg.device)
+    mtl_weights_path, automl_dir = _download_models(paths, cfg)
+
+    # Prepare fpocket output directory inside cache
+    fpocket_root = paths.cache_dir / "fpocket"
+    fpocket_root.mkdir(parents=True, exist_ok=True)
+    _ensure_fpocket(cfg.fpocket_bin)
+    fpocket_version = _get_fpocket_version(cfg.fpocket_bin)
+    pocket_dir = _run_fpocket(pdb_path_obj, chain_id, cfg.fpocket_bin, fpocket_root)
+
+    # Enumerate pockets and features
+    pocket_pdb_paths = _list_pocket_files(pocket_dir)
+    if len(pocket_pdb_paths) <= 2:
+        raise RuntimeError("Too few pockets extracted (<=2).")
+
+    residue_indices = _parse_pocket_residue_indices(pocket_pdb_paths)
+    # fpocket info.txt
+    info_path = pocket_dir / f"{pdb_path_obj.stem}_info.txt"
+    pocket_feats = pocket_feature(str(info_path))
+
+    # Sequence and mapping
+    sequence = extract_sequence(str(pdb_path_obj), chain_id)
+    if len(sequence) <= 10:
+        raise RuntimeError("Sequence is too short.")
+    mapping_id = cfg.mapping_pdb_id or pdb_path_obj.stem
+    seq_indices_map = sequence_indices(mapping_id, chain_id)
+
+    # Coordinates (used to align lengths like vendor pipeline)
+    pocket_coord = pocket_coordinates(
+        str(pdb_path_obj), str(pocket_dir / "pockets"), pdb_path_obj.stem, chain_id, residue_indices
+    )
+
+    # PLM embeddings aggregated per pocket
+    poc_res_emb = _embed_sequence_pockets(sequence, residue_indices, seq_indices_map, device, mtl_weights_path)
+    X_tab = _build_tabular_features(poc_res_emb, pocket_coord, pocket_feats)
+    probs = _predict_probas_ag(X_tab, automl_dir)
+
+    # Build outputs aligned with pocket indices list
+    results = []
+    for idx, pocket_path in enumerate(pocket_pdb_paths[: len(probs)]):
+        centroid, size_atoms = _pocket_centroid_and_size(pocket_path)
+        results.append(
+            {
+                "index": _pocket_index_from_name(pocket_path),
+                "probability": float(probs[idx]),
+                "residue_indices": residue_indices[idx],
+                "centroid": list(centroid) if centroid else None,
+                "size_atoms": int(size_atoms),
+                "pocket_file": str(pocket_path),
+            }
+        )
+
+    # Sort by probability desc for convenience; preserve full vector
+    results_sorted = sorted(results, key=lambda x: x["probability"], reverse=True)
+
+    return {
+        "pockets": results_sorted,
+        "meta": {
+            "sequence_length": len(sequence),
+            "pocket_count": len(results_sorted),
+            "device": device,
+            "fpocket_bin": cfg.fpocket_bin,
+            "fpocket_version": fpocket_version,
+            "fpocket_dir": str(pocket_dir),
+            "mtl_weights": str(mtl_weights_path),
+            "automl_dir": str(automl_dir),
+        },
+    }
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    parser = argparse.ArgumentParser(description="DeepAllo full pocket prediction (JSON)")
+    parser.add_argument("--pdb", required=True, help="Path to PDB file")
+    parser.add_argument("--chain", required=True, help="Chain ID (e.g., A)")
+    parser.add_argument("--out", required=False, help="Write JSON result to this path")
+    parser.add_argument("--cpu", action="store_true", help="Force CPU device")
+    parser.add_argument("--local", action="store_true", help="Require local HF files only (no download)")
+    args = parser.parse_args(argv)
+
+    cfg = PredictConfig(
+        chain_id=args.chain,
+        device="cpu" if args.cpu else None,
+        local_files_only=args.local,
+    )
+    try:
+        result = predict_all_pockets(args.pdb, args.chain, cfg=cfg)
+    except Exception as e:
+        sys.stderr.write(f"Error: {e}\n")
+        return 2
+
+    text = json.dumps(result, indent=2)
+    if args.out:
+        Path(args.out).write_text(text)
+    else:
+        print(text)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,5 +1,7 @@
 # THIRD-PARTY LICENSES (to be populated as integrated)
 
+Status: Lite (NMA) in development; Full is a hypothesis (unpinned)
+
 - fpocket / mdpocket — MIT (confirm exact version; include notice).
 - P2Rank / PrankWeb — MIT.
 - ProDy — MIT.

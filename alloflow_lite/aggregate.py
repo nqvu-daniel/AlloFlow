@@ -1,0 +1,197 @@
+"""AlloFlow-Lite (NMA) — Cross-conformer pocket aggregation.
+
+This module clusters pockets detected on multiple conformers into consensus
+clusters using residue-set Jaccard overlap, and ranks them by persistence and
+probability summaries. It consumes DeepAllo wrapper outputs and does not modify
+vendor code.
+"""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+from typing import Dict, List, Optional, Set, Tuple
+
+
+@dataclass
+class Pocket:
+    """Lightweight pocket record used for cross-conformer aggregation.
+
+    Fields mirror what's returned by DeepAllo wrapper where relevant.
+    """
+
+    conformer_id: str
+    index: int
+    probability: float
+    residue_indices: List[str]
+    centroid: Optional[Tuple[float, float, float]] = None
+    size_atoms: Optional[int] = None
+
+
+def _jaccard(a: Set[str], b: Set[str]) -> float:
+    if not a and not b:
+        return 1.0
+    if not a or not b:
+        return 0.0
+    inter = len(a & b)
+    union = len(a | b)
+    return 0.0 if union == 0 else inter / union
+
+
+def pockets_from_deepallo_results(results_by_conformer: Dict[str, dict]) -> Dict[str, List[Pocket]]:
+    """Convert DeepAllo JSON results into typed pockets grouped by conformer.
+
+    Expects each result to contain a "pockets" list with keys:
+    - index, probability, residue_indices, centroid (optional), size_atoms (optional)
+    """
+    pockets_by_conf: Dict[str, List[Pocket]] = {}
+    for conf_id, res in results_by_conformer.items():
+        pockets_by_conf[conf_id] = []
+        for p in res.get("pockets", []):
+            pockets_by_conf[conf_id].append(
+                Pocket(
+                    conformer_id=conf_id,
+                    index=int(p.get("index", -1)),
+                    probability=float(p.get("probability", 0.0)),
+                    residue_indices=[str(x) for x in p.get("residue_indices", [])],
+                    centroid=tuple(p["centroid"]) if p.get("centroid") else None,  # type: ignore[assignment]
+                    size_atoms=int(p.get("size_atoms", 0)) if p.get("size_atoms") is not None else None,
+                )
+            )
+    return pockets_by_conf
+
+
+def _centroid_distance(a: Optional[Tuple[float, float, float]], b: Optional[Tuple[float, float, float]]) -> Optional[float]:
+    if a is None or b is None:
+        return None
+    return math.sqrt((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2)
+
+
+def cluster_pockets(
+    pockets_by_conformer: Dict[str, List[Pocket]],
+    jaccard_threshold: float = 0.4,
+    center_distance_threshold: Optional[float] = None,
+) -> List[dict]:
+    """Greedy clustering of pockets across conformers by residue-set overlap.
+
+    - Two pockets join the same cluster if J(residues) >= jaccard_threshold.
+    - Optional centroid gating via ``center_distance_threshold`` filters merges that
+      are geometrically distant despite residue overlap.
+    - Persistence is the fraction of conformers represented in a cluster.
+    - Cluster score is summarized by mean and max probability across members.
+    - Cluster center is the mean of available member centroids (if any).
+    """
+    # Flatten pockets
+    all_pockets: List[Pocket] = []
+    for conf_id, plist in pockets_by_conformer.items():
+        _ = conf_id  # not used directly here, kept for clarity
+        all_pockets.extend(plist)
+
+    clusters: List[dict] = []
+    # Fixed reference residue sets per cluster (seeded by first member). Do not broaden.
+    reference_sets: List[Set[str]] = []
+
+    def _res_index_sort_key(x: str) -> tuple:
+        # Robust sorter for residue indices that may contain insertion codes
+        # Extract digits; fallback large value to push malformed to end deterministically
+        digits = "".join(ch for ch in x if ch.isdigit())
+        num = int(digits) if digits else 999999
+        # Secondary key to ensure stable ordering across strings with same numeric part
+        suffix = x[len(digits):] if digits and x.startswith(digits) else x
+        return (num, suffix)
+
+    def add_new_cluster(p: Pocket) -> None:
+        clusters.append(
+            {
+                "members": [
+                    {
+                        "conformer_id": p.conformer_id,
+                        "pocket_index": p.index,
+                        "probability": p.probability,
+                        "centroid": list(p.centroid) if p.centroid else None,
+                    }
+                ],
+                "probability_mean": p.probability,
+                "probability_max": p.probability,
+                "center": list(p.centroid) if p.centroid else None,
+                "residue_union": sorted(set(p.residue_indices), key=_res_index_sort_key),
+                "residue_intersection": sorted(set(p.residue_indices), key=_res_index_sort_key),
+            }
+        )
+        reference_sets.append(set(p.residue_indices))
+
+    for p in all_pockets:
+        rs = set(p.residue_indices)
+        best_idx = -1
+        best_sim = -1.0
+        for i, rset in enumerate(reference_sets):
+            sim = _jaccard(rs, rset)
+            if sim > best_sim:
+                best_sim = sim
+                best_idx = i
+        match_cluster = False
+        if best_sim >= jaccard_threshold and best_idx >= 0:
+            if center_distance_threshold is None:
+                match_cluster = True
+            else:
+                cluster_center = clusters[best_idx].get("center")
+                if cluster_center is None or p.centroid is None:
+                    match_cluster = True
+                else:
+                    dist = _centroid_distance(tuple(cluster_center), p.centroid)
+                    match_cluster = dist is not None and dist <= center_distance_threshold
+        if match_cluster:
+            # merge into best cluster
+            cl = clusters[best_idx]
+            cl["members"].append(
+                {
+                    "conformer_id": p.conformer_id,
+                    "pocket_index": p.index,
+                    "probability": p.probability,
+                    "centroid": list(p.centroid) if p.centroid else None,
+                }
+            )
+            # update residues
+            new_union = set(cl["residue_union"]) | rs
+            new_inter = set(cl["residue_intersection"]) & rs
+            cl["residue_union"] = sorted(new_union, key=_res_index_sort_key)
+            cl["residue_intersection"] = sorted(new_inter, key=_res_index_sort_key)
+            # update scores
+            probs = [m["probability"] for m in cl["members"]]
+            cl["probability_mean"] = float(sum(probs) / len(probs))
+            cl["probability_max"] = max(probs) if probs else 0.0
+            # update centroid as mean of member centroids
+            centers: List[Tuple[float, float, float]] = []
+            for m in cl["members"]:
+                if m["centroid"] is not None:
+                    cx, cy, cz = m["centroid"]
+                    centers.append((float(cx), float(cy), float(cz)))
+            if centers:
+                sx = sum(c[0] for c in centers)
+                sy = sum(c[1] for c in centers)
+                sz = sum(c[2] for c in centers)
+                cl["center"] = [sx / len(centers), sy / len(centers), sz / len(centers)]
+            # Do not broaden the reference set to avoid threshold violations
+        else:
+            add_new_cluster(p)
+
+    # finalize persistence and assign IDs
+    conf_count = max(1, len(pockets_by_conformer))
+    for i, cl in enumerate(clusters):
+        conformers_present = {m["conformer_id"] for m in cl["members"]}
+        cl["persistence"] = float(len(conformers_present) / conf_count)
+        cl["vote_count"] = len(conformers_present)
+        cl["member_count"] = len(cl["members"])
+        cl["id"] = f"cluster_{i+1:03d}"
+        cl["n_conformers"] = conf_count
+
+    return clusters
+
+
+def rank_clusters(clusters: List[dict]) -> List[dict]:
+    """Rank clusters by persistence, then probability_mean, then probability_max."""
+    return sorted(
+        clusters,
+        key=lambda c: (c.get("persistence", 0.0), c.get("probability_mean", 0.0), c.get("probability_max", 0.0)),
+        reverse=True,
+    )

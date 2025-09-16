@@ -1,5 +1,13 @@
 # PROTOCOLS (Pre-register before implementing)
 
+Status: Lite (NMA) in development; Full is a hypothesis (unpinned)
+
+Implementation note (2025-02): Only Phase-0 PoC experiments (ANM ensembles + DeepAllo aggregation) are available today. Calibration, PRS/topology features, dataset splits, and flow-mode work are pending.
+
+Scope Note
+
+- Hypothesis 3 concerns the Full/flow‑mode improving over Lite. As the flow‑mode is not yet implemented (hypothesis-level only), H3 remains preregistered but untested. Results will only be reported once the Full mode is concretely pinned and implemented.
+
 ## Hypotheses
 1. Lite ensembles improve Top‑k pocket hit‑rate vs single-structure baselines.
 2. Calibrated predictions (ECE, Brier) outperform baselines.

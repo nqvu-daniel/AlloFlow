@@ -1,0 +1,10 @@
+# AlloFlow-Lite GPU requirements overlay
+# Inherit DeepAllo’s pinned stack to avoid version drift, then add Lite extras.
+
+-r vendor/deepallo-main/requirements.txt
+
+# Lite (NMA) extras
+prody==2.4.1
+huggingface_hub>=0.23.0,<0.25
+
+# Note: fpocket binary required separately (e.g., apt/brew or source build)
