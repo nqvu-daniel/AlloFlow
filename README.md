@@ -24,10 +24,11 @@ Status: developing Lite (NMA) mode; Full (flow/diffusion) is a research hypothes
 - Current goal
   - Validate that Lite (ANM) ensemble aggregation improves over single-structure baselines, with calibrated outputs and reproducible splits.
 
-- Current implementation status (2025-02):
+- Current implementation status (2025-09):
   - Phase-0 PoC loop (ANM sampling → DeepAllo wrapper → residue-set clustering → JSON artifacts) is implemented.
   - Evaluation helper reports top-k hits for aggregate vs single-structure baselines given curated residue sets.
   - Persistent homology/PRS features, new model training + calibration, dataset manifests/splits, and reported metrics from the papers remain **future work**.
+  - The batch benchmark script (`scripts/run_phase0_benchmark.py`) is ready for CUDA-capable machines; install the full requirements (including Biopython/fpocket) before running so the vendored DeepAllo utilities load correctly.
 
 ## Environment
 
@@ -39,6 +40,8 @@ Status: developing Lite (NMA) mode; Full (flow/diffusion) is a research hypothes
   - Verify: `fpocket -V` (DeepAllo expects `<PDB>_out/pockets/pocketN_atm.pdb` layout)
 - Automated bootstrap: `./scripts/install_dependencies.sh` (creates `.venv`, installs Python deps, attempts fpocket install when `conda` is available).
 
+Additional Python deps beyond the vendor stack: `requests`, `prody`, and `huggingface_hub` are pinned in `requirements-lite-gpu.txt`. Ensure `biopython` from the vendor requirements installs cleanly (needed for `utils.sequence_indices`).
+
 Tip: If you’ve already installed the vendor requirements directly, you can just `pip install prody huggingface_hub` to enable the Lite extras. The Python `fpocket` package on PyPI is not the CLI binary; use the conda package above for the executable.
 
 ## PoC Quickstart (Phase‑0)
@@ -49,6 +52,6 @@ Tip: If you’ve already installed the vendor requirements directly, you can jus
   - Outputs under `--out`:
     - `conformers/` PDBs, `results/*.json` per conformer, `aggregate.json` ranked clusters, `meta.json` run metadata.
   - Evaluate vs ground truth: `python -m alloflow_lite.eval --aggregate ./runs/3BCR_A/aggregate.json --baseline ./runs/3BCR_A/results/conformer_base.json --truth path/to/3BCR_truth.json`
-  - Automated batch run: `python scripts/run_phase0_benchmark.py`
-    - Downloads ASD-derived PDBs (1KFL, 3PG9, 1OF6), runs vendor DeepAllo + PoC, and writes artifacts under `test_results/`.
-    - Use `--cpu` to force CPU runs or `--targets PDB:CHAIN ...` to override the defaults.
+- Automated batch run: `python scripts/run_phase0_benchmark.py`
+  - Downloads ASD-derived PDBs (1KFL, 3PG9, 1OF6), runs vendor DeepAllo + PoC, and writes artifacts under `test_results/`.
+  - Use `--cpu` to force CPU runs or `--targets PDB:CHAIN ...` to override the defaults. The vendor DeepAllo pipeline expects CUDA checkpoints; for best throughput run on an NVIDIA-equipped host and allow Hugging Face downloads (or pre-populate `.cache/`).

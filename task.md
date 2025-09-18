@@ -150,35 +150,27 @@
 
 **Phase 0 Implementation Details (Proof of Concept)**
 
-```python
-# Minimal POC structure
-poc/
-├── ensemble_generator.py  # ProDy ANM wrapper
-├── deepallo_runner.py     # Subprocess + output parsing
-├── aggregator.py          # Majority voting logic
-├── poc.py                 # Main orchestrator
-└── test_proteins.json     # 3BCR + 2-3 others with known sites
+```text
+# Minimal PoC stack (September 2025)
+alloflow_lite/
+├── anm.py            # ProDy ANM wrapper (deterministic ensembles)
+├── deepallo_api.py   # Vendor DeepAllo subprocess bridge + fpocket runner
+├── aggregate.py      # Cross-conformer clustering + ranking
+├── eval.py           # Top-k / Jaccard evaluation helper
+└── poc.py            # Phase-0 orchestrator (ANM → DeepAllo → aggregate)
 
-# Core functions (simplified):
-def generate_conformers(pdb_path: str, n_conformers: int = 10) -> List[str]:
-    """ProDy ANM -> N conformer PDBs"""
-    
-def run_deepallo_on_conformer(conformer_pdb: str) -> List[Tuple[float, Set[int]]]:
-    """Subprocess call -> parsed (probability, residue_set) tuples"""
-    
-def aggregate_by_majority_vote(conformer_results: List[List[Tuple]]) -> List[Dict]:
-    """Simple majority vote + mean probability aggregation"""
-    
-def evaluate_vs_baseline(ensemble_preds, single_preds, ground_truth) -> Dict:
-    """Basic top-k hit rate comparison"""
+scripts/
+└── run_phase0_benchmark.py  # Batch runner for vendor vs. PoC comparisons
+
+tests/
+├── test_aggregate_smoke.py  # Greedy clustering smoke coverage
+└── test_eval_smoke.py        # Evaluation helper smoke coverage
 ```
 
 **Immediate Next Actions (1–2 days)**
-- [ ] Implement Phase 0 POC: ProDy ANM + DeepAllo subprocess + majority voting
-- [ ] Test on 3BCR with known allosteric site validation
-- [ ] Measure: does ensemble improve top-3 hit rate vs single structure?
-- [ ] Decision point: proceed to full architecture or pivot based on results
-- [ ] Document findings and create Phase 1 go/no-go recommendation
+- [ ] Capture Phase-0 runs on a CUDA-enabled machine via `python scripts/run_phase0_benchmark.py --targets 3BCR:A 1KFL:A 3PG9:A 1OF6:A` and persist JSON outputs under `test_results/`.
+- [ ] Summarize aggregate-vs-baseline top-k metrics (using `python -m alloflow_lite.eval`) and record whether ensemble voting improves over the single-structure DeepAllo baseline.
+- [ ] Draft the Phase-0 go/no-go note referencing the captured metrics and commit artifacts/notes alongside the benchmark results.
 
 **Post-POC Actions (if successful)**
 - [ ] Lock status wording and root badge  
