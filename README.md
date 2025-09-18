@@ -25,6 +25,16 @@ Status: developing Lite (NMA) mode; Full (flow/diffusion) is a research hypothes
 - Current goal
   - Validate that Lite (ANM) ensemble aggregation improves over single-structure baselines, with calibrated outputs and reproducible splits.
 
+## New User Setup (Lite PoC)
+
+1. Clone + hooks: `git clone <repo> && cd AlloFlow && pre-commit install`.
+2. Create env: `conda create -n alloflow python=3.11` then `conda activate alloflow`; upgrade tooling via `python -m pip install --upgrade pip setuptools wheel`.
+3. Install Python deps: `python -m pip install -r requirements-lite-gpu.txt --extra-index-url https://download.pytorch.org/whl/cu118` (works on CPU-only too). If Biopython was not installed transitively, run `pip install biopython`.
+4. Native tools: `conda config --add channels conda-forge` (once) then `conda install prody=2.4.1 fpocket`; confirm with `fpocket -V` and `python -c "import prody; print(prody.__version__)"`.
+5. Optional cache: `huggingface-cli download cosbi-ku/deepallo-mtl ...` and `cosbi-ku/deepallo-automl ...` to avoid large downloads at runtime.
+6. Smoke tests: `PYTHONPATH=. pytest tests/test_aggregate_smoke.py tests/test_eval_smoke.py` (export `PYTHONPATH=$PWD` if needed).
+7. First run: `python scripts/run_phase0_benchmark.py --targets 3BCR:A --cpu --local`. Structures land in `test_results/pdbs/` (with mmCIF→PDB fallback + SEQRES injection), and results in `test_results/{vendor_deepallo,POC_alloflow}/`.
+
 - Current implementation status (2025-09):
   - Phase-0 PoC loop (ANM sampling → DeepAllo wrapper → residue-set clustering → JSON artifacts) is implemented.
   - Evaluation helper reports top-k hits for aggregate vs single-structure baselines given curated residue sets.
