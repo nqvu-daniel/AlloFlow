@@ -40,7 +40,7 @@ Status: developing Lite (NMA) mode; Full (flow/diffusion) is a research hypothes
   ```
 - Update packaging tools (avoids slow resolver fallbacks): `python -m pip install --upgrade pip setuptools wheel`
 - Install the vendor stack + Lite overlay (CUDA 11.8 wheels): `python -m pip install -r requirements-lite-gpu.txt --extra-index-url https://download.pytorch.org/whl/cu118`
-  - The overlay drops the pip-only `fpocket` entry and pins `scikit-learn==1.3.2` so AutoGluon 1.1.1 (<1.4.1) resolves cleanly.
+  - The overlay drops the pip-only `fpocket` entry and realigns versions for AutoGluon 1.1.1: `scikit-learn==1.3.2` (<1.4.1), `torchmetrics==1.2.1` (<1.3.0), `xgboost==2.0.3` (<2.1), `transformers==4.40.2` (<4.41), and `accelerate==0.21.0` (<0.22).
 - Pull native deps from conda-forge:
   ```
   conda install prody=2.4.1 fpocket
