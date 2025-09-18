@@ -39,8 +39,7 @@ def generate_conformers(
 
     try:
         import numpy as np
-        from prody import ANM, calcModes, parsePDB, writePDB
-        from prody import confProDy, LOGGER
+        from prody import ANM, parsePDB, writePDB, confProDy, LOGGER
         from prody.measure import calcRMSD
     except Exception as e:
         raise RuntimeError("ProDy is required for ANM generation. Please install `prody`.") from e
@@ -58,7 +57,7 @@ def generate_conformers(
 
     anm = ANM("AlloFlowLite-ANM")
     anm.buildHessian(sel, cutoff=cfg.cutoff, gamma=cfg.gamma)
-    calcModes(anm, n_modes=cfg.n_modes + 6)  # add extra to skip rigid modes
+    anm.calcModes(cfg.n_modes + 6)  # add extra to skip rigid-body modes
 
     # Determine the first non-trivial mode index (skip 6 rigid-body modes)
     mode_offset = 6

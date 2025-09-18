@@ -1,7 +1,7 @@
 # conda create -n allostery python=3.11
 # Overlay of vendor/deepallo-main/requirements.txt adjusted for pip installs:
 #   • drop `fpocket` (binary comes from conda-forge)
-#   • pin scikit-learn==1.3.2 (AutoGluon 1.1.1 requires <1.4.1)
+#   • pin scikit-learn==1.4.0 (AutoGluon 1.1.1 requires <1.4.1; matches vendor pickle)
 #   • pin torchmetrics==1.2.1 (AutoGluon 1.1.1 requires <1.3.0)
 #   • pin xgboost==2.0.3 (AutoGluon 1.1.1 requires <2.1)
 #   • pin accelerate==0.21.0 (AutoGluon 1.1.1 requires <0.22)
@@ -19,8 +19,8 @@ torchmetrics == 1.2.1
 ipykernel == 6.29.4
 jupyterlab == 4.2.2
 pandas == 2.2.2
-# Autogluon 1.1.1 requires scikit-learn<1.4.1; keep vendor parity while ensuring install.
-scikit-learn == 1.3.2
+# Autogluon 1.1.1 requires scikit-learn<1.4.1; vendor snapshots were trained on 1.4.0.
+scikit-learn == 1.4.0
 seqeval == 1.2.2
 xgboost == 2.0.3
 autogluon == 1.1.1

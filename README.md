@@ -51,7 +51,7 @@ Status: developing Lite (NMA) mode; Full (flow/diffusion) is a research hypothes
   ```
 - Update packaging tools (avoids slow resolver fallbacks): `python -m pip install --upgrade pip setuptools wheel`
 - Install the vendor stack + Lite overlay (CUDA 11.8 wheels): `python -m pip install -r requirements-lite-gpu.txt --extra-index-url https://download.pytorch.org/whl/cu118`
-  - The overlay drops the pip-only `fpocket` entry and realigns versions for AutoGluon 1.1.1: `scikit-learn==1.3.2` (<1.4.1), `torchmetrics==1.2.1` (<1.3.0), `xgboost==2.0.3` (<2.1), `transformers==4.40.2` (<4.41), and `accelerate==0.21.0` (<0.22).
+  - The overlay drops the pip-only `fpocket` entry and realigns versions for AutoGluon 1.1.1: `scikit-learn==1.4.0` (<1.4.1; matches vendor pickle), `torchmetrics==1.2.1` (<1.3.0), `xgboost==2.0.3` (<2.1), `transformers==4.40.2` (<4.41), and `accelerate==0.21.0` (<0.22).
 - Pull native deps from conda-forge:
   ```
   conda install prody=2.4.1 fpocket
@@ -73,3 +73,4 @@ The only Lite-specific Python packages left on pip are `huggingface_hub` and `re
 - Automated batch run: `python scripts/run_phase0_benchmark.py`
   - Downloads ASD-derived PDBs (1KFL, 3PG9, 1OF6), runs vendor DeepAllo + PoC, and writes artifacts under `test_results/`.
   - Use `--cpu` to force CPU runs or `--targets PDB:CHAIN ...` to override the defaults. Pass `--local` if you have already cached the Hugging Face weights and want to skip network access. The vendor DeepAllo pipeline expects CUDA checkpoints; for best throughput run on an NVIDIA-equipped host and allow Hugging Face downloads (or pre-populate `.cache/`).
+
