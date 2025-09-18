@@ -28,6 +28,7 @@ Status: developing Lite (NMA) mode; Full (flow/diffusion) is a research hypothes
 - Current implementation status (2025-09):
   - Phase-0 PoC loop (ANM sampling → DeepAllo wrapper → residue-set clustering → JSON artifacts) is implemented.
   - Evaluation helper reports top-k hits for aggregate vs single-structure baselines given curated residue sets.
+  - `scripts/run_phase0_benchmark.py` now falls back to downloading mmCIF and converts to PDB on the fly; longer term we need first-class mmCIF ingestion across Lite (tracked as a TODO).
   - Persistent homology/PRS features, new model training + calibration, dataset manifests/splits, and reported metrics from the papers remain **future work**.
   - The batch benchmark script (`scripts/run_phase0_benchmark.py`) is ready for CUDA-capable machines; install the full requirements (including Biopython/fpocket) before running so the vendored DeepAllo utilities load correctly.
 
@@ -61,4 +62,4 @@ The only Lite-specific Python packages left on pip are `huggingface_hub` and `re
   - Evaluate vs ground truth: `python -m alloflow_lite.eval --aggregate ./runs/3BCR_A/aggregate.json --baseline ./runs/3BCR_A/results/conformer_base.json --truth path/to/3BCR_truth.json`
 - Automated batch run: `python scripts/run_phase0_benchmark.py`
   - Downloads ASD-derived PDBs (1KFL, 3PG9, 1OF6), runs vendor DeepAllo + PoC, and writes artifacts under `test_results/`.
-  - Use `--cpu` to force CPU runs or `--targets PDB:CHAIN ...` to override the defaults. The vendor DeepAllo pipeline expects CUDA checkpoints; for best throughput run on an NVIDIA-equipped host and allow Hugging Face downloads (or pre-populate `.cache/`).
+  - Use `--cpu` to force CPU runs or `--targets PDB:CHAIN ...` to override the defaults. Pass `--local` if you have already cached the Hugging Face weights and want to skip network access. The vendor DeepAllo pipeline expects CUDA checkpoints; for best throughput run on an NVIDIA-equipped host and allow Hugging Face downloads (or pre-populate `.cache/`).

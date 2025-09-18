@@ -55,19 +55,114 @@ def download_pdb(pdb_id: str, dest: Path, force: bool = False) -> Path:
     dest.parent.mkdir(parents=True, exist_ok=True)
     if dest.exists() and not force:
         return dest
-    url = f"https://files.rcsb.org/download/{pdb_id}.pdb"
-    resp = requests.get(url, timeout=60)
-    resp.raise_for_status()
-    dest.write_bytes(resp.content)
+
+    pdb_url = f"https://files.rcsb.org/download/{pdb_id}.pdb"
+    resp = requests.get(pdb_url, timeout=60)
+    if resp.status_code == 200:
+        dest.write_bytes(resp.content)
+        return dest
+
+    # Legacy PDB download failed (common for modern depositions). Try mmCIF + convert.
+    if resp.status_code != 404 and resp.status_code >= 400:
+        resp.raise_for_status()
+
+    mmcif_url = f"https://files.rcsb.org/download/{pdb_id}.cif"
+    mmcif_path = dest.with_suffix(".cif")
+    mmcif_resp = requests.get(mmcif_url, timeout=60)
+    mmcif_resp.raise_for_status()
+    mmcif_path.write_bytes(mmcif_resp.content)
+
+    _convert_mmcif_to_pdb(mmcif_path, dest)
     return dest
 
 
-def run_vendor(target: Target, pdb_path: Path, out_dir: Path, device: Optional[str]) -> Path:
+def _convert_mmcif_to_pdb(mmcif_path: Path, pdb_path: Path) -> None:
+    """Convert an mmCIF file to legacy PDB using ProDy.
+
+    Adds SEQRES records if the writer omits them so downstream vendor code
+    (which relies on SEQRES) continues to work.
+    """
+    try:
+        from prody import LOGGER, confProDy, parseMMCIF, writePDB
+    except Exception as exc:  # pragma: no cover - runtime dependency
+        raise RuntimeError(
+            "ProDy is required to convert mmCIF to PDB. Install via conda-forge: "
+            "`conda install prody=2.4.1`."
+        ) from exc
+
+    confProDy(verbosity="none")
+    LOGGER.verbosity = "none"
+
+    structure = parseMMCIF(str(mmcif_path))
+    if structure is None:
+        raise RuntimeError(f"Failed to parse mmCIF file at {mmcif_path}")
+
+    writePDB(str(pdb_path), structure)
+
+    # Ensure SEQRES records exist; ProDy omits them in some conversions.
+    with pdb_path.open("r") as fh:
+        pdb_lines = fh.read().splitlines()
+
+    if not any(line.startswith("SEQRES") for line in pdb_lines):
+        try:
+            from Bio.PDB.MMCIF2Dict import MMCIF2Dict  # type: ignore
+        except Exception as exc:  # pragma: no cover - optional dependency
+            raise RuntimeError(
+                "Biopython is required to inject SEQRES records from mmCIF. "
+                "Install via `pip install biopython` or rerun with a legacy PDB."
+            ) from exc
+
+        mmcif_dict = MMCIF2Dict(str(mmcif_path))
+        strand_ids = mmcif_dict.get("_pdbx_poly_seq_scheme.pdb_strand_id", [])
+        mon_ids = mmcif_dict.get("_pdbx_poly_seq_scheme.mon_id", [])
+        seq_ids = mmcif_dict.get("_pdbx_poly_seq_scheme.seq_id", [])
+
+        chain_residues: dict[str, list[tuple[int, str]]] = {}
+        for strand, mon, seq_id in zip(strand_ids, mon_ids, seq_ids):
+            if strand == "?":
+                continue
+            try:
+                seq_idx = int(seq_id)
+            except Exception:
+                seq_idx = 0
+            chain_residues.setdefault(strand, []).append((seq_idx, mon))
+
+        seqres_lines: list[str] = []
+        for chain, residues in chain_residues.items():
+            residues_sorted = [mon for _, mon in sorted(residues, key=lambda x: x[0])]
+            total = len(residues_sorted)
+            for i in range(0, total, 13):
+                chunk = residues_sorted[i : i + 13]
+                ser_num = i // 13 + 1
+                line = (
+                    f"SEQRES {ser_num:3d} {chain:1s} {total:4d}  "
+                    + " ".join(f"{res:>3}" for res in chunk)
+                )
+                seqres_lines.append(line)
+
+        insert_idx = next(
+            (idx for idx, line in enumerate(pdb_lines) if line.startswith(("ATOM", "HETATM"))),
+            len(pdb_lines),
+        )
+        pdb_lines = pdb_lines[:insert_idx] + seqres_lines + pdb_lines[insert_idx:]
+
+        pdb_path.write_text("\n".join(pdb_lines) + "\n")
+
+
+def run_vendor(
+    target: Target,
+    pdb_path: Path,
+    out_dir: Path,
+    device: Optional[str],
+    *,
+    local_files_only: bool = False,
+) -> Path:
     out_dir.mkdir(parents=True, exist_ok=True)
     cfg = PredictConfig(
         chain_id=target.chain,
         device=device,
         mapping_pdb_id=target.pdb_id,
+        local_files_only=local_files_only,
     )
     result = predict_all_pockets(str(pdb_path), target.chain, cfg=cfg)
     out_path = out_dir / f"{target.name}_deepallo.json"
@@ -75,7 +170,14 @@ def run_vendor(target: Target, pdb_path: Path, out_dir: Path, device: Optional[s
     return out_path
 
 
-def run_poc_pipeline(target: Target, pdb_path: Path, out_dir: Path, device: Optional[str]) -> Path:
+def run_poc_pipeline(
+    target: Target,
+    pdb_path: Path,
+    out_dir: Path,
+    device: Optional[str],
+    *,
+    local_files_only: bool = False,
+) -> Path:
     run_dir = out_dir / target.name
     agg_path = run_poc(
         pdb_path=str(pdb_path),
@@ -87,7 +189,7 @@ def run_poc_pipeline(target: Target, pdb_path: Path, out_dir: Path, device: Opti
         center_threshold=None,
         include_original=True,
         device=device,
-        local_files_only=False,
+        local_files_only=local_files_only,
     )
     return agg_path
 
@@ -123,6 +225,11 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Run Phase-0 baselines on benchmark PDBs")
     parser.add_argument("--cpu", action="store_true", help="Force CPU device for DeepAllo runs")
     parser.add_argument(
+        "--local",
+        action="store_true",
+        help="Require local Hugging Face weights only (skip downloads)",
+    )
+    parser.add_argument(
         "--targets",
         nargs="*",
         help="Optional list of PDB_ID:CHAIN to override defaults (e.g., 3BCR:A)",
@@ -157,11 +264,23 @@ def main() -> int:
     for target in target_list:
         pdb_path = download_pdb(target.pdb_id, pdb_dir / f"{target.pdb_id}.pdb", force=args.redownload)
         print(f"[AlloFlow-Lite] Running DeepAllo vendor baseline for {target.name}...")
-        vendor_json = run_vendor(target, pdb_path, vendor_out, device=device)
+        vendor_json = run_vendor(
+            target,
+            pdb_path,
+            vendor_out,
+            device=device,
+            local_files_only=args.local,
+        )
         print(f"  -> {vendor_json.relative_to(repo_root)}")
 
         print(f"[AlloFlow-Lite] Running PoC pipeline for {target.name}...")
-        agg_path = run_poc_pipeline(target, pdb_path, poc_out, device=device)
+        agg_path = run_poc_pipeline(
+            target,
+            pdb_path,
+            poc_out,
+            device=device,
+            local_files_only=args.local,
+        )
         print(f"  -> {agg_path.relative_to(repo_root)}")
         aggregate_paths[target.name] = agg_path
 

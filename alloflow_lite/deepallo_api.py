@@ -7,6 +7,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+import requests
+
 
 # Ensure vendored DeepAllo utils are importable without modifying vendor code
 _PKG_ROOT = Path(__file__).resolve().parent
@@ -67,6 +69,10 @@ def _download_models(paths: DeepAlloPaths, cfg: PredictConfig) -> Tuple[Path, Pa
     """
     from huggingface_hub import hf_hub_download, snapshot_download  # type: ignore
 
+    # Allow slower connections to complete model downloads; user can override
+    os.environ.setdefault("HF_HUB_TIMEOUT", "60")
+    os.environ.setdefault("HF_HUB_READ_TIMEOUT", "60")
+
     mtl_path = Path(
         hf_hub_download(
             repo_id=cfg.hf_repo_mtl,
@@ -75,15 +81,22 @@ def _download_models(paths: DeepAlloPaths, cfg: PredictConfig) -> Tuple[Path, Pa
             local_files_only=cfg.local_files_only,
         )
     )
-    automl_dir = Path(
-        snapshot_download(
-            repo_id=cfg.hf_repo_automl,
-            local_dir=str(paths.models_autogluon),
-            local_files_only=cfg.local_files_only,
-            local_dir_use_symlinks=False,
-            resume_download=True,
+    try:
+        automl_dir = Path(
+            snapshot_download(
+                repo_id=cfg.hf_repo_automl,
+                local_dir=str(paths.models_autogluon),
+                local_files_only=cfg.local_files_only,
+                local_dir_use_symlinks=False,
+                resume_download=True,
+            )
         )
-    )
+    except requests.exceptions.ReadTimeout as exc:  # pragma: no cover - network
+        raise RuntimeError(
+            "Timed out downloading DeepAllo AutoML weights from Hugging Face. "
+            "Retry after exporting HF_HUB_READ_TIMEOUT=120 (or similar) or "
+            "pre-download with `huggingface-cli download cosbi-ku/deepallo-automl`."
+        ) from exc
     return mtl_path, automl_dir
 
 
