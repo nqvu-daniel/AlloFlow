@@ -1,7 +1,9 @@
 # AlloFlow-Lite GPU requirements overlay
 # Inherit DeepAllo’s pinned stack to avoid version drift, then add Lite extras.
+# Use a derived copy of the vendor requirements that omits the non-existent PyPI
+# package `fpocket`; install the CLI binary via conda-forge instead.
 
--r vendor/deepallo-main/requirements.txt
+-r requirements/vendor-deepallo-no-fpocket.txt
 
 # Lite (NMA) extras
 prody==2.4.1

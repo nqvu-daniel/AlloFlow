@@ -33,6 +33,9 @@ Status: developing Lite (NMA) mode; Full (flow/diffusion) is a research hypothes
 
 ## Environment
 
+- Create/activate a Python 3.11 conda env first (required for vendor pins):
+  - `conda create -n alloflow python=3.11`
+  - `conda activate alloflow`
 - Use DeepAllo’s pinned GPU stack (CUDA 11.8): `pip install -r requirements-lite-gpu.txt`
   - Inherits `vendor/deepallo-main/requirements.txt` (Torch 2.2.2+cu118, AutoGluon, Transformers) and adds ProDy + HF Hub utilities needed by Lite (NMA).
 - Install fpocket binary via conda-forge (recommended):
