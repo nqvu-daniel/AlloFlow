@@ -1,0 +1,3 @@
+File: alloflow_lite/invariants.py
+- MappingReport (dataclass): captures residue mapping statistics including totals, mapped counts, fraction, and dropped pockets.
+- residue_mapping_invariants(pockets_residue_indices, seq_indices_map): tallies mapping coverage for each pocket’s residues against sequence index lookups and returns a MappingReport summary.

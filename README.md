@@ -17,6 +17,7 @@ Status: developing Lite (NMA) mode; Full (flow/diffusion) is a research hypothes
   - Lite validation paper: `research_paper/alloflow-lite.md`
   - Roadmap/tasks: `task.md`
   - Phase‑0 PoC runner: `python -m alloflow_lite.poc --help`
+  - Setup script: `./scripts/install_dependencies.sh` bootstraps the virtualenv, pip packages, and fpocket.
 
 - Vendor baseline
   - DeepAllo lives under `vendor/deepallo-main/` (GPLv3). We keep it isolated and, where needed, invoke it as a subprocess. Respect GPL when redistributing.

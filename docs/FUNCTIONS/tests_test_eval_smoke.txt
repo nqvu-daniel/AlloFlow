@@ -1,0 +1,2 @@
+File: tests/test_eval_smoke.py
+- test_evaluate_reports_hits(tmp_path): builds dummy aggregate/baseline/truth JSON files, runs evaluate, and asserts ensemble top1 hit succeeds while baseline misses, confirming metric computation.

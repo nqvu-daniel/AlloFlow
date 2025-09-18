@@ -1,0 +1,4 @@
+File: alloflow_lite/poc.py
+- _write_json(path, obj): ensures parent directory exists, writes JSON with indentation.
+- run_poc(pdb_path, chain_id, out_dir, *, n_conformers=8, seed=0, jaccard_threshold=0.4, center_threshold=None, include_original=True, device=None, local_files_only=False): orchestrates Phase-0 pipeline by copying original structure, generating ANM conformers, running DeepAllo per conformer, clustering pockets, and writing aggregate/meta artifacts.
+- main(argv=None): CLI entry that parses arguments, calls run_poc, prints aggregate path, and handles errors.

@@ -1,0 +1,19 @@
+File: alloflow_lite/deepallo_api.py
+- DeepAlloPaths (dataclass): defines cache/model directories used to stage DeepAllo weights and fpocket output.
+- PredictConfig (dataclass): parameterizes DeepAllo inference (chain ID, device overrides, fpocket binary, HF repos, local-only mode, etc.).
+- _ensure_dirs(paths): creates required model/cache directories if missing.
+- _select_device(preferred): picks CUDA vs CPU using torch availability unless a device string is provided.
+- _download_models(paths, cfg): pulls multitask encoder weights and AutoGluon snapshot from Hugging Face into the cache.
+- _run_fpocket(pdb_path, chain_id, fpocket_bin, out_root): executes fpocket for the supplied PDB/chain and moves the generated pocket directory under the cache.
+- _ensure_fpocket(fpocket_bin): validates the fpocket executable exists on PATH, instructing manual install otherwise.
+- _get_fpocket_version(fpocket_bin): retrieves fpocket version/help text for logging purposes.
+- _list_pocket_files(pocket_dir): returns sorted pocket PDB paths produced by fpocket.
+- _pocket_index_from_name(pocket_pdb_path): extracts an integer pocket index from a pocket filename (fallback large value on failure).
+- _parse_pocket_residue_indices(pocket_pdb_paths): parses each pocket PDB to collect residue indices, sorted deterministically.
+- _pocket_centroid_and_size(pocket_pdb_path): computes centroid coordinates and atom count for a pocket PDB.
+- _build_encoder_and_tokenizer(device, mtl_weights_path): constructs the DeepAllo multitask ProtBERT model, loads weights, and returns the model plus tokenizer on the requested device.
+- _embed_sequence_pockets(sequence, pockets_residue_indices, seq_indices_map, device, mtl_weights_path): encodes sequence tokens with the multitask model, filters residues by mapping, and emits per-pocket residue embedding lists.
+- _build_tabular_features(poc_res_emb, pocket_coords, pocket_features_vec): merges averaged residue embeddings with fpocket descriptors into tabular feature vectors.
+- _predict_probas_ag(X, automl_dir): loads the AutoGluon predictor and generates probability scores for pockets from prepared features.
+- predict_all_pockets(pdb_path, chain_id, *, cfg=None, paths=None): orchestrates the entire DeepAllo pipeline—downloads models, runs fpocket, derives features, scores pockets, and returns sorted pocket metadata plus run info.
+- main(argv=None): CLI entry point to call predict_all_pockets, writing JSON output or printing to stdout and handling errors.

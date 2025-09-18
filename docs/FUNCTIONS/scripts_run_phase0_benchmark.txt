@@ -1,0 +1,7 @@
+File: scripts/run_phase0_benchmark.py
+- Target (dataclass): describes a PDB target (ID, chain, conformer count) with helper name property.
+- download_pdb(pdb_id, dest, force=False): fetches a PDB file from RCSB unless already cached or forced.
+- run_vendor(target, pdb_path, out_dir, device): executes the DeepAllo wrapper for a target and writes the vendor JSON baseline.
+- run_poc_pipeline(target, pdb_path, out_dir, device): launches the Lite (NMA) PoC pipeline for a target and returns the aggregate.json path.
+- evaluate_reports(aggregate_paths, outputs_root, truth_path, topk=(1, 3), jaccard_threshold=0.4): runs alloflow_lite.eval for each aggregate/baseline pair and saves combined metrics JSON.
+- main(): CLI entry parsing flags (CPU, target overrides, truth path, redownload) and coordinating downloads, vendor runs, PoC runs, and optional evaluation.

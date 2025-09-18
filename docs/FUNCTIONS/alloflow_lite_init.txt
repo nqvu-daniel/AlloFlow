@@ -1,0 +1,2 @@
+File: alloflow_lite/__init__.py
+- Module docstring only; declares AlloFlow-Lite (NMA) package purpose and avoids direct symbols.

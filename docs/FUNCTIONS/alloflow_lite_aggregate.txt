@@ -1,0 +1,7 @@
+File: alloflow_lite/aggregate.py
+- Pocket (dataclass): lightweight pocket record used during aggregation; stores conformer source, DeepAllo index/probability, residue list, optional centroid and atom count.
+- _jaccard(a, b): helper computing Jaccard overlap between two residue index sets, guarding empty cases.
+- pockets_from_deepallo_results(results_by_conformer): converts DeepAllo JSON payloads into per-conformer lists of Pocket objects.
+- _centroid_distance(a, b): returns Euclidean distance between two pocket centroids if both are provided.
+- cluster_pockets(pockets_by_conformer, jaccard_threshold=0.4, center_distance_threshold=None): greedily merges pockets across conformers based on residue overlap (and optional centroid gating), computing union/intersection, persistence, and summary scores.
+- rank_clusters(clusters): sorts cluster dictionaries by persistence, then mean and max probability, descending.

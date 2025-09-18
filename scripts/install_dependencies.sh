@@ -10,7 +10,7 @@
 # The script:
 #   - Creates/updates a Python virtual environment
 #   - Installs requirements-lite-gpu.txt (which pulls in vendor/deepallo-main/requirements.txt)
-#   - Installs the fpocket binary via the best available package manager
+#   - Installs the fpocket binary via conda-forge (only; other package managers removed)
 
 set -euo pipefail
 
@@ -45,29 +45,8 @@ else
     else
       echo "[AlloFlow-Lite] WARNING: conda fpocket install failed."
     fi
-  elif command -v brew >/dev/null 2>&1; then
-    echo "[AlloFlow-Lite] Installing fpocket via Homebrew..."
-    if brew install fpocket; then
-      echo "[AlloFlow-Lite] fpocket installed via Homebrew."
-    else
-      echo "[AlloFlow-Lite] WARNING: Homebrew fpocket install failed."
-    fi
-  elif command -v apt-get >/dev/null 2>&1; then
-    echo "[AlloFlow-Lite] Attempting fpocket install via apt-get (requires sudo)."
-    if sudo apt-get update && sudo apt-get install -y fpocket; then
-      echo "[AlloFlow-Lite] fpocket installed via apt-get."
-    else
-      echo "[AlloFlow-Lite] WARNING: apt-get fpocket install failed."
-    fi
   else
-    cat <<'MSG'
-[AlloFlow-Lite] WARNING: could not find conda, Homebrew, or apt-get to install fpocket automatically.
-Please install the fpocket CLI manually. Options include:
-  - conda install -c conda-forge fpocket
-  - brew install fpocket
-  - build from https://github.com/Discngine/fpocket
-Make sure the fpocket executable is on your PATH before running DeepAllo.
-MSG
+    echo "[AlloFlow-Lite] conda not found; please install fpocket manually via conda-forge:\n  conda install -c conda-forge fpocket"
   fi
 fi
 
