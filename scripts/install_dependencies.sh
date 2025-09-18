@@ -10,6 +10,7 @@
 # The script:
 #   - Creates/updates a Python virtual environment
 #   - Installs requirements-lite-gpu.txt (which pulls in vendor/deepallo-main/requirements.txt)
+#   - Reminds you to install ProDy 2.4.1 from conda-forge (pip wheels require numpy<1.24)
 #   - Installs the fpocket binary via conda-forge (only; other package managers removed)
 
 set -euo pipefail
@@ -34,6 +35,15 @@ pip install --upgrade pip
 
 echo "[AlloFlow-Lite] Installing Python requirements (includes DeepAllo pins)..."
 pip install -r "$PROJECT_ROOT/requirements-lite-gpu.txt"
+
+if python -c "import prody" >/dev/null 2>&1; then
+  echo "[AlloFlow-Lite] ProDy already available (Lite NMA features ready)."
+elif command -v conda >/dev/null 2>&1; then
+  echo "[AlloFlow-Lite] Reminder: install ProDy via conda-forge for NumPy 1.26.x compatibility:"
+  echo "  conda install -c conda-forge prody=2.4.1"
+else
+  echo "[AlloFlow-Lite] WARNING: ProDy not installed. PyPI wheels <2.5 require numpy<1.24; use the conda-forge build or compile from source."
+fi
 
 if command -v fpocket >/dev/null 2>&1; then
   echo "[AlloFlow-Lite] fpocket already present on PATH (skipping binary install)."

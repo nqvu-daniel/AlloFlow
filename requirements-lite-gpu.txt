@@ -1,12 +1,12 @@
 # AlloFlow-Lite GPU requirements overlay
 # Inherit DeepAllo’s pinned stack to avoid version drift, then add Lite extras.
-# Use a derived copy of the vendor requirements that omits the non-existent PyPI
-# package `fpocket`; install the CLI binary via conda-forge instead.
+# The overlay in requirements/vendor-deepallo-no-fpocket.txt removes the
+# non-existent pip package `fpocket` and keeps scikit-learn compatible with
+# AutoGluon 1.1.1; install the `fpocket` CLI via conda-forge separately.
 
 -r requirements/vendor-deepallo-no-fpocket.txt
 
 # Lite (NMA) extras
-prody==2.4.1
 huggingface_hub>=0.23.0,<0.25
 requests>=2.31.0,<3.0
 

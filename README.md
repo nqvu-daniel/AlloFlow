@@ -33,20 +33,23 @@ Status: developing Lite (NMA) mode; Full (flow/diffusion) is a research hypothes
 
 ## Environment
 
-- Create/activate a Python 3.11 conda env first (required for vendor pins):
-  - `conda create -n alloflow python=3.11`
-  - `conda activate alloflow`
-- Use DeepAllo’s pinned GPU stack (CUDA 11.8): `pip install -r requirements-lite-gpu.txt`
-  - Inherits `vendor/deepallo-main/requirements.txt` (Torch 2.2.2+cu118, AutoGluon, Transformers) and adds ProDy + HF Hub utilities needed by Lite (NMA).
-- Install fpocket binary via conda-forge (recommended):
-  - `conda config --add channels conda-forge`
-  - `conda install fpocket`
-  - Verify: `fpocket -V` (DeepAllo expects `<PDB>_out/pockets/pocketN_atm.pdb` layout)
-- Automated bootstrap: `./scripts/install_dependencies.sh` (creates `.venv`, installs Python deps, attempts fpocket install when `conda` is available).
+- Fresh conda env (Python 3.11):
+  ```
+  conda create -n alloflow python=3.11
+  conda activate alloflow
+  ```
+- Update packaging tools (avoids slow resolver fallbacks): `python -m pip install --upgrade pip setuptools wheel`
+- Install the vendor stack + Lite overlay (CUDA 11.8 wheels): `python -m pip install -r requirements-lite-gpu.txt --extra-index-url https://download.pytorch.org/whl/cu118`
+  - The overlay drops the pip-only `fpocket` entry and pins `scikit-learn==1.3.2` so AutoGluon 1.1.1 (<1.4.1) resolves cleanly.
+- Pull native deps from conda-forge:
+  ```
+  conda install prody=2.4.1 fpocket
+  fpocket -V
+  ```
+  - ProDy ≤2.4.1 wheels on PyPI require `numpy<1.24`; the conda build works with DeepAllo’s `numpy==1.26.4`.
+- Optional bootstrap alternative: `./scripts/install_dependencies.sh` (creates `.venv`, installs pip deps, then reminds you to `conda install prody=2.4.1` and `fpocket` if they are missing).
 
-Additional Python deps beyond the vendor stack: `requests`, `prody`, and `huggingface_hub` are pinned in `requirements-lite-gpu.txt`. Ensure `biopython` from the vendor requirements installs cleanly (needed for `utils.sequence_indices`).
-
-Tip: If you’ve already installed the vendor requirements directly, you can just `pip install prody huggingface_hub` to enable the Lite extras. The Python `fpocket` package on PyPI is not the CLI binary; use the conda package above for the executable.
+The only Lite-specific Python packages left on pip are `huggingface_hub` and `requests`; the rest comes from the vendor stack. Ensure `biopython` from the vendor requirements installs cleanly (used by `utils.sequence_indices`).
 
 ## PoC Quickstart (Phase‑0)
 
