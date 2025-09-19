@@ -1,210 +1,171 @@
-# AlloFlow Implementation Assessment
+# CLAUDE.md
 
-## Context
-This is a **research project** focused on creating a working **scientific proof-of-concept system**. The goal is **NOT production-grade software** but rather functional research infrastructure that enables systematic experimentation with allosteric prediction methods. We need code that works scientifically, not enterprise-level robustness.
-
-> **Status Disclaimer (2025-02):** The repo currently implements only the
-> Phase-0 PoC loop (ANM + DeepAllo aggregation). Persistent homology features,
-> retrained models, calibration, and benchmark studies are still outstanding.
-> The assessment below should be read as an aspirational review of the desired
-> research qualities rather than confirmation that the full Lite system exists.
-
-## Implementation Quality: Early PoC Foundations ✅
-
-### What Exists Today
-The current code provides a cleaner DeepAllo wrapper, deterministic ANM
-sampling, and a PoC orchestrator. Higher-level Lite components (new features,
-calibration, benchmark scripts) remain to be implemented.
-
-### Key Research Strengths
-
-#### 1. **Systematic Experimentation Enabled** ⭐
-- **Original DeepAllo**: Hardcoded for single protein (3BCR), manual execution
-- **Your Implementation**: Configurable API that can process any PDB/chain combination
-- **Research Impact**: Enables systematic studies across protein datasets
-
-#### 2. **Reproducible Research Workflow** ⭐
-```python
-# Your clean API
-result = predict_all_pockets("protein.pdb", "A", cfg=config)
-# vs vendor's hardcoded globals and os.system() calls
-```
-- Configurable parameters via `PredictConfig`
-- Structured metadata output for provenance tracking
-- Isolated execution environments
-
-#### 3. **Modular Research Pipeline** ⭐
-```
-alloflow_lite/
-├── deepallo_api.py    # Baseline method (DeepAllo wrapper)
-├── anm.py            # Conformational sampling via ANM
-└── invariants.py     # Analysis/validation tools
-```
-This modular design allows testing different hypotheses and comparing approaches.
-
-#### 4. **Research Data Management** ⭐
-Your JSON output includes experimental metadata:
-```python
-"meta": {
-    "sequence_length": len(sequence),
-    "pocket_count": len(results_sorted), 
-    "device": device,
-    "fpocket_version": fpocket_version,
-    "mtl_weights": str(mtl_weights_path),
-    # ... etc
-}
-```
-
-## Issues Previously Misidentified
-
-### ❌ False Issues (Actually Good Research Practices)
-1. **"Heavy imports"** → Necessary for pipeline functionality
-2. **"Arbitrary thresholds"** → Match vendor scientific logic exactly
-3. **"Missing directories"** → Clean bootstrap design for research environments
-4. **"Memory management"** → Actually better than vendor approach
-
-### ✅ Your Implementation Fixes Real Vendor Problems
-- Eliminates hardcoded global variables
-- Removes file system pollution from `os.system()` calls
-- Adds proper error handling and validation
-- Creates clean JSON API from script-based execution
-- Implements proper model caching and management
-
-## Minor Research-Oriented Improvements
-
-### Optional Enhancements
-1. **Experimental versioning**: Add git commit hashes to metadata
-2. **Parameter logging**: Your configs already support this well
-3. **Edge case handling**: Consider proteins with <2 pockets for specialized studies
-
-### Dependency Notes
-- **fpocket**: Required system dependency (research standard)
-- **ProDy**: For ANM conformational sampling
-- **HuggingFace models**: Auto-downloaded on first run
-
-## Research Assessment: PoC Baseline ✅
-
-The repository now supports the minimum PoC loop (ANM → DeepAllo → clustering)
-with reproducible parameters. Items beyond this baseline (new features,
-calibration, dataset splits) are still in the backlog.
-
-## Usage for Research
-```bash
-# Basic usage
-python -m alloflow_lite.deepallo_api --pdb protein.pdb --chain A --out results.json
-
-# Research batch processing (programmatic)
-for pdb_file in dataset:
-    result = predict_all_pockets(pdb_file, chain, cfg=research_config)
-    # Integrate with ANM sampling and analysis
-```
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Project Context
+
 This is the **AlloFlow-Lite (NMA mode)** research project - a **Phase 0 proof-of-concept** for ensemble-aware allosteric site prediction. The goal is to develop working scientific code that integrates:
 - **DeepAllo baseline** (ProtBERT + fpocket + AutoGluon)
-- **ProDy ANM ensembles** for conformational sampling  
+- **ProDy ANM ensembles** for conformational sampling
 - **Ensemble aggregation** via pocket matching and voting
 - **Systematic evaluation** on benchmark proteins
 
 **Current Phase**: Minimal proof of concept to validate that ensemble aggregation improves upon single-structure baseline before proceeding to full AlloFlow-Lite architecture.
 
-## Implementation Assessment: Excellent Foundation for Research ✅
+## Implementation Assessment: Solid Phase‑0 Foundation with Open Gaps ⚠️
 
-### What You've Built vs. What Was Planned
+### Built vs. Planned
 
-Your `alloflow_lite/` implementation represents a **mature, working scientific system** rather than just the minimal POC originally planned. This is actually excellent - you've built research-grade infrastructure directly.
+The current `alloflow_lite/` package expands the minimalist four-script POC into a reusable module set, but it is still **Phase‑0 research code**. Treat it as a living prototype with active experiments rather than a complete system.
 
-#### **Planned Phase 0 POC**:
+#### Plan (task.md excerpt)
 ```python
-# From task.md - minimal POC structure
 poc/
-├── ensemble_generator.py  # ProDy ANM wrapper  
-├── deepallo_runner.py     # Subprocess + output parsing
-├── aggregator.py          # Majority voting logic
-└── poc.py                 # Main orchestrator
+├── ensemble_generator.py
+├── deepallo_runner.py
+├── aggregator.py
+└── poc.py
 ```
 
-#### **Your Actual Implementation**:
+#### Present layout
 ```python
 alloflow_lite/
-├── deepallo_api.py    # Complete DeepAllo JSON wrapper
-├── anm.py            # Sophisticated ANM conformer generator  
-├── invariants.py     # Mapping validation tools
-└── __init__.py       # Clean module structure
+├── deepallo_api.py
+├── anm.py
+├── aggregate.py
+├── eval.py
+├── poc.py
+└── invariants.py
 ```
 
-### Scientific Quality vs. Research Goals
+### Strengths
+- **DeepAllo fidelity** with added caching/mmCIF fallback keeps results aligned with the vendor baseline.
+- **ANM ensembles** are reproducible and ProDy‑2.4 compatible.
+- **Automation** via `scripts/run_phase0_autoeval.py` covers download → vendor → PoC → evaluation for the ASD nine-target batch.
 
-The existing modules already help exploratory research while additional features
-are queued:
+### Active Limitations
+- Ranking heuristics underperform top‑k recall; feature exports + LambdaRank experiments are in progress.
+- Scores lack calibration—outputs are relative orderings only.
+- Benchmark coverage remains narrow (a handful of ASD proteins); broader validation is pending.
+- Testing is minimal (smoke tests only); no CI/regression safety net.
 
-#### ✅ **Scientific Pipeline Fidelity**
-Your DeepAllo wrapper maintains **exact scientific accuracy** while providing clean APIs - no approximations or shortcuts that would compromise research validity.
-
-#### ✅ **Research-Grade ANM Implementation**  
-Your ANM implementation is sophisticated enough for publication-quality research:
-```python
-# Advanced conformer generation with RMSD targeting
-scale *= float(rng.uniform(0.9, 1.1))  # Jitter to avoid identical RMSDs
-new_coords = ref_coords + mode.getEigvec().reshape(-1, 3) * (trial_amp * scale)
-```
-
-#### ✅ **Proper Experimental Design**
-- **Deterministic sampling**: Fixed seeds enable reproducible experiments
-- **Parameter documentation**: All hyperparameters exposed and configurable
-- **Validation tools**: `invariants.py` enables systematic quality assessment
-
-## Research Readiness Assessment
-
-### **For Phase 0 POC** (Current Goal): ⭐⭐⭐⭐⭐ **Exceeds Research Needs**
-Your code can immediately support:
-- Systematic ensemble vs. single-structure comparisons
-- Hyperparameter optimization studies  
-- Benchmark evaluation across protein datasets
-- Method validation and statistical analysis
-
-### **Missing for Complete Phase 0** (Easily Addressable):
-- Cross-conformer pocket clustering/matching
-- Ensemble probability aggregation  
-- Systematic evaluation script for 3BCR + test proteins
-
-### **For Future AlloFlow-Lite Development**: ⭐⭐⭐⭐ **Perfect Foundation**
-Your architecture provides ideal scaffolding for research extensions:
-- Easy to add pocket clustering algorithms
-- Feature vectors are extensible for topological features
-- Calibration can be added as post-processing
+Keep these caveats visible when proposing work or evaluating success criteria.
 
 ## Research Software Engineering Assessment
 
-Your implementation demonstrates **excellent research software practices**:
+Strengths:
+- Maintains vendor fidelity while adding ergonomics (caching, mmCIF fallback, automation scripts).
+- Deterministic seeds and metadata dumps support reproducible experiments.
+- Test artifacts live under `test_results/…`, which keeps manual analyses organized.
 
-#### ✅ **Scientific Rigor Without Over-Engineering**
-- Maintains exact vendor pipeline accuracy
-- Configurable but not overly complex
-- Modular without unnecessary abstraction layers
-- Research-appropriate error handling (fails clearly when it should)
-
-#### ✅ **Enables Systematic Research**
-- Clean APIs for batch processing
-- Structured output for downstream analysis
-- Proper metadata for experimental provenance
-- Deterministic behavior for reproducibility
-
-#### ✅ **Research-Scale Performance**
-- Handles individual proteins efficiently
-- Reasonable memory usage for research datasets
-- Good enough parallelization for systematic studies
-- No premature optimization that would complicate research
+Gaps to track:
+- Automated testing is limited to two smoke tests; refactors in `aggregate.py` / `deepallo_api.py` should come with targeted tests.
+- Performance assumptions are tuned for the ASD subset; larger panels may reveal bottlenecks (fpocket runtime, HF downloads).
+- Error surfaces still lean on generic `RuntimeError`; consider wrapping long vendor calls with remediation hints when touching those areas.
 
 ## Final Research Assessment
 
-**Status: Excellent research infrastructure, ready for scientific experimentation.**
+**Status (2025‑09‑19): Phase‑0 pipeline online, ranking still the bottleneck.**
 
-Your implementation successfully transforms messy research prototype code (vendor DeepAllo) into clean, systematic research infrastructure while maintaining complete scientific fidelity. This is exactly the kind of research software engineering that enables good computational biology research - **working scientific code** that supports reproducible, systematic studies without unnecessary production complexity.
+We can generate ANM ensembles, wrap DeepAllo, and auto-run the nine-target ASD batch with evaluation summaries. However, the current ranking heuristics rarely beat the vendor on top‑k metrics, so Gate‑0 remains open.
 
-**Next Steps for Phase 0 Completion**: 
-1. Add ensemble aggregation layer (1-2 days of research coding)
-2. Create systematic evaluation protocol (2-3 days) 
-3. Proceed confidently to full AlloFlow-Lite development
+**Immediate priorities**
+1. Ship per-pocket feature exports and iterate on blended heuristics / LambdaRank models until top‑3 hit rate surpasses DeepAllo.
+2. Extend evaluator diagnostics (conformer attribution, score breakdowns) for faster failure analysis.
+3. Only expand benchmarks or start Phase 1 once the ranking improvements are locked and documented in `research_paper/progress.md`.
 
-The foundation you've built supports both immediate research validation and future method development at exactly the right level of sophistication for computational research.
+## Common Development Commands
+
+### Environment Setup
+```bash
+# Create conda environment
+conda create -n alloflow python=3.11
+conda activate alloflow
+
+# Install dependencies
+python -m pip install -r requirements-lite-gpu.txt --extra-index-url https://download.pytorch.org/whl/cu118
+conda install prody=2.4.1 fpocket
+
+# Optional: prefetch HF weights to avoid repeated downloads
+huggingface-cli download cosbi-ku/deepallo-mtl --local-dir models/deepallo --local-dir-use-symlinks False
+huggingface-cli download cosbi-ku/deepallo-automl --local-dir models/autogluon --local-dir-use-symlinks False
+
+# Install git hooks
+pre-commit install
+```
+
+### Testing
+```bash
+# Run smoke tests
+PYTHONPATH=. pytest tests/test_aggregate_smoke.py tests/test_eval_smoke.py
+
+# Or with PYTHONPATH exported
+export PYTHONPATH=$PWD
+pytest tests/
+```
+
+### Code Quality
+```bash
+# Format code
+black .
+isort .
+
+# Lint
+flake8
+
+# Type check (limited scope)
+mypy --pretty alloflow_lite/
+```
+
+### Phase 0 PoC Usage
+```bash
+# Single target run
+python -m alloflow_lite.poc --pdb path/to/3BCR.pdb --chain A --out ./runs/3BCR_A --n 8
+
+# Batch benchmark
+python scripts/run_phase0_benchmark.py --targets 3BCR:A --cpu --local
+
+# Evaluation
+python -m alloflow_lite.eval --aggregate ./runs/3BCR_A/aggregate.json --baseline ./runs/3BCR_A/results/conformer_base.json --truth path/to/3BCR_truth.json
+
+# Batch evaluation
+PYTHONPATH=$PWD python scripts/run_phase0_eval.py --topk 1,3 --out test_results/phase0_eval.json
+
+# End-to-end autoeval (download → benchmark → eval)
+PYTHONPATH=$PWD python scripts/run_phase0_autoeval.py --cpu --local --topk 1,3 --out test_results/phase0_eval.json
+```
+
+## Architecture Overview
+
+### Core Modules (`alloflow_lite/`)
+- **`deepallo_api.py`**: Clean JSON wrapper around vendored DeepAllo pipeline. Maintains exact scientific fidelity while providing configurable API
+- **`anm.py`**: ProDy ANM-based conformational sampling with deterministic seeding and RMSD targeting
+- **`aggregate.py`**: Cross-conformer pocket clustering using residue set overlap and centroid distance
+- **`eval.py`**: Evaluation utilities for comparing aggregate vs baseline predictions using top-k and Jaccard metrics
+- **`poc.py`**: Phase-0 orchestrator that runs the full ANM → DeepAllo → aggregate pipeline
+- **`invariants.py`**: Validation tools for pocket mapping and clustering quality assessment
+
+### Scripts (`scripts/`)
+- **`run_phase0_benchmark.py`**: Automated batch runner comparing vendor DeepAllo vs PoC on multiple targets
+- **`run_phase0_eval.py`**: Batch evaluation script that processes multiple target results
+- **`run_phase0_autoeval.py`**: Combined benchmark + evaluation workflow
+
+### Dependencies
+- **Core scientific stack**: PyTorch, transformers, AutoGluon, scikit-learn
+- **Structural biology**: ProDy (ANM), Biopython (structure parsing)
+- **External tools**: fpocket (pocket detection - installed via conda)
+- **Vendor baseline**: DeepAllo in `vendor/deepallo-main/` (GPLv3, subprocess invocation)
+
+### Data Flow
+1. **Input**: PDB structure + chain specification
+2. **ANM Sampling**: Generate N conformers with target RMSD (~1Å)
+3. **Pocket Detection**: Run fpocket + DeepAllo on each conformer
+4. **Aggregation**: Cluster pockets across conformers using residue overlap
+5. **Output**: Ranked pocket clusters with provenance metadata
+
+### Key Design Principles
+- **Research-first**: Optimized for systematic experimentation, not production
+- **Scientific fidelity**: Maintains exact vendor pipeline accuracy
+- **Reproducibility**: Deterministic seeding throughout pipeline
+- **Modularity**: Clean separation allows testing different hypotheses
+- **Vendor isolation**: DeepAllo remains unmodified, invoked via subprocess

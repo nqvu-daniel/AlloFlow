@@ -4,6 +4,11 @@
 - Goal: working scientific proof‑of‑concept, not production software.
 - Priorities: scientific fidelity to DeepAllo, reproducibility, and clear experiment metadata.
 
+## Active Workstreams — 2025‑09‑19
+- Phase‑0 ranking loop: export per-pocket features (`test_results/features/<target>.parquet`), sweep score blends (DeepAllo prob, persistence, conformer counts, distance penalties), and prototype a LightGBM LambdaRank model saved to `models/rankers/lgbm_phase0.txt`. Wire the best scorer into `aggregate.rank_clusters` once it passes evaluation.
+- Diagnostics: extend evaluator outputs so top‑k tables list contributing conformers plus score breakdowns; use them to pinpoint failure modes before adding new proteins.
+- Gate‑0 guardrail: hold on Phase 1 until the Lite ensemble beats the vendor baseline on Phase‑0 top‑3 hit rate and the ranking pipeline is documented in `research_paper/progress.md`.
+
 ## Project Structure & Modules
 - `alloflow_lite/`: Lite (NMA) code. Key modules: `deepallo_api.py` (DeepAllo JSON wrapper), `anm.py` (ProDy ANM sampling), `aggregate.py` (cross-conformer clustering), `eval.py` (Phase-0 metrics helper). Higher-level Lite features (topology, calibration, datasets) are still TODO.
 - `vendor/deepallo-main/`: Upstream DeepAllo (GPLv3). Do not modify; import or wrap only.
@@ -11,15 +16,15 @@
 - `requirements-lite-gpu.txt`: Inherits DeepAllo’s pins and adds Lite extras.
 
 ## Build, Run, and Dev
-- Create env (GPU stack): `pip install -r requirements-lite-gpu.txt`
-- Install fpocket (conda-forge):
-  - `conda config --add channels conda-forge`
-  - `conda install fpocket`  (verify: `fpocket -V`)
-- Run DeepAllo wrapper (full pocket scores):
-  - `python -m alloflow_lite.deepallo_api --pdb path/to/3BCR.pdb --chain A --out pockets.json`
-- Generate ANM conformers (example):
-  - `python -c "from alloflow_lite.anm import generate_conformers; generate_conformers('3BCR.pdb','./out')"`
-- Dev helpers: `pre-commit install` then `pre-commit run -a` before commits.
+- Clone + hooks: `git clone <repo> && cd AlloFlow && pre-commit install`.
+- Env bootstrap: `conda create -n alloflow python=3.11` → `conda activate alloflow`; upgrade tooling via `python -m pip install --upgrade pip setuptools wheel`.
+- Python deps: `python -m pip install -r requirements-lite-gpu.txt --extra-index-url https://download.pytorch.org/whl/cu118` (CPU works; CUDA speeds up DeepAllo). Install `biopython` manually if it did not land transitively.
+- Native tools: `conda config --add channels conda-forge` (once) then `conda install prody=2.4.1 fpocket`; verify with `fpocket -V` and `python -c "import prody; print(prody.__version__)"`.
+- Optional cache: `huggingface-cli download cosbi-ku/deepallo-mtl ...` and `cosbi-ku/deepallo-automl ...` to avoid repeated downloads; our scripts cache under `models/{deepallo,autogluon}`.
+- Smoke tests: `PYTHONPATH=$PWD pytest tests/test_aggregate_smoke.py tests/test_eval_smoke.py`.
+- First benchmark: `PYTHONPATH=$PWD python scripts/run_phase0_benchmark.py --targets 3BCR:A --cpu --local`; outputs in `test_results/{vendor_deepallo,POC_alloflow,ground_truth}/` and `test_results/pdbs/`.
+- Phase‑0 auto-eval loop: `PYTHONPATH=$PWD python scripts/run_phase0_autoeval.py --cpu --local --topk 1,3 --out test_results/phase0_eval.json`.
+- Dev helpers: `pre-commit run -a` before commits; `./scripts/install_dependencies.sh` handles the above steps unattended if you prefer.
 
 ## Coding Style & Naming
 - Python 3.11; format with Black (88 cols) and isort; lint with flake8 (E203/W503 ignored).

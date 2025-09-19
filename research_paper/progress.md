@@ -32,6 +32,9 @@
   - Outputs stored at `test_results/{POC_alloflow,vendor_deepallo}/` with evaluation summary `test_results/phase0_eval.json`.
 
 ## Next Steps
-1. Tune aggregation/ranking (persistence weighting, DeepAllo probability integration, residue-union heuristics) to surface true pockets in top‑k.
-2. Expand ASD coverage (≥5 proteins) and capture variance across chains; track which conformers contribute to best overlaps.
-3. Write Phase‑0 log entry summarizing metrics, noting that the PoC shows ensemble conformers add signal; determine Gate‑0 go/no-go after ranking tweaks.
+1. Assemble per-pocket feature exports—fpocket scores, persistence stats, DeepAllo probabilities, conformer provenance, and truth flags—into `test_results/features/<target>.parquet` so ranking experiments start from a single table.
+2. Explore ranking strategies:
+   - Blend heuristics: try mixes such as `0.6 * deepallo_prob + 0.4 * persistence_score`, distance penalties, and conformer-count boosts; rerun `python scripts/run_phase0_autoeval.py --cpu --local` after each tweak.
+   - Data-driven ranker: train a LightGBM LambdaRank model on the nine ASD targets using the exported features, serialize it to `models/rankers/lgbm_phase0.txt`, and call it from `aggregate.rank_clusters` when present.
+3. Extend evaluator diagnostics so top‑k reports list contributing conformers and score breakdowns, helping spot systematic gaps before enlarging the dataset.
+4. Once a ranking variant beats DeepAllo on Phase‑0 (top‑3 hit rate), lock it in code, log the change here, and then expand the benchmark set (≥5 additional ASD proteins) ahead of the Gate‑0 decision.
