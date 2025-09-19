@@ -73,30 +73,44 @@ def _download_models(paths: DeepAlloPaths, cfg: PredictConfig) -> Tuple[Path, Pa
     os.environ.setdefault("HF_HUB_TIMEOUT", "60")
     os.environ.setdefault("HF_HUB_READ_TIMEOUT", "60")
 
-    mtl_path = Path(
-        hf_hub_download(
-            repo_id=cfg.hf_repo_mtl,
-            filename=cfg.hf_mtl_filename,
-            local_dir=str(paths.models_deepallo),
-            local_files_only=cfg.local_files_only,
-        )
-    )
-    try:
-        automl_dir = Path(
-            snapshot_download(
-                repo_id=cfg.hf_repo_automl,
-                local_dir=str(paths.models_autogluon),
-                local_files_only=cfg.local_files_only,
+    _ensure_dirs(paths)
+
+    mtl_local = paths.models_deepallo / cfg.hf_mtl_filename
+    if mtl_local.exists():
+        mtl_path = mtl_local
+    else:
+        mtl_path = Path(
+            hf_hub_download(
+                repo_id=cfg.hf_repo_mtl,
+                filename=cfg.hf_mtl_filename,
+                local_dir=str(paths.models_deepallo),
                 local_dir_use_symlinks=False,
-                resume_download=True,
+                local_files_only=cfg.local_files_only,
             )
         )
-    except requests.exceptions.ReadTimeout as exc:  # pragma: no cover - network
-        raise RuntimeError(
-            "Timed out downloading DeepAllo AutoML weights from Hugging Face. "
-            "Retry after exporting HF_HUB_READ_TIMEOUT=120 (or similar) or "
-            "pre-download with `huggingface-cli download cosbi-ku/deepallo-automl`."
-        ) from exc
+
+    automl_root = paths.models_autogluon / cfg.hf_repo_automl.replace("/", "__")
+    existing_snapshots = sorted(automl_root.glob("**/predictor.pkl"))
+    if existing_snapshots:
+        automl_dir = existing_snapshots[0].parent
+    else:
+        try:
+            automl_dir = Path(
+                snapshot_download(
+                    repo_id=cfg.hf_repo_automl,
+                    local_dir=str(paths.models_autogluon),
+                    local_files_only=cfg.local_files_only,
+                    local_dir_use_symlinks=False,
+                    resume_download=True,
+                )
+            )
+        except requests.exceptions.ReadTimeout as exc:  # pragma: no cover - network
+            raise RuntimeError(
+                "Timed out downloading DeepAllo AutoML weights from Hugging Face. "
+                "Retry after exporting HF_HUB_READ_TIMEOUT=120 (or similar) or "
+                "pre-download with `huggingface-cli download cosbi-ku/deepallo-automl`."
+            ) from exc
+
     return mtl_path, automl_dir
 
 

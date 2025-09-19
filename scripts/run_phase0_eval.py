@@ -147,7 +147,9 @@ def main() -> int:
 
     text = json.dumps(full_report, indent=2)
     if args.out:
-        Path(args.out).write_text(text)
+        out_path = Path(args.out)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(text)
     else:
         print(text)
 
