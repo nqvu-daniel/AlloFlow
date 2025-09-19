@@ -55,5 +55,10 @@ Status: developing Lite (NMA) mode; Full (flow/diffusion) is a research hypothes
   - Use `--cpu` to force CPU runs or `--targets PDB:CHAIN ...` to override the defaults. Pass `--local` if you have already cached the Hugging Face weights and want to skip network access. The vendor DeepAllo pipeline expects CUDA checkpoints; for best throughput run on an NVIDIA-equipped host and allow Hugging Face downloads (or pre-populate `.cache/`).
 
 - Batch evaluation: `PYTHONPATH=$PWD python scripts/run_phase0_eval.py --topk 1,3 --out test_results/phase0_eval.json`
+
+
+
   - Alternatively run `python -m scripts.run_phase0_eval ...` so the local package resolves.
   - Scans `test_results/POC_alloflow/<PDB_CHAIN>/aggregate.json`, pairs with vendor outputs in `test_results/vendor_deepallo/`, loads truth sets from `test_results/ground_truth/`, and emits per-target plus mean metrics. Missing artifacts are reported in the `missing` block of the JSON payload.
+
+- OR: `PYTHONPATH=$PWD python scripts/run_phase0_autoeval.py`

@@ -11,6 +11,7 @@
 - Scripts now support offline Hugging Face weights (`--local`) and extended download timeouts.
 - Smoke tests (`test_aggregate_smoke.py`, `test_eval_smoke.py`) pass under Python 3.12 with new shims.
 - Added `scripts/run_phase0_eval.py` to batch Phase-0 evaluations (per-target + summary averages) once aggregates, vendor baselines, and ASD truth JSONs land in `test_results/`.
+- Introduced `scripts/run_phase0_autoeval.py` so truth extraction + benchmark + evaluation run together; Hugging Face artefacts now cache under `models/{deepallo,autogluon}` so repeated conformer runs stay offline.
 
 ## ASD Benchmark Runs (Phase 0)
 - Run command template: `python scripts/run_phase0_benchmark.py --targets <PDB:CHAIN ...> --cpu --local --redownload`
@@ -24,6 +25,11 @@
 | 1OF6:A | 26 clusters, J=0.143 | 21 pockets, J=0.150 | 0 / 0 · 0 / 0 | Both lag on chain A/B residues; need richer features or ranking tweaks.
 
 - Interpretation: Lite (NMA) currently matches or modestly improves best-overlap on some targets but fails to push annotated pockets into the top‑k ranking. It still demonstrates the core Phase‑0 thesis: alternative conformations generated via ANM broaden the hypothesis space and can surface higher-overlap pockets (e.g., 1KFL, 3PG9). Gate‑0 decision pending further ranking adjustments and additional targets.
+- **2025‑09‑19 Phase‑0 batch (vendors’ nine proteins: 2FPL, 2R1R, 3BCR, 4PFK, 1Q5O, 3PEE, 4HO6, 1XMV, 2OZ6):**
+  - Ensemble mean best-J = 0.564 (baseline 0.536), Top‑1 = 0.56 (baseline 0.33), Top‑3 = 0.78 (baseline 0.67).
+  - Biggest lifts: 2FPL (ensemble promotes hit to top‑1), 4HO6 (better overlap + top‑3 rescue), 1XMV (top‑1 promotion).
+  - Ranking gap: 2OZ6 gains higher-overlap cluster (J=0.65) yet lands outside top‑3 → revisit weighting.
+  - Outputs stored at `test_results/{POC_alloflow,vendor_deepallo}/` with evaluation summary `test_results/phase0_eval.json`.
 
 ## Next Steps
 1. Tune aggregation/ranking (persistence weighting, DeepAllo probability integration, residue-union heuristics) to surface true pockets in top‑k.

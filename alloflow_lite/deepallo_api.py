@@ -24,6 +24,9 @@ from utils.sequence_indices import sequence_indices  # type: ignore
 from utils.pocket_coordinates import pocket_coordinates  # type: ignore
 
 
+_MODEL_CACHE: Dict[Tuple[str, str, str], Tuple[Path, Path]] = {}
+
+
 @dataclass
 class DeepAlloPaths:
     models_deepallo: Path = _REPO_ROOT / "models" / "deepallo"
@@ -67,6 +70,10 @@ def _download_models(paths: DeepAlloPaths, cfg: PredictConfig) -> Tuple[Path, Pa
 
     Returns (mtl_weights_path, automl_dir).
     """
+    cache_key = (cfg.hf_repo_mtl, cfg.hf_mtl_filename, cfg.hf_repo_automl)
+    if cache_key in _MODEL_CACHE:
+        return _MODEL_CACHE[cache_key]
+
     from huggingface_hub import hf_hub_download, snapshot_download  # type: ignore
 
     # Allow slower connections to complete model downloads; user can override
@@ -89,7 +96,7 @@ def _download_models(paths: DeepAlloPaths, cfg: PredictConfig) -> Tuple[Path, Pa
             )
         )
 
-    automl_root = paths.models_autogluon / cfg.hf_repo_automl.replace("/", "__")
+    automl_root = paths.models_autogluon.joinpath(*cfg.hf_repo_automl.split("/"))
     existing_snapshots = sorted(automl_root.glob("**/predictor.pkl"))
     if existing_snapshots:
         automl_dir = existing_snapshots[0].parent
@@ -111,6 +118,7 @@ def _download_models(paths: DeepAlloPaths, cfg: PredictConfig) -> Tuple[Path, Pa
                 "pre-download with `huggingface-cli download cosbi-ku/deepallo-automl`."
             ) from exc
 
+    _MODEL_CACHE[cache_key] = (mtl_path, automl_dir)
     return mtl_path, automl_dir
 
 
