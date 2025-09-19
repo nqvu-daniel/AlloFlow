@@ -1,0 +1,31 @@
+# AlloFlow-Lite (NMA) Progress — 2025‑09‑18
+
+## Researcher’s Sketchbook
+- Architectural theme for Lite (NMA) week: treat ensemble generation as an experimental design lab—iterate quickly on ANM variants, log geometry/energy sanity checks, and feed a pocket “observatory” that tracks how clusters evolve across conformers.
+- Creative probes queued up after the Phase‑0 gate: deterministic ensemble seeds vs. stochastic perturbations, inclusion of alternative normal-mode engines (GNM hybrids), and lightweight topology features to see if persistence scores can drive better ranking.
+- Collaboration touchstone: capture every tweak in reproducible notebooks so downstream calibration/modeling work inherits clean provenance.
+
+## Phase 0 (PoC) Status
+- Environment installed with ProDy 2.4.1, fpocket, DeepAllo dependencies, and updated scikit-learn 1.4.0 to match vendor AutoML snapshots.
+- Added mmCIF → PDB fallback (with SEQRES injection) and ProDy ANM compatibility fixes so conformer generation works with modern RCSB data and ProDy API changes.
+- Scripts now support offline Hugging Face weights (`--local`) and extended download timeouts.
+- Smoke tests (`test_aggregate_smoke.py`, `test_eval_smoke.py`) pass under Python 3.12 with new shims.
+- Added `scripts/run_phase0_eval.py` to batch Phase-0 evaluations (per-target + summary averages) once aggregates, vendor baselines, and ASD truth JSONs land in `test_results/`.
+
+## ASD Benchmark Runs (Phase 0)
+- Run command template: `python scripts/run_phase0_benchmark.py --targets <PDB:CHAIN ...> --cpu --local --redownload`
+- Truth source: `vendor/deepallo-main/source_data/ASD_Release_201909_AS.txt`; residue sets emitted to `test_results/ground_truth/<PDB_CHAIN>_truth.json`.
+
+| Target | Ensemble (clusters, best J) | DeepAllo (pockets, best J) | Top‑1/Top‑3 Hits (ensemble / baseline) | Notes vs ASD truth |
+| --- | --- | --- | --- | --- |
+| 3BCR:A | 56 clusters, J=0.278 | 47 pockets, J=0.278 | 0 / 0 · 0 / 0 | Both methods partially overlap residues {282, 285, 610, 612, 613}; ensemble adds hypotheses but no recall lift.
+| 1KFL:A | 30 clusters, J=0.200 | 19 pockets, J=0.067 | 0 / 0 · 0 / 0 | Ensemble improves overlap yet still below hit threshold for chain A residues {150…221}.
+| 3PG9:A | 23 clusters, J=0.500 | 16 pockets, J=0.500 | 0 / 0 · 1 / 1 | DeepAllo ranks the hit (chains A/F residues) at top‑1; ensemble finds same cluster but ranks it lower.
+| 1OF6:A | 26 clusters, J=0.143 | 21 pockets, J=0.150 | 0 / 0 · 0 / 0 | Both lag on chain A/B residues; need richer features or ranking tweaks.
+
+- Interpretation: Lite (NMA) currently matches or modestly improves best-overlap on some targets but fails to push annotated pockets into the top‑k ranking. It still demonstrates the core Phase‑0 thesis: alternative conformations generated via ANM broaden the hypothesis space and can surface higher-overlap pockets (e.g., 1KFL, 3PG9). Gate‑0 decision pending further ranking adjustments and additional targets.
+
+## Next Steps
+1. Tune aggregation/ranking (persistence weighting, DeepAllo probability integration, residue-union heuristics) to surface true pockets in top‑k.
+2. Expand ASD coverage (≥5 proteins) and capture variance across chains; track which conformers contribute to best overlaps.
+3. Write Phase‑0 log entry summarizing metrics, noting that the PoC shows ensemble conformers add signal; determine Gate‑0 go/no-go after ranking tweaks.

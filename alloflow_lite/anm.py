@@ -23,6 +23,29 @@ class ANMConfig:
     seed: int = 0
 
 
+def _extract_seqres(pdb_path: Path) -> List[str]:
+    if not pdb_path.exists():
+        return []
+    lines = pdb_path.read_text().splitlines()
+    return [line for line in lines if line.startswith("SEQRES")]
+
+
+def _ensure_seqres(out_path: Path, seqres_lines: List[str]) -> None:
+    if not seqres_lines:
+        return
+    if not out_path.exists():
+        return
+    lines = out_path.read_text().splitlines()
+    if any(line.startswith("SEQRES") for line in lines):
+        return
+    insert_idx = next(
+        (idx for idx, line in enumerate(lines) if line.startswith(("ATOM", "HETATM", "MODEL"))),
+        len(lines),
+    )
+    new_lines = lines[:insert_idx] + seqres_lines + lines[insert_idx:]
+    out_path.write_text("\n".join(new_lines) + "\n")
+
+
 def generate_conformers(
     pdb_path: str,
     out_dir: str,
@@ -51,6 +74,7 @@ def generate_conformers(
     out.mkdir(parents=True, exist_ok=True)
 
     structure = parsePDB(pdb_path)
+    seqres_lines = _extract_seqres(Path(pdb_path))
     sel = structure.select(cfg.selection)
     if sel is None or sel.numAtoms() < 10:
         raise RuntimeError("Selection too small for ANM (selection='name CA').")
@@ -110,6 +134,7 @@ def generate_conformers(
 
         out_path = out / f"conformer_{i:02d}.pdb"
         writePDB(str(out_path), full)
+        _ensure_seqres(out_path, seqres_lines)
         written.append(out_path)
 
     return written

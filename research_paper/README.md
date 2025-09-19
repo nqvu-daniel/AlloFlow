@@ -1,6 +1,6 @@
 # AlloFlow Research Papers Directory
 
-Status: Lite (NMA) in development; Full is a hypothesis (unpinned)
+Status: Lite (NMA) in development; Full is a hypothesis (unpinned). Phase‑0 progress and metrics are tracked in `progress.md` (updated 2025‑09‑19).
 
 ## Quick Reference: Paper Relationship
 
@@ -54,6 +54,7 @@ Note on relative strength: Lite (NMA) is the lighter, generally weaker mode comp
 - **`PAPER_RELATIONSHIP_DOCUMENTATION.md`**: Complete technical comparison, naming map, and architecture analysis
 - **`alloflow.md`**: Full-featured system specification (317 lines)
 - **`alloflow-lite.md`**: NMA component validation (1203 lines)
+- **`progress.md`**: Phase‑0 experiment log and metrics (continuous updates)
 
 ## Memory Aid
 
@@ -63,4 +64,4 @@ Note on relative strength: Lite (NMA) is the lighter, generally weaker mode comp
 - **DeepAllo** = The baseline both systems extend (89.66% F1)
 
 ---
-*Last updated: 2025-09-09*
+*Last updated: 2025-09-19*

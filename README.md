@@ -35,32 +35,12 @@ Status: developing Lite (NMA) mode; Full (flow/diffusion) is a research hypothes
 6. Smoke tests: `PYTHONPATH=. pytest tests/test_aggregate_smoke.py tests/test_eval_smoke.py` (export `PYTHONPATH=$PWD` if needed).
 7. First run: `python scripts/run_phase0_benchmark.py --targets 3BCR:A --cpu --local`. Structures land in `test_results/pdbs/` (with mmCIF→PDB fallback + SEQRES injection), and results in `test_results/{vendor_deepallo,POC_alloflow}/`.
 
-- Current implementation status (2025-09):
-  - Phase-0 PoC loop (ANM sampling → DeepAllo wrapper → residue-set clustering → JSON artifacts) is implemented.
+- Current implementation status (in progress, 2025-09):
+  - Phase-0 PoC loop (ANM sampling → DeepAllo wrapper → residue-set clustering → JSON artifacts) is live and being tuned.
   - Evaluation helper reports top-k hits for aggregate vs single-structure baselines given curated residue sets.
   - `scripts/run_phase0_benchmark.py` now falls back to downloading mmCIF and converts to PDB on the fly; longer term we need first-class mmCIF ingestion across Lite (tracked as a TODO).
   - Persistent homology/PRS features, new model training + calibration, dataset manifests/splits, and reported metrics from the papers remain **future work**.
   - The batch benchmark script (`scripts/run_phase0_benchmark.py`) is ready for CUDA-capable machines; install the full requirements (including Biopython/fpocket) before running so the vendored DeepAllo utilities load correctly.
-
-## Environment
-
-- Fresh conda env (Python 3.11):
-  ```
-  conda create -n alloflow python=3.11
-  conda activate alloflow
-  ```
-- Update packaging tools (avoids slow resolver fallbacks): `python -m pip install --upgrade pip setuptools wheel`
-- Install the vendor stack + Lite overlay (CUDA 11.8 wheels): `python -m pip install -r requirements-lite-gpu.txt --extra-index-url https://download.pytorch.org/whl/cu118`
-  - The overlay drops the pip-only `fpocket` entry and realigns versions for AutoGluon 1.1.1: `scikit-learn==1.4.0` (<1.4.1; matches vendor pickle), `torchmetrics==1.2.1` (<1.3.0), `xgboost==2.0.3` (<2.1), `transformers==4.40.2` (<4.41), and `accelerate==0.21.0` (<0.22).
-- Pull native deps from conda-forge:
-  ```
-  conda install prody=2.4.1 fpocket
-  fpocket -V
-  ```
-  - ProDy ≤2.4.1 wheels on PyPI require `numpy<1.24`; the conda build works with DeepAllo’s `numpy==1.26.4`.
-- Optional bootstrap alternative: `./scripts/install_dependencies.sh` (creates `.venv`, installs pip deps, then reminds you to `conda install prody=2.4.1` and `fpocket` if they are missing).
-
-The only Lite-specific Python packages left on pip are `huggingface_hub` and `requests`; the rest comes from the vendor stack. Ensure `biopython` from the vendor requirements installs cleanly (used by `utils.sequence_indices`).
 
 ## PoC Quickstart (Phase‑0)
 
@@ -74,3 +54,6 @@ The only Lite-specific Python packages left on pip are `huggingface_hub` and `re
   - Downloads ASD-derived PDBs (1KFL, 3PG9, 1OF6), runs vendor DeepAllo + PoC, and writes artifacts under `test_results/`.
   - Use `--cpu` to force CPU runs or `--targets PDB:CHAIN ...` to override the defaults. Pass `--local` if you have already cached the Hugging Face weights and want to skip network access. The vendor DeepAllo pipeline expects CUDA checkpoints; for best throughput run on an NVIDIA-equipped host and allow Hugging Face downloads (or pre-populate `.cache/`).
 
+- Batch evaluation: `PYTHONPATH=$PWD python scripts/run_phase0_eval.py --topk 1,3 --out test_results/phase0_eval.json`
+  - Alternatively run `python -m scripts.run_phase0_eval ...` so the local package resolves.
+  - Scans `test_results/POC_alloflow/<PDB_CHAIN>/aggregate.json`, pairs with vendor outputs in `test_results/vendor_deepallo/`, loads truth sets from `test_results/ground_truth/`, and emits per-target plus mean metrics. Missing artifacts are reported in the `missing` block of the JSON payload.
