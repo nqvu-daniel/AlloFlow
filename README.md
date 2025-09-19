@@ -62,3 +62,6 @@ Status: developing Lite (NMA) mode; Full (flow/diffusion) is a research hypothes
   - Scans `test_results/POC_alloflow/<PDB_CHAIN>/aggregate.json`, pairs with vendor outputs in `test_results/vendor_deepallo/`, loads truth sets from `test_results/ground_truth/`, and emits per-target plus mean metrics. Missing artifacts are reported in the `missing` block of the JSON payload.
 
 - OR: `PYTHONPATH=$PWD python scripts/run_phase0_autoeval.py`
+  - Generates ASD truths (if absent), re-runs the Phase‑0 benchmark across the vendor protein list, and evaluates aggregate vs baseline (defaults to top‑1/top‑3 at J≥0.4).
+  - Emits per-pocket feature tables at `test_results/features/<PDB_CHAIN>.parquet` combining ensemble clusters, baseline pockets, fpocket descriptors, and truth-hit labels. Install `pyarrow` if Pandas requests a Parquet engine.
+  - Set `ALLOFLOW_LITE_RANKER=blend` (optional `ALLOFLOW_LITE_BLEND_WEIGHTS=persistence=0.5,prob_mean=0.3,prob_max=0.2`) before running the PoC to exercise the heuristic ranking blend; unset the variable to return to the persistence-first ordering.

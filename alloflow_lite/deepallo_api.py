@@ -5,7 +5,7 @@ import os
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import requests
 
@@ -25,6 +25,29 @@ from utils.pocket_coordinates import pocket_coordinates  # type: ignore
 
 
 _MODEL_CACHE: Dict[Tuple[str, str, str], Tuple[Path, Path]] = {}
+
+
+FPOCKET_FEATURE_NAMES: Tuple[str, ...] = (
+    "score",
+    "druggability_score",
+    "alpha_spheres",
+    "sasa_total",
+    "sasa_polar",
+    "sasa_apolar",
+    "volume",
+    "hydrophobic_density",
+    "alpha_radius_mean",
+    "alpha_solvent_access_mean",
+    "alpha_apolar_proportion",
+    "hydrophobicity_score",
+    "volume_score",
+    "polarity_score",
+    "charge_score",
+    "polar_atoms_proportion",
+    "alpha_density",
+    "com_alpha_max_dist",
+    "flexibility",
+)
 
 
 @dataclass
@@ -367,6 +390,17 @@ def _predict_probas_ag(X: List[Any], automl_dir: Path) -> List[float]:
     return [float(x) for x in y_pred]
 
 
+def _fpocket_feature_dict(values: Sequence[float]) -> Dict[str, float]:
+    mapped: Dict[str, float] = {}
+    for idx, name in enumerate(FPOCKET_FEATURE_NAMES):
+        if idx < len(values):
+            try:
+                mapped[name] = float(values[idx])
+            except (TypeError, ValueError):
+                continue
+    return mapped
+
+
 def predict_all_pockets(
     pdb_path: str,
     chain_id: str,
@@ -428,6 +462,7 @@ def predict_all_pockets(
     results = []
     for idx, pocket_path in enumerate(pocket_pdb_paths[: len(probs)]):
         centroid, size_atoms = _pocket_centroid_and_size(pocket_path)
+        fpocket_dict = _fpocket_feature_dict(pocket_feats[idx]) if idx < len(pocket_feats) else {}
         results.append(
             {
                 "index": _pocket_index_from_name(pocket_path),
@@ -436,6 +471,7 @@ def predict_all_pockets(
                 "centroid": list(centroid) if centroid else None,
                 "size_atoms": int(size_atoms),
                 "pocket_file": str(pocket_path),
+                "fpocket_features": fpocket_dict,
             }
         )
 

@@ -9,7 +9,9 @@ vendor code.
 from __future__ import annotations
 
 import math
+import os
 from dataclasses import dataclass
+from statistics import fmean
 from typing import Dict, List, Optional, Set, Tuple
 
 
@@ -26,6 +28,7 @@ class Pocket:
     residue_indices: List[str]
     centroid: Optional[Tuple[float, float, float]] = None
     size_atoms: Optional[int] = None
+    fpocket_features: Optional[Dict[str, float]] = None
 
 
 def _jaccard(a: Set[str], b: Set[str]) -> float:
@@ -56,6 +59,9 @@ def pockets_from_deepallo_results(results_by_conformer: Dict[str, dict]) -> Dict
                     residue_indices=[str(x) for x in p.get("residue_indices", [])],
                     centroid=tuple(p["centroid"]) if p.get("centroid") else None,  # type: ignore[assignment]
                     size_atoms=int(p.get("size_atoms", 0)) if p.get("size_atoms") is not None else None,
+                    fpocket_features={str(k): float(v) for k, v in p.get("fpocket_features", {}).items()}
+                    if isinstance(p.get("fpocket_features"), dict)
+                    else None,
                 )
             )
     return pockets_by_conf
@@ -109,6 +115,8 @@ def cluster_pockets(
                         "pocket_index": p.index,
                         "probability": p.probability,
                         "centroid": list(p.centroid) if p.centroid else None,
+                        "size_atoms": p.size_atoms,
+                        "fpocket": p.fpocket_features,
                     }
                 ],
                 "probability_mean": p.probability,
@@ -149,6 +157,8 @@ def cluster_pockets(
                     "pocket_index": p.index,
                     "probability": p.probability,
                     "centroid": list(p.centroid) if p.centroid else None,
+                    "size_atoms": p.size_atoms,
+                    "fpocket": p.fpocket_features,
                 }
             )
             # update residues
@@ -188,8 +198,81 @@ def cluster_pockets(
     return clusters
 
 
+_BLEND_WEIGHT_KEYS = ("persistence", "prob_mean", "prob_max", "vote", "fpocket_score")
+
+
+def _cluster_fpocket_mean(cluster: dict, feature: str) -> float:
+    members = cluster.get("members", [])
+    values: List[float] = []
+    for member in members:
+        feats = member.get("fpocket")
+        if not isinstance(feats, dict):
+            continue
+        if feature in feats:
+            try:
+                values.append(float(feats[feature]))
+            except (TypeError, ValueError):
+                continue
+    return fmean(values) if values else 0.0
+
+
+def _parse_blend_weights(raw: Optional[str]) -> Dict[str, float]:
+    weights: Dict[str, float] = {
+        "persistence": 0.4,
+        "prob_mean": 0.3,
+        "prob_max": 0.15,
+        "vote": 0.1,
+        "fpocket_score": 0.05,
+    }
+    if not raw:
+        return weights
+    for token in raw.split(","):
+        token = token.strip()
+        if not token or "=" not in token:
+            continue
+        key, value = token.split("=", 1)
+        key = key.strip()
+        if key not in _BLEND_WEIGHT_KEYS:
+            continue
+        try:
+            weights[key] = float(value)
+        except ValueError:
+            continue
+    total = sum(weights.values())
+    if total > 0:
+        weights = {k: v / total for k, v in weights.items()}
+    return weights
+
+
+def _blend_score(cluster: dict, weights: Dict[str, float]) -> float:
+    persistence = float(cluster.get("persistence", 0.0))
+    prob_mean = float(cluster.get("probability_mean", 0.0))
+    prob_max = float(cluster.get("probability_max", 0.0))
+    n_conf = int(cluster.get("n_conformers", 0)) or 0
+    vote_count = float(cluster.get("vote_count", 0.0))
+    vote_frac = (vote_count / n_conf) if n_conf else 0.0
+    fpocket_score = _cluster_fpocket_mean(cluster, "score")
+    return (
+        weights["persistence"] * persistence
+        + weights["prob_mean"] * prob_mean
+        + weights["prob_max"] * prob_max
+        + weights["vote"] * vote_frac
+        + weights["fpocket_score"] * fpocket_score
+    )
+
+
 def rank_clusters(clusters: List[dict]) -> List[dict]:
-    """Rank clusters by persistence, then probability_mean, then probability_max."""
+    """Rank clusters using either the default tuple sort or a blend heuristic."""
+
+    strategy = os.environ.get("ALLOFLOW_LITE_RANKER", "default").strip().lower()
+    if strategy == "blend":
+        weights = _parse_blend_weights(os.environ.get("ALLOFLOW_LITE_BLEND_WEIGHTS"))
+        for cluster in clusters:
+            cluster["rank_score"] = _blend_score(cluster, weights)
+        return sorted(clusters, key=lambda c: c.get("rank_score", 0.0), reverse=True)
+
+    for cluster in clusters:
+        cluster["rank_score"] = None
     return sorted(
         clusters,
         key=lambda c: (c.get("persistence", 0.0), c.get("probability_mean", 0.0), c.get("probability_max", 0.0)),
