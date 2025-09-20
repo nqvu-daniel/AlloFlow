@@ -64,4 +64,37 @@ Status: developing Lite (NMA) mode; Full (flow/diffusion) is a research hypothes
 - OR: `PYTHONPATH=$PWD python scripts/run_phase0_autoeval.py`
   - Generates ASD truths (if absent), re-runs the Phase‑0 benchmark across the vendor protein list, and evaluates aggregate vs baseline (defaults to top‑1/top‑3 at J≥0.4).
   - Emits per-pocket feature tables at `test_results/features/<PDB_CHAIN>.parquet` combining ensemble clusters, baseline pockets, fpocket descriptors, and truth-hit labels. Install `pyarrow` if Pandas requests a Parquet engine.
-  - Set `ALLOFLOW_LITE_RANKER=blend` (optional `ALLOFLOW_LITE_BLEND_WEIGHTS=persistence=0.5,prob_mean=0.3,prob_max=0.2`) before running the PoC to exercise the heuristic ranking blend; unset the variable to return to the persistence-first ordering.
+- Set `ALLOFLOW_LITE_RANKER=blend` (optional `ALLOFLOW_LITE_BLEND_WEIGHTS=persistence=0.5,prob_mean=0.3,prob_max=0.2`) before running the PoC to exercise the heuristic ranking blend; unset the variable to return to the persistence-first ordering.
+
+### Quick Blend-Tuning Loop
+
+When the full benchmark takes a while, reuse existing outputs instead of rebuilding conformers each trial:
+
+1. Run the full pipeline once (see above) so `test_results/{POC_alloflow,vendor_deepallo,ground_truth}` are populated.
+2. For automated sweeps, install Optuna (`pip install optuna`) and call `PYTHONPATH=$PWD python scripts/tune_blend.py --trials 50 --metric top3`. The tuner reuses cached artefacts, searches weight combinations, and writes the best summary to `test_results/phase0_blend_optuna.json`.
+3. For manual tinkering or custom scoring, skip heavy work with `PYTHONPATH=$PWD python scripts/run_phase0_autoeval.py --skip-truth --skip-benchmark --skip-eval`, then in a notebook or small script recompute `_blend_score` per cluster and pass the reordered list to `alloflow_lite.eval.evaluate`. Example stub:
+
+   ```python
+   import json, os
+   from pathlib import Path
+   from alloflow_lite.aggregate import _blend_score, _parse_blend_weights
+   from alloflow_lite.eval import evaluate
+
+   repo = Path.cwd()
+   weights = _parse_blend_weights("persistence=0.5,prob_mean=0.3,fpocket_score=0.2")
+   agg = repo / "test_results/POC_alloflow/3BCR_A/aggregate.json"
+   tmp = json.loads(agg.read_text())
+   for c in tmp["clusters"]:
+       c["rank_score"] = _blend_score(c, weights)
+   tmp["clusters"].sort(key=lambda c: c["rank_score"], reverse=True)
+   tmp_path = repo / "tmp_3BCR_A.json"
+   tmp_path.write_text(json.dumps(tmp, indent=2))
+   report = evaluate(tmp_path,
+                     baseline_path=repo/"test_results/vendor_deepallo/3BCR_A_deepallo.json",
+                     truth_path=repo/"test_results/ground_truth/3BCR_A_truth.json",
+                     topk=(1,3))
+   print(report["aggregate"]["top3_hit"], report["aggregate"]["best_jaccard"])
+   ```
+4. Wrap the snippet (or the new tuner) in a bigger experiment if needed; rerun the heavy pipeline only after you’ve settled on weights.
+
+Every Optuna run writes a summary JSON under `test_results/phase0_blend_optuna.json` containing the best weight vector, mean metrics, and per-target scores—use that file to seed `ALLOFLOW_LITE_BLEND_WEIGHTS` before re-running the official auto-eval pass.

@@ -12,7 +12,7 @@
 - Smoke tests (`test_aggregate_smoke.py`, `test_eval_smoke.py`) pass under Python 3.12 with new shims.
 - Added `scripts/run_phase0_eval.py` to batch Phase-0 evaluations (per-target + summary averages) once aggregates, vendor baselines, and ASD truth JSONs land in `test_results/`.
 - Introduced `scripts/run_phase0_autoeval.py` so truth extraction + benchmark + evaluation run together; Hugging Face artefacts now cache under `models/{deepallo,autogluon}` so repeated conformer runs stay offline.
-- Auto-eval now emits per-pocket feature tables (`test_results/features/<target>.parquet`) that merge ensemble clusters, vendor pockets, fpocket descriptors, and truth-labels; use `ALLOFLOW_LITE_RANKER=blend`/`ALLOFLOW_LITE_BLEND_WEIGHTS=...` to toggle the new heuristic ranking hook during PoC runs.
+- Auto-eval now emits per-pocket feature tables (`test_results/features/<target>.parquet`) that merge ensemble clusters, vendor pockets, fpocket descriptors, and truth-labels; use `ALLOFLOW_LITE_RANKER=blend`/`ALLOFLOW_LITE_BLEND_WEIGHTS=...` to toggle the new heuristic ranking hook during PoC runs. Added `scripts/tune_blend.py` to sweep those weights with Optuna against cached artefacts (writes best config to `test_results/phase0_blend_optuna.json`).
 
 ## ASD Benchmark Runs (Phase 0)
 - Run command template: `python scripts/run_phase0_benchmark.py --targets <PDB:CHAIN ...> --cpu --local --redownload`
@@ -34,7 +34,7 @@
 
 ## Next Steps
 1. Use the exported feature tables to prototype ranking strategies:
-   - Blend heuristics: try mixes such as `0.6 * deepallo_prob + 0.4 * persistence_score`, distance penalties, and conformer-count boosts; rerun `python scripts/run_phase0_autoeval.py --cpu --local` after each tweak.
+   - Blend heuristics: start with `scripts/tune_blend.py --trials 50` (Optuna) to minimise manual loops, then sanity-check promising weights by rerunning `python scripts/run_phase0_autoeval.py --cpu --local`.
    - Data-driven ranker: train a LightGBM LambdaRank model on the nine ASD targets using the exported features, serialize it to `models/rankers/lgbm_phase0.txt`, and call it from `aggregate.rank_clusters` when present.
 2. Extend evaluator diagnostics so top‑k reports list contributing conformers and score breakdowns, helping spot systematic gaps before enlarging the dataset.
 3. Once a ranking variant beats DeepAllo on Phase‑0 (top‑3 hit rate), lock it in code, log the change here, and then expand the benchmark set (≥5 additional ASD proteins) ahead of the Gate‑0 decision.
