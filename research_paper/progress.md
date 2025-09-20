@@ -13,6 +13,7 @@
 - Added `scripts/run_phase0_eval.py` to batch Phase-0 evaluations (per-target + summary averages) once aggregates, vendor baselines, and ASD truth JSONs land in `test_results/`.
 - Introduced `scripts/run_phase0_autoeval.py` so truth extraction + benchmark + evaluation run together; Hugging Face artefacts now cache under `models/{deepallo,autogluon}` so repeated conformer runs stay offline.
 - Auto-eval now emits per-pocket feature tables (`test_results/features/<target>.parquet`) that merge ensemble clusters, vendor pockets, fpocket descriptors, and truth-labels; use `ALLOFLOW_LITE_RANKER=blend`/`ALLOFLOW_LITE_BLEND_WEIGHTS=...` to toggle the new heuristic ranking hook during PoC runs. Added `scripts/tune_blend.py` to sweep those weights with Optuna against cached artefacts (writes best config to `test_results/phase0_blend_optuna.json`).
+- Consolidated Lite setup + workflow guidance into [`docs/LITE_PHASE0.md`](../docs/LITE_PHASE0.md); README now links to it for day-to-day instructions.
 
 ## ASD Benchmark Runs (Phase 0)
 - Run command template: `python scripts/run_phase0_benchmark.py --targets <PDB:CHAIN ...> --cpu --local --redownload`
