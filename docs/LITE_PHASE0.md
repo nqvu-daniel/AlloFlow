@@ -22,7 +22,7 @@ This note captures the day-to-day workflow for the Lite (normal mode analysis) p
        -r requirements-lite-gpu.txt
    ```
    *If Biopython does not arrive transitively, run `pip install biopython`.*
-   *Do not loosen the other vendor pins (AutoGluon 1.4.0, scikit-learn 1.4.0, PyTorch Lightning 2.5.2, xgboost 2.0.3) unless you plan to revalidate the full DeepAllo training stack.*
+   *Do not loosen the other vendor pins (AutoGluon 1.4.0, scikit-learn 1.5.2, PyTorch Lightning 2.5.2, xgboost 2.0.3) unless you plan to revalidate the full DeepAllo training stack.*
 4. Native dependencies (conda-forge):
    ```bash
    conda config --add channels conda-forge  # once per machine
@@ -35,13 +35,14 @@ This note captures the day-to-day workflow for the Lite (normal mode analysis) p
    huggingface-cli download cosbi-ku/deepallo-mtl --repo-type model --local-dir models/deepallo
    huggingface-cli download cosbi-ku/deepallo-automl --repo-type model --local-dir models/autogluon
    ```
-6. Vendor baseline sanity check (verifies DeepAllo head on the new stack):
+6. Vendor assets + baseline sanity check (Torch 2.7.0 validation):
    ```bash
    python scripts/fetch_deepallo_assets.py
-   scripts/run_deepallo_baseline.sh            # add --skip-preprocess after the first full run
+   chmod +x scripts/run_deepallo_baseline.sh
+   scripts/run_deepallo_baseline.sh --skip-preprocess
    ```
-   Inspect `test_results/baseline/<timestamp>/baseline.log` for completion and confirm AutoGluon 1.4.0 + Torch 2.7.0 load without warnings.
-7. Smoke tests:
+   The asset fetch seeds the Zenodo feature pickles and ProtBERT checkpoints, so `--skip-preprocess` is safe even on the very first baseline run. Inspect `test_results/baseline/<timestamp>/baseline.log` and confirm AutoGluon 1.4.0, Torch 2.7.0, Lightning 2.5.2, and scikit-learn 1.5.2 load without warnings. Most days you can skip this baseline run entirely and lean on the pre-trained vendor model cached in step 5—rerun the sequence only after changing dependency pins or when a regression is suspected.
+7. Smoke tests (Lite PoC):
    ```bash
    PYTHONPATH=. pytest tests/test_aggregate_smoke.py tests/test_eval_smoke.py
    ```

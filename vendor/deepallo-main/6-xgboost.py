@@ -1,26 +1,37 @@
 import copy
+import os
 import pickle
+from pathlib import Path
+
 import numpy as np
 
-from scipy.stats import uniform, randint
-
-from sklearn.datasets import load_breast_cancer, load_diabetes, load_wine
-from sklearn.metrics import auc, accuracy_score, confusion_matrix, mean_squared_error, f1_score, precision_score, recall_score, matthews_corrcoef, roc_auc_score
-from sklearn.model_selection import cross_val_score, GridSearchCV, KFold, RandomizedSearchCV, train_test_split
-from sklearn.preprocessing import MinMaxScaler
-from sklearn.decomposition import PCA
-
 import xgboost as xgb
+from scipy.stats import randint, uniform
+from sklearn.decomposition import PCA
+from sklearn.datasets import load_breast_cancer, load_diabetes, load_wine
+from sklearn.metrics import (
+    accuracy_score,
+    auc,
+    confusion_matrix,
+    f1_score,
+    matthews_corrcoef,
+    mean_squared_error,
+    precision_score,
+    recall_score,
+    roc_auc_score,
+)
+from sklearn.model_selection import GridSearchCV, KFold, RandomizedSearchCV, cross_val_score, train_test_split
+from sklearn.preprocessing import MinMaxScaler
 
-from utils import calculate_top_n_accuracies, topk, topN
+from utils import calculate_top_n_accuracies, topN, topk
 
-LM_RESIDUE_PATH = "../data/classification/LM_residue_partitioned"
-LM_RESIDUE_PATH = "/home/mkhokhar21/Documents/COSBI/Allostery_Paper/data/classification/LM_residue_partitioned"
+DEFAULT_LM_ROOT = Path(__file__).resolve().parent.parent / "data" / "classification" / "LM_residue_partitioned"
+LM_RESIDUE_PATH = Path(os.environ.get("DEEPALLO_LM_RESIDUE_PATH", str(DEFAULT_LM_ROOT))).resolve()
 THRESHOLD = 0.5
 
 def load_data(partition: str):
     pdb_data = None
-    with open(f"{LM_RESIDUE_PATH}/MTL_LM_{partition}.pkl", "rb") as f:
+    with open(LM_RESIDUE_PATH / f"MTL_LM_{partition}.pkl", "rb") as f:
         pdb_data = pickle.load(f)
 
     return pdb_data

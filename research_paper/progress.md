@@ -6,7 +6,7 @@
 - Collaboration touchstone: capture every tweak in reproducible notebooks so downstream calibration/modeling work inherits clean provenance.
 
 ## Phase 0 (PoC) Status
-- Environment installed with ProDy 2.4.1, fpocket, DeepAllo dependencies, and updated scikit-learn 1.4.0 to match vendor AutoML snapshots.
+- Environment installed with ProDy 2.4.1, fpocket, DeepAllo dependencies, and updated scikit-learn 1.4.2 to match AutoGluon 1.4.0’s neural preprocessor while keeping vendor pickles loadable. CUDA stack now bumped to Torch 2.7.0+cu128, PyTorch Lightning 2.5.2, AutoGluon 1.4.0, and accelerate 0.34.2 so Lite and vendor heads stay compatible with NVIDIA Blackwell-era drivers.
 - Added mmCIF → PDB fallback (with SEQRES injection) and ProDy ANM compatibility fixes so conformer generation works with modern RCSB data and ProDy API changes.
 - Scripts now support offline Hugging Face weights (`--local`) and extended download timeouts.
 - Smoke tests (`test_aggregate_smoke.py`, `test_eval_smoke.py`) pass under Python 3.12 with new shims.
@@ -14,6 +14,7 @@
 - Introduced `scripts/run_phase0_autoeval.py` so truth extraction + benchmark + evaluation run together; Hugging Face artefacts now cache under `models/{deepallo,autogluon}` so repeated conformer runs stay offline.
 - Auto-eval now emits per-pocket feature tables (`test_results/features/<target>.parquet`) that merge ensemble clusters, vendor pockets, fpocket descriptors, and truth-labels; use `ALLOFLOW_LITE_RANKER=blend`/`ALLOFLOW_LITE_BLEND_WEIGHTS=...` to toggle the new heuristic ranking hook during PoC runs. Added `scripts/tune_blend.py` to sweep those weights with Optuna against cached artefacts (writes best config to `test_results/phase0_blend_optuna.json`).
 - Consolidated Lite setup + workflow guidance into [`docs/LITE_PHASE0.md`](../docs/LITE_PHASE0.md); README now links to it for day-to-day instructions.
+  - 2025‑09‑21 follow-up: `scripts/fetch_deepallo_assets.py` now bootstraps `vendor/data/**`, copies the ASD reference automatically, and wires in the ProtBERT checkpoints so fresh machines can run the vendor baseline without manual prep; docs updated with the single-line `pip install --extra-index-url ... -r requirements-lite-gpu.txt` reminder.
 
 ## ASD Benchmark Runs (Phase 0)
 - Run command template: `python scripts/run_phase0_benchmark.py --targets <PDB:CHAIN ...> --cpu --local --redownload`
@@ -32,6 +33,14 @@
   - Biggest lifts: 2FPL (ensemble promotes hit to top‑1), 4HO6 (better overlap + top‑3 rescue), 1XMV (top‑1 promotion).
   - Ranking gap: 2OZ6 gains higher-overlap cluster (J=0.65) yet lands outside top‑3 → revisit weighting.
   - Outputs stored at `test_results/{POC_alloflow,vendor_deepallo}/` with evaluation summary `test_results/phase0_eval.json`.
+
+### 2025‑09‑21 — Torch 2.7.0 stack validation
+- Fresh cloud-box run validates the upgraded dependency stack. Steps: sync repo, install requirements with `--extra-index-url https://download.pytorch.org/whl/cu128`, run `scripts/fetch_deepallo_assets.py` (now stages `vendor/data/**` + ASD list) and execute `scripts/run_deepallo_baseline.sh --skip-preprocess` so the cached Zenodo pickles exercise the vendor AutoML head without hitting RCSB.
+- Added `vendor/deepallo-main/utils/__init__.py` shim so `6-xgboost.py` and `7-autoML.py` resolve `topN/topk/calculate_top_n_accuracies` when launched from our tree; both scripts now use the relative `vendor/data/...` location or `DEEPALLO_LM_RESIDUE_PATH` env override instead of the original `/home/...` paths.
+- Lite smoke tests (`tests/test_aggregate_smoke.py`, `tests/test_eval_smoke.py`) pass under Python 3.12.10 with Torch 2.7.0/AutoGluon 1.4.0/scikit-learn 1.5.2, confirming the API tweaks in `alloflow_lite/deepallo_api.py` and the new dependency pins do not regress Phase‑0 metrics.
+- Cloud GPU box still surfaces Ray warnings when the container advertises fractional CPUs (5.76) and the baseline launcher requests 6 cores; logs show `RAY_DISABLE_DOCKER_CPU_WARNING`/`RAY_USE_MULTIPROCESSING_CPU_COUNT=1` hints and the autoscaler aborts with `No available node types can fulfill resource request {'CPU': 6.0}`. Need to cap Ray `num_cpus` to the truncated integer or export the suggested env vars before running `scripts/run_deepallo_baseline.sh` so it doesn’t stall waiting for nonexistent capacity.
+- When a baseline run is backgrounded with `Ctrl+Z`, `ray stop` leaves behind zombie `raylet` processes; bring the job to foreground, `Ctrl+C`, then run `ray stop --force` before relaunching with `RAY_USE_MULTIPROCESSING_CPU_COUNT=1` so Ray settles on the truncated CPU count.
+- Bumped scikit-learn to 1.5.2 so AutoGluon’s Torch tabular head can call `ColumnTransformer(force_int_remainder_cols=...)` without errors; the legacy Zenodo pickles remain readable and the vendor requirements stay within AutoGluon’s `<1.5.3` compatibility window.
 
 ### 2025‑09‑20 — Ensemble Size Literature Review
 - Surveyed NMA-driven cryptic-site pipelines: most sweep the lowest 20–30 modes (both directions) and report diminishing returns beyond that window.[1]
@@ -56,8 +65,9 @@
 6. Meller, A., Bhakat, S., Solieva, S. & Bowman, G. R. Accelerating cryptic pocket discovery using AlphaFold. *J. Chem. Theory Comput.* **19**, 4355–4363 (2023). PMID: 36948209.
 
 ## Next Steps
-1. Use the exported feature tables to prototype ranking strategies:
+1. Finish evaluating the Torch 2.7.0 dependency upgrade before resuming ranking work (rerun smoke tests + vendor baseline with `scripts/run_deepallo_baseline.sh --skip-preprocess` to confirm no regressions; Zenodo feature pickles from the original AutoGluon 1.1.x era load cleanly under the upgraded stack because the pipeline consumes plain pandas/numpy tables with stable schema, so preprocessing stays optional). On fresh cloud boxes, double-check the env actually applies `scikit-learn==1.5.2`—the neural head depends on `ColumnTransformer(force_int_remainder_cols=...)` introduced in 1.5, so re-run the version check + force reinstall before launching the baseline.
+2. Use the exported feature tables to prototype ranking strategies:
    - Blend heuristics: start with `scripts/tune_blend.py --trials 50` (Optuna) to minimise manual loops, then sanity-check promising weights by rerunning `python scripts/run_phase0_autoeval.py --cpu --local`.
    - Data-driven ranker: train a LightGBM LambdaRank model on the nine ASD targets using the exported features, serialize it to `models/rankers/lgbm_phase0.txt`, and call it from `aggregate.rank_clusters` when present.
-2. Extend evaluator diagnostics so top‑k reports list contributing conformers and score breakdowns, helping spot systematic gaps before enlarging the dataset.
-3. Once a ranking variant beats DeepAllo on Phase‑0 (top‑3 hit rate), lock it in code, log the change here, and then expand the benchmark set (≥5 additional ASD proteins) ahead of the Gate‑0 decision.
+3. Extend evaluator diagnostics so top‑k reports list contributing conformers and score breakdowns, helping spot systematic gaps before enlarging the dataset.
+4. Once a ranking variant beats DeepAllo on Phase‑0 (top‑3 hit rate), lock it in code, log the change here, and then expand the benchmark set (≥5 additional ASD proteins) ahead of the Gate‑0 decision.

@@ -82,11 +82,11 @@ def download_file(spec: DownloadSpec, force: bool = False) -> None:
 
 def ensure_vendor_layout(project_root: Path) -> None:
     deepallo_dir = project_root / "vendor" / "deepallo-main"
-    data_root = deepallo_dir / "data"
+    data_root = deepallo_dir.parent / "data"
     for subdir in ("pdbs", "pockets", "classification", "clean_data", "source_data"):
         (data_root / subdir).mkdir(parents=True, exist_ok=True)
     # Vendor scripts also expect plots/ in the project root (relative ../plots).
-    (project_root / "vendor" / "plots").mkdir(parents=True, exist_ok=True)
+    (deepallo_dir.parent / "plots").mkdir(parents=True, exist_ok=True)
 
     # Stage the ASD residue list so vendor scripts find it under data/source_data/.
     src_asd = deepallo_dir / "source_data" / "ASD_Release_201909_AS.txt"
@@ -101,7 +101,7 @@ def ensure_vendor_layout(project_root: Path) -> None:
 
 def download_dataset(force: bool, project_root: Path) -> None:
     deepallo_dir = project_root / "vendor" / "deepallo-main"
-    data_dir = deepallo_dir / "data" / "classification" / "LM_residue_partitioned"
+    data_dir = deepallo_dir.parent / "data" / "classification" / "LM_residue_partitioned"
     specs: Iterable[DownloadSpec] = [
         DownloadSpec(
             url="https://zenodo.org/api/records/15255437/files/MTL_LM_train.pkl/content",

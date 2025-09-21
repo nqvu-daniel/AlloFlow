@@ -2,7 +2,7 @@
 # Inherit DeepAllo’s pinned stack to avoid version drift, then add Lite extras.
 # The overlay in requirements/vendor-deepallo-no-fpocket.txt removes the
 # non-existent pip package `fpocket` and keeps scikit-learn compatible with
-# AutoGluon 1.4.0; install the `fpocket` CLI via conda-forge separately.
+# AutoGluon 1.4.0 (scikit-learn 1.5.2); install the `fpocket` CLI via conda-forge separately.
 
 -r requirements/vendor-deepallo-no-fpocket.txt
 

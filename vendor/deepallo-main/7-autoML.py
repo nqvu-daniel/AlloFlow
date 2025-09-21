@@ -1,20 +1,21 @@
+import os
 import pickle
-import torch
 import random
-import sys
 import warnings
+from pathlib import Path
+
+import numpy as np
+import torch
+from autogluon.tabular import TabularDataset, TabularPredictor
 from sklearn.decomposition import PCA
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import MinMaxScaler, StandardScaler
 
-import numpy as np
-from autogluon.tabular import TabularDataset, TabularPredictor
-
 warnings.filterwarnings('ignore')
 
 
-LM_RESIDUE_PATH = "../data/classification/LM_residue_partitioned"
-LM_RESIDUE_PATH = "/home/mkhokhar21/Documents/COSBI/Allostery_Paper/data/classification/LM_residue_partitioned"
+DEFAULT_LM_ROOT = Path(__file__).resolve().parent.parent / "data" / "classification" / "LM_residue_partitioned"
+LM_RESIDUE_PATH = Path(os.environ.get("DEEPALLO_LM_RESIDUE_PATH", str(DEFAULT_LM_ROOT))).resolve()
 THRESHOLD = 0.5
 SEED = 42
 
@@ -31,7 +32,12 @@ seed_everything()
 
 def load_data(partition: str):
     pdb_data = None
-    with open(f"{LM_RESIDUE_PATH}/LM_{partition}.pkl", "rb") as f:
+    primary = LM_RESIDUE_PATH / f"LM_{partition}.pkl"
+    fallback = LM_RESIDUE_PATH / f"MTL_LM_{partition}.pkl"
+    target_path = primary if primary.exists() else fallback
+    if not target_path.exists():
+        raise FileNotFoundError(f"Could not locate LM data for partition '{partition}' under {LM_RESIDUE_PATH}")
+    with open(target_path, "rb") as f:
         pdb_data = pickle.load(f)
 
     return pdb_data
@@ -104,4 +110,3 @@ perf_test = predictor.evaluate_predictions(
     y_true=y_test_label, y_pred=y_pred_test, auxiliary_metrics=True, detailed_report=True)
 
 print(perf_test)
-
