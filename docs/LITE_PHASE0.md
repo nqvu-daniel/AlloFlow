@@ -1,6 +1,17 @@
-# AlloFlow-Lite Phase-0 Playbook (ANM PoC)
+# AlloFlow-Lite Phase-0 Playbook (ANM Track)
 
-This note captures the day-to-day workflow for the Lite (normal mode analysis) proof of concept. It expands on the high-level README so you have one place for environment setup, automation commands, and the blend-weight tuning loop.
+This note captures the day-to-day workflow for the Lite (normal mode analysis) line of work. It expands on the high-level README so you have one place for environment setup, automation commands, and the blend-weight tuning loop while documenting how the **PoC graduates into Lite** instead of remaining a barebones sandbox. Remember that the PoC is synonymous with **Phase‑0 skeleton work**—we keep it lightweight on purpose so we can bring the core loop up quickly before layering Lite-specific features.
+
+## Tier Overview (why this doc exists)
+
+| Tier | Ensemble engine | Feature stack | Status | Purpose |
+| --- | --- | --- | --- | --- |
+| **AlloFlow‑POC** | ANM (fixed seeds) | Vendor DeepAllo exports + heuristic blend | ✅ running | Fast sandbox for Phase‑0 experiments, manual tuning, no guarantees |
+| **AlloFlow‑Base** | ANM (deterministic orchestration) | Same as PoC but with locked hyperparameters + eval logs | 🔄 stabilizing | Reference build that proved the top‑k lift vs. DeepAllo using today’s stack |
+| **AlloFlow‑Lite (NMA)** | ANM + planned PRS tweaks | Base stack **plus** persistent-homology & diagnostics, calibrated LambdaRank | 🚧 this doc | Publishable Lite pipeline with reproducible scripts, diagnostics, documentation |
+| **AlloFlow‑Full** | Flow/diffusion generator (P2DFlow/AlphaFlow, TBD) | Lite features + richer topology + advanced classifiers | 📝 roadmap | Future high-fidelity mode once flow ensembles are implemented |
+
+The commands below keep the PoC/Base tooling alive **while capturing the extra instrumentation we need for Lite** (diagnostics, topology hooks, calibration). When you wire in persistent-homology summaries or swap in the LambdaRank model, document the change here so Lite doesn’t silently regress to PoC behavior.
 
 ## 1. Environment Setup
 
@@ -146,7 +157,18 @@ Use this as a building block for grid/random search or plotting.
 - **Hugging Face throttling**: set `HF_HUB_TIMEOUT` / `HF_HUB_READ_TIMEOUT` environment variables (seconds) or pre-download models via `huggingface-cli`.
 - **Auto-eval speed**: leverage `--skip-benchmark` / `--skip-truth` during iteration, and rely on the Optuna tuner to avoid repeated heavy runs.
 
-## 7. Related References
+## 7. Roadmap to “Lite” status
+
+The items below sit on top of the PoC/Base stack and are what keep Lite from collapsing back into a barebones script drop:
+
+- **Persistent-homology descriptors**: add Vietoris–Rips persistence summaries for each cluster (store under `features/ph/`) and surface them in the parquet exports. Ship a toggle (`ALLOFLOW_LITE_FEATURES=ph`) so we can ablate easily.
+- **Calibrated LambdaRank model**: promote the LightGBM LambdaRank model once it clears evaluation (tracked at `models/rankers/lgbm_phase0.txt`) and document the environment variable to enable it. Coupled temperature scaling belongs here.
+- **Diagnostics bundle**: persist per-pocket conformer membership, ANM mode contributions, and score breakdown tables referenced by diagnostics workstream.
+- **Documentation cross-links**: whenever the above land, update `research_paper/progress.md` and `docs/METHODS_LITE.md` so reviewers understand Lite ≠ PoC.
+
+Use the checklist to gate commits: if a change removes or bypasses one of these Lite extras, call it out explicitly instead of letting the doc drift back to PoC scope.
+
+## 8. Related References
 
 - High-level context and roadmaps: `README.md`, `research_paper/progress.md`
 - Lite methodology deep dive: `docs/METHODS_LITE.md`

@@ -5,6 +5,8 @@
 - Priorities: scientific fidelity to DeepAllo, reproducibility, and clear experiment metadata.
 
 ## Active Workstreams — 2025‑09‑19
+- Local dev context: user runs on a personal macOS machine; avoid heavyweight installs or long-running system tweaks without explicit go-ahead.
+- Tier map refresher: **PoC = Phase‑0 skeleton** (minimal ANM→DeepAllo loop), **Base** = optimized PoC with locked hyperparameters/logs, **Lite** layers persistent-homology + calibrated LambdaRank + diagnostics, **Full** is the future flow-mode. See `docs/LITE_PHASE0.md` for details.
 - Phase‑0 ranking loop: export per-pocket features (`test_results/features/<target>.parquet`), sweep score blends (DeepAllo prob, persistence, conformer counts, distance penalties), and prototype a LightGBM LambdaRank model saved to `models/rankers/lgbm_phase0.txt`. Wire the best scorer into `aggregate.rank_clusters` once it passes evaluation.
 - Diagnostics: extend evaluator outputs so top‑k tables list contributing conformers plus score breakdowns; use them to pinpoint failure modes before adding new proteins.
 - Gate‑0 guardrail: hold on Phase 1 until the Lite ensemble beats the vendor baseline on Phase‑0 top‑3 hit rate and the ranking pipeline is documented in `research_paper/progress.md`.
