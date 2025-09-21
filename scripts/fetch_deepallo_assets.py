@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import shutil
 import sys
 from pathlib import Path
 from typing import Iterable, Optional
@@ -77,6 +78,25 @@ def download_file(spec: DownloadSpec, force: bool = False) -> None:
         actual = md5sum(spec.target)
         if actual.lower() != expected.lower():
             raise RuntimeError(f"Checksum mismatch for {spec.target}: expected {expected}, got {actual}")
+
+
+def ensure_vendor_layout(project_root: Path) -> None:
+    deepallo_dir = project_root / "vendor" / "deepallo-main"
+    data_root = deepallo_dir / "data"
+    for subdir in ("pdbs", "pockets", "classification", "clean_data", "source_data"):
+        (data_root / subdir).mkdir(parents=True, exist_ok=True)
+    # Vendor scripts also expect plots/ in the project root (relative ../plots).
+    (project_root / "vendor" / "plots").mkdir(parents=True, exist_ok=True)
+
+    # Stage the ASD residue list so vendor scripts find it under data/source_data/.
+    src_asd = deepallo_dir / "source_data" / "ASD_Release_201909_AS.txt"
+    dst_asd = data_root / "source_data" / "ASD_Release_201909_AS.txt"
+    if src_asd.exists():
+        if not dst_asd.exists() or src_asd.stat().st_mtime > dst_asd.stat().st_mtime:
+            shutil.copy2(src_asd, dst_asd)
+            print(f"[ok] staged ASD residue list at {dst_asd}")
+    else:
+        print("[warn] vendor ASD reference missing; expected at", src_asd)
 
 
 def download_dataset(force: bool, project_root: Path) -> None:
@@ -185,6 +205,8 @@ def main(argv: Optional[Iterable[str]] = None) -> int:
 
     if not project_root.exists():
         parser.error(f"Project root does not exist: {project_root}")
+
+    ensure_vendor_layout(project_root)
 
     if not args.skip_dataset:
         download_dataset(force=args.force, project_root=project_root)

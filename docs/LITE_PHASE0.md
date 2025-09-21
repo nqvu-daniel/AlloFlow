@@ -16,10 +16,10 @@ This note captures the day-to-day workflow for the Lite (normal mode analysis) p
    conda activate alloflow
    python -m pip install --upgrade pip setuptools wheel
    ```
-3. Install Python requirements (includes Optuna + PyArrow):
+3. Install Python requirements (includes Optuna + PyArrow). Keep the extra index on the same line so pip picks up the CUDA 12.8 wheels:
    ```bash
-   python -m pip install -r requirements-lite-gpu.txt \
-       --extra-index-url https://download.pytorch.org/whl/cu128
+   python -m pip install --extra-index-url https://download.pytorch.org/whl/cu128 \
+       -r requirements-lite-gpu.txt
    ```
    *If Biopython does not arrive transitively, run `pip install biopython`.*
    *Do not loosen the other vendor pins (AutoGluon 1.4.0, scikit-learn 1.4.0, PyTorch Lightning 2.5.2, xgboost 2.0.3) unless you plan to revalidate the full DeepAllo training stack.*
@@ -35,7 +35,13 @@ This note captures the day-to-day workflow for the Lite (normal mode analysis) p
    huggingface-cli download cosbi-ku/deepallo-mtl --repo-type model --local-dir models/deepallo
    huggingface-cli download cosbi-ku/deepallo-automl --repo-type model --local-dir models/autogluon
    ```
-6. Smoke tests:
+6. Vendor baseline sanity check (verifies DeepAllo head on the new stack):
+   ```bash
+   python scripts/fetch_deepallo_assets.py
+   scripts/run_deepallo_baseline.sh            # add --skip-preprocess after the first full run
+   ```
+   Inspect `test_results/baseline/<timestamp>/baseline.log` for completion and confirm AutoGluon 1.4.0 + Torch 2.7.0 load without warnings.
+7. Smoke tests:
    ```bash
    PYTHONPATH=. pytest tests/test_aggregate_smoke.py tests/test_eval_smoke.py
    ```
