@@ -83,7 +83,9 @@ conda create -n alloflow python=3.11
 conda activate alloflow
 
 # Install dependencies
-python -m pip install -r requirements-lite-gpu.txt --extra-index-url https://download.pytorch.org/whl/cu118
+python -m pip install --upgrade pip setuptools wheel
+python -m pip install -r requirements-lite-gpu.txt --extra-index-url https://download.pytorch.org/whl/cu128
+conda config --add channels conda-forge  # once per machine
 conda install prody=2.4.1 fpocket
 
 # Optional: prefetch HF weights to avoid repeated downloads

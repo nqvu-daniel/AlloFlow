@@ -18,13 +18,13 @@
 ## Build, Run, and Dev
 - Clone + hooks: `git clone <repo> && cd AlloFlow && pre-commit install`.
 - Env bootstrap: `conda create -n alloflow python=3.11` → `conda activate alloflow`; upgrade tooling via `python -m pip install --upgrade pip setuptools wheel`.
-- Python deps: `python -m pip install -r requirements-lite-gpu.txt --extra-index-url https://download.pytorch.org/whl/cu118` (CPU works; CUDA speeds up DeepAllo). Install `biopython` manually if it did not land transitively.
-- Native tools: `conda config --add channels conda-forge` (once) then `conda install prody=2.4.1 fpocket`; verify with `fpocket -V` and `python -c "import prody; print(prody.__version__)"`.
+- Python deps: `python -m pip install -r requirements-lite-gpu.txt --extra-index-url https://download.pytorch.org/whl/cu128` (CPU works; CUDA speeds up DeepAllo). Install `biopython` manually if it did not land transitively. We now rely on AutoGluon 1.4.0 + PyTorch Lightning 2.5.2 (compatible with Torch 2.7.0); keep the scikit-learn 1.4.0 and xgboost 2.0.3 pins unchanged unless you plan to revalidate the vendor training pipeline.
+- Native deps: via conda-forge: `conda config --add channels conda-forge` (once) then `conda install prody=2.4.1 fpocket`; verify with `fpocket -V` and `python -c "import prody; print(prody.__version__)"`.
 - Optional cache: `huggingface-cli download cosbi-ku/deepallo-mtl ...` and `cosbi-ku/deepallo-automl ...` to avoid repeated downloads; our scripts cache under `models/{deepallo,autogluon}`.
 - Smoke tests: `PYTHONPATH=$PWD pytest tests/test_aggregate_smoke.py tests/test_eval_smoke.py`.
 - First benchmark: `PYTHONPATH=$PWD python scripts/run_phase0_benchmark.py --targets 3BCR:A --cpu --local`; outputs in `test_results/{vendor_deepallo,POC_alloflow,ground_truth}/` and `test_results/pdbs/`.
 - Phase‑0 auto-eval loop: `PYTHONPATH=$PWD python scripts/run_phase0_autoeval.py --cpu --local --topk 1,3 --out test_results/phase0_eval.json`.
-- Dev helpers: `pre-commit run -a` before commits; `./scripts/install_dependencies.sh` handles the above steps unattended if you prefer.
+- Dev helpers: `pre-commit run -a` before commits.
 
 ## Coding Style & Naming
 - Python 3.11; format with Black (88 cols) and isort; lint with flake8 (E203/W503 ignored).

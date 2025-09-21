@@ -1,2 +1,0 @@
-File: scripts/install_dependencies.sh
-- Bash script that bootstraps a Python virtualenv, installs requirements-lite-gpu.txt, and installs the fpocket binary strictly via conda-forge (no other package managers). Emits a manual conda command hint if `conda` is missing.

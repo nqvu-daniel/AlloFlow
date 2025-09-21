@@ -19,10 +19,11 @@ This note captures the day-to-day workflow for the Lite (normal mode analysis) p
 3. Install Python requirements (includes Optuna + PyArrow):
    ```bash
    python -m pip install -r requirements-lite-gpu.txt \
-       --extra-index-url https://download.pytorch.org/whl/cu118
+       --extra-index-url https://download.pytorch.org/whl/cu128
    ```
    *If Biopython does not arrive transitively, run `pip install biopython`.*
-4. Native dependencies:
+   *Do not loosen the other vendor pins (AutoGluon 1.4.0, scikit-learn 1.4.0, PyTorch Lightning 2.5.2, xgboost 2.0.3) unless you plan to revalidate the full DeepAllo training stack.*
+4. Native dependencies (conda-forge):
    ```bash
    conda config --add channels conda-forge  # once per machine
    conda install prody=2.4.1 fpocket
@@ -143,4 +144,3 @@ Use this as a building block for grid/random search or plotting.
 - High-level context and roadmaps: `README.md`, `research_paper/progress.md`
 - Lite methodology deep dive: `docs/METHODS_LITE.md`
 - Vendor DeepAllo source tree: `vendor/deepallo-main/`
-

@@ -378,15 +378,21 @@ def _build_tabular_features(
 
 def _predict_probas_ag(X: List[Any], automl_dir: Path) -> List[float]:
     import numpy as np  # type: ignore
+    import pandas as pd  # type: ignore
     from autogluon.tabular import TabularDataset, TabularPredictor  # type: ignore
 
     X_np = np.array(X)
     if X_np.size == 0:
         return []
-    test_data = TabularDataset(X_np)
-    test_data.columns = [str(i) for i in range(1, X_np.shape[1] + 1)]
+    df = pd.DataFrame(X_np, columns=[str(i) for i in range(1, X_np.shape[1] + 1)])
+    test_data = TabularDataset(df)
     predictor = TabularPredictor.load(str(automl_dir))
-    y_pred = predictor.predict_proba(test_data).to_numpy()[:, 1]
+    proba_df = predictor.predict_proba(test_data)
+    if hasattr(proba_df, "to_numpy"):
+        y_pred = proba_df.to_numpy()[:, 1]
+    else:
+        # AutoGluon 1.4+ returns a pandas DataFrame; older versions may yield ndarray
+        y_pred = np.asarray(proba_df)[:, 1]
     return [float(x) for x in y_pred]
 
 
