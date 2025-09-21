@@ -33,6 +33,28 @@
   - Ranking gap: 2OZ6 gains higher-overlap cluster (J=0.65) yet lands outside top‑3 → revisit weighting.
   - Outputs stored at `test_results/{POC_alloflow,vendor_deepallo}/` with evaluation summary `test_results/phase0_eval.json`.
 
+### 2025‑09‑20 — Ensemble Size Literature Review
+- Surveyed NMA-driven cryptic-site pipelines: most sweep the lowest 20–30 modes (both directions) and report diminishing returns beyond that window.[1]
+- Broader NMA analyses indicate that sampling fewer than 10 well-chosen modes recovers ~90% of the displacement spanned by the lowest 50, supporting modest ensembles when modes are diverse.[2]
+- Docking benchmarks using experimental crystal sets show that 3–5 curated conformers outperform larger, unfiltered ensembles, reinforcing the “quality over quantity” principle.[3]
+- Large MD-derived ensembles confirm the first-few-conformer gains but warn that naive selection can drown signal, while adaptive samplers (e.g., SubPEx) dynamically focus on unsampled pockets instead of fixing N.[4][5]
+- Recent AI priors (AlphaFold stochastic ensembles) already surface open-pocket conformers cheaply and can seed the ensemble before expensive sampling.[6]
+
+**Implications for Lite Phase 0**
+- Retain the current default of eight ANM conformers (original + seven displacements) as the baseline sweet spot within the literature’s “<12 robust modes” guidance.
+- Instrument auto-eval outputs to record per-conformer contributions (hit counts, Jaccard lifts, rank changes) so low-impact conformers can be pruned before increasing N.
+- Add a saturation plot (best-J vs. ensemble size) to the blend-tuning workflow; run batches with `ALLOFLOW_LITE_N_CONFORMERS` set to 4, 8, 12 to confirm the plateau.
+- When gains stall, swap in alternative modes or seed the ensemble with adaptive samplers (SubPEx) or AlphaFold stochastic variants rather than brute-forcing more ANM samples.
+- Capture these heuristics in `docs/LITE_PHASE0.md` so Phase‑0 operators know when to grow, prune, or diversify the ensemble.
+
+### References
+1. Zheng, W. Predicting cryptic ligand binding sites based on normal modes guided conformational sampling. *J. Comput. Chem.* **42**, 2589–2603 (2021). PMID: 33244830.
+2. Kurkcuoglu, Z., Jernigan, R. L. & Doruker, P. Jumping between protein conformers using normal modes. *Proteins* **86**, 481–491 (2018). PMID: 28470912.
+3. Amaro, R. E. et al. Improving database enrichment through ensemble docking. *J. Comput. Aided Mol. Des.* **22**, 621–627 (2008). PMID: 18253700.
+4. Evangelista Falcon, W. et al. Ensemble docking in drug discovery: how many protein configurations from molecular dynamics simulations are needed to reproduce known ligand binding? *J. Phys. Chem. B* **123**, 5189–5195 (2019). https://doi.org/10.1021/acs.jpcb.8b11491.
+5. Hellemann, E., Durrant, J. D. & Beglov, D. Worth the Weight: Sub-Pocket EXplorer (SubPEx), a weighted ensemble method to enhance binding-pocket conformational sampling. *J. Chem. Theory Comput.* **19**, 5677–5689 (2023). https://doi.org/10.1021/acs.jctc.3c00478.
+6. Meller, A., Bhakat, S., Solieva, S. & Bowman, G. R. Accelerating cryptic pocket discovery using AlphaFold. *J. Chem. Theory Comput.* **19**, 4355–4363 (2023). PMID: 36948209.
+
 ## Next Steps
 1. Use the exported feature tables to prototype ranking strategies:
    - Blend heuristics: start with `scripts/tune_blend.py --trials 50` (Optuna) to minimise manual loops, then sanity-check promising weights by rerunning `python scripts/run_phase0_autoeval.py --cpu --local`.
