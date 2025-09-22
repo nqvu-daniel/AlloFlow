@@ -68,7 +68,8 @@ class PredictConfig:
     # Allow overriding HF repos if needed
     hf_repo_mtl: str = "cosbi-ku/deepallo-mtl"
     hf_mtl_filename: str = "prot-bert-deepallo-mtl.bin"
-    hf_repo_automl: str = "cosbi-ku/deepallo-automl"
+    hf_repo_automl: str = "danielqvu/deepallo-automl"
+    hf_repo_automl_fallbacks: Tuple[str, ...] = ("cosbi-ku/deepallo-automl",)
     # For vendor mapping: RCSB mmCIF lookups require PDB ID, not local filename
     mapping_pdb_id: Optional[str] = None
 
@@ -93,7 +94,12 @@ def _download_models(paths: DeepAlloPaths, cfg: PredictConfig) -> Tuple[Path, Pa
 
     Returns (mtl_weights_path, automl_dir).
     """
-    cache_key = (cfg.hf_repo_mtl, cfg.hf_mtl_filename, cfg.hf_repo_automl)
+    cache_key = (
+        cfg.hf_repo_mtl,
+        cfg.hf_mtl_filename,
+        cfg.hf_repo_automl,
+        cfg.hf_repo_automl_fallbacks,
+    )
     if cache_key in _MODEL_CACHE:
         return _MODEL_CACHE[cache_key]
 
@@ -119,27 +125,44 @@ def _download_models(paths: DeepAlloPaths, cfg: PredictConfig) -> Tuple[Path, Pa
             )
         )
 
-    automl_root = paths.models_autogluon.joinpath(*cfg.hf_repo_automl.split("/"))
-    existing_snapshots = sorted(automl_root.glob("**/predictor.pkl"))
-    if existing_snapshots:
-        automl_dir = existing_snapshots[0].parent
-    else:
+    tried_repos: List[str] = []
+    automl_dir: Optional[Path] = None
+    repo_candidates = [cfg.hf_repo_automl, *cfg.hf_repo_automl_fallbacks]
+
+    last_error: Optional[Exception] = None
+    for repo_id in repo_candidates:
+        tried_repos.append(repo_id)
+        automl_root = paths.models_autogluon.joinpath(*repo_id.split("/"))
+        existing_snapshots = sorted(automl_root.glob("**/predictor.pkl"))
+        if existing_snapshots:
+            automl_dir = existing_snapshots[0].parent
+            break
         try:
             automl_dir = Path(
                 snapshot_download(
-                    repo_id=cfg.hf_repo_automl,
+                    repo_id=repo_id,
                     local_dir=str(paths.models_autogluon),
                     local_files_only=cfg.local_files_only,
                     local_dir_use_symlinks=False,
                     resume_download=True,
                 )
             )
+            break
         except requests.exceptions.ReadTimeout as exc:  # pragma: no cover - network
             raise RuntimeError(
                 "Timed out downloading DeepAllo AutoML weights from Hugging Face. "
-                "Retry after exporting HF_HUB_READ_TIMEOUT=120 (or similar) or "
-                "pre-download with `huggingface-cli download cosbi-ku/deepallo-automl`."
+                "Retry after exporting HF_HUB_READ_TIMEOUT=120 (or similar)."
             ) from exc
+        except Exception as exc:  # pragma: no cover - network
+            last_error = exc
+            continue
+
+    if automl_dir is None:
+        repos_msg = ", ".join(tried_repos)
+        raise RuntimeError(
+            "Unable to download DeepAllo AutoML weights. Tried repos: "
+            f"{repos_msg}."
+        ) from last_error
 
     _MODEL_CACHE[cache_key] = (mtl_path, automl_dir)
     return mtl_path, automl_dir

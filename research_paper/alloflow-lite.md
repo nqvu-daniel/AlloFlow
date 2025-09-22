@@ -126,7 +126,7 @@ where γ is the spring constant, Rₒ is the interaction cutoff distance, and th
 
 #### 2.2.2 Implementation Details
 
-We use ProDy (version 2.4.1) for ANM calculations with the following parameters:
+We use ProDy (version 2.6.1) for ANM calculations with the following parameters:
 - **Cutoff distance** (Rₒ): 15 Å (optimized through preliminary testing)
 - **Spring constant** (γ): 1 kcal/mol/Ų (standard ANM convention)
 - **Temperature**: 300 K (physiological conditions)

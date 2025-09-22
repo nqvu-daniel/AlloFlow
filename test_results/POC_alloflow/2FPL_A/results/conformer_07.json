@@ -1,0 +1,475 @@
+{
+  "pockets": [
+    {
+      "index": 1,
+      "probability": 0.9634740352630615,
+      "residue_indices": [
+        "108",
+        "110",
+        "111",
+        "112",
+        "113"
+      ],
+      "centroid": [
+        28.43825,
+        54.885375,
+        -10.920124999999999
+      ],
+      "size_atoms": 16,
+      "pocket_file": "/workspace/AlloFlow/.cache/alloflow_lite/fpocket/conformer_07_out/pockets/pocket1_atm.pdb",
+      "fpocket_features": {
+        "score": 0.436,
+        "druggability_score": 0.001,
+        "alpha_spheres": 24.0,
+        "sasa_total": 6.904,
+        "sasa_polar": 3.281,
+        "sasa_apolar": 3.623,
+        "volume": 164.659,
+        "hydrophobic_density": 3.0,
+        "alpha_radius_mean": 3.901,
+        "alpha_solvent_access_mean": 0.603,
+        "alpha_apolar_proportion": 0.167,
+        "hydrophobicity_score": -4.0,
+        "volume_score": 3.0,
+        "polarity_score": 3.0,
+        "charge_score": 1.0,
+        "polar_atoms_proportion": 56.25,
+        "alpha_density": 1.9,
+        "com_alpha_max_dist": 4.346,
+        "flexibility": 0.004
+      }
+    },
+    {
+      "index": 2,
+      "probability": 0.016776269301772118,
+      "residue_indices": [
+        "192",
+        "193",
+        "196",
+        "240",
+        "243",
+        "244",
+        "247",
+        "248"
+      ],
+      "centroid": [
+        27.207874999999998,
+        50.70329166666665,
+        14.867374999999997
+      ],
+      "size_atoms": 24,
+      "pocket_file": "/workspace/AlloFlow/.cache/alloflow_lite/fpocket/conformer_07_out/pockets/pocket2_atm.pdb",
+      "fpocket_features": {
+        "score": 0.348,
+        "druggability_score": 0.088,
+        "alpha_spheres": 33.0,
+        "sasa_total": 78.833,
+        "sasa_polar": 35.358,
+        "sasa_apolar": 43.475,
+        "volume": 298.002,
+        "hydrophobic_density": 17.0,
+        "alpha_radius_mean": 3.93,
+        "alpha_solvent_access_mean": 0.514,
+        "alpha_apolar_proportion": 0.545,
+        "hydrophobicity_score": 32.875,
+        "volume_score": 4.375,
+        "polarity_score": 4.0,
+        "charge_score": -1.0,
+        "polar_atoms_proportion": 33.333,
+        "alpha_density": 2.65,
+        "com_alpha_max_dist": 7.685,
+        "flexibility": 0.205
+      }
+    },
+    {
+      "index": 5,
+      "probability": 0.006454555317759514,
+      "residue_indices": [
+        "123",
+        "124",
+        "125",
+        "166",
+        "167",
+        "168",
+        "169",
+        "172"
+      ],
+      "centroid": [
+        19.587187500000002,
+        34.34675,
+        -6.525
+      ],
+      "size_atoms": 16,
+      "pocket_file": "/workspace/AlloFlow/.cache/alloflow_lite/fpocket/conformer_07_out/pockets/pocket5_atm.pdb",
+      "fpocket_features": {
+        "score": 0.237,
+        "druggability_score": 0.0,
+        "alpha_spheres": 18.0,
+        "sasa_total": 58.664,
+        "sasa_polar": 33.304,
+        "sasa_apolar": 25.36,
+        "volume": 236.689,
+        "hydrophobic_density": 2.0,
+        "alpha_radius_mean": 3.942,
+        "alpha_solvent_access_mean": 0.646,
+        "alpha_apolar_proportion": 0.167,
+        "hydrophobicity_score": 1.75,
+        "volume_score": 3.0,
+        "polarity_score": 4.0,
+        "charge_score": -1.0,
+        "polar_atoms_proportion": 43.75,
+        "alpha_density": 2.929,
+        "com_alpha_max_dist": 7.128,
+        "flexibility": 0.196
+      }
+    },
+    {
+      "index": 4,
+      "probability": 0.005657191853970289,
+      "residue_indices": [
+        "146",
+        "148",
+        "178",
+        "179",
+        "180",
+        "191",
+        "194",
+        "195",
+        "197",
+        "198",
+        "201"
+      ],
+      "centroid": [
+        18.025952380952383,
+        50.62414285714286,
+        8.793047619047618
+      ],
+      "size_atoms": 21,
+      "pocket_file": "/workspace/AlloFlow/.cache/alloflow_lite/fpocket/conformer_07_out/pockets/pocket4_atm.pdb",
+      "fpocket_features": {
+        "score": 0.247,
+        "druggability_score": 0.485,
+        "alpha_spheres": 25.0,
+        "sasa_total": 93.869,
+        "sasa_polar": 31.072,
+        "sasa_apolar": 62.797,
+        "volume": 394.56,
+        "hydrophobic_density": 21.739,
+        "alpha_radius_mean": 4.091,
+        "alpha_solvent_access_mean": 0.524,
+        "alpha_apolar_proportion": 0.92,
+        "hydrophobicity_score": 52.636,
+        "volume_score": 4.545,
+        "polarity_score": 3.0,
+        "charge_score": -1.0,
+        "polar_atoms_proportion": 28.571,
+        "alpha_density": 3.461,
+        "com_alpha_max_dist": 8.793,
+        "flexibility": 0.166
+      }
+    },
+    {
+      "index": 10,
+      "probability": 0.005100779235363007,
+      "residue_indices": [
+        "125",
+        "126",
+        "128",
+        "129",
+        "130",
+        "132",
+        "137"
+      ],
+      "centroid": [
+        29.48770833333334,
+        29.349166666666672,
+        -0.19987499999999966
+      ],
+      "size_atoms": 24,
+      "pocket_file": "/workspace/AlloFlow/.cache/alloflow_lite/fpocket/conformer_07_out/pockets/pocket10_atm.pdb",
+      "fpocket_features": {
+        "score": 0.113,
+        "druggability_score": 0.0,
+        "alpha_spheres": 19.0,
+        "sasa_total": 118.812,
+        "sasa_polar": 74.13,
+        "sasa_apolar": 44.682,
+        "volume": 449.521,
+        "hydrophobic_density": 4.333,
+        "alpha_radius_mean": 4.088,
+        "alpha_solvent_access_mean": 0.739,
+        "alpha_apolar_proportion": 0.316,
+        "hydrophobicity_score": 18.429,
+        "volume_score": 5.0,
+        "polarity_score": 4.0,
+        "charge_score": -1.0,
+        "polar_atoms_proportion": 41.667,
+        "alpha_density": 3.978,
+        "com_alpha_max_dist": 10.435,
+        "flexibility": 0.314
+      }
+    },
+    {
+      "index": 3,
+      "probability": 0.004529166966676712,
+      "residue_indices": [
+        "23",
+        "25",
+        "26",
+        "28",
+        "29",
+        "196",
+        "197",
+        "199",
+        "200",
+        "247",
+        "248"
+      ],
+      "centroid": [
+        23.328678571428572,
+        44.4065,
+        18.346750000000004
+      ],
+      "size_atoms": 28,
+      "pocket_file": "/workspace/AlloFlow/.cache/alloflow_lite/fpocket/conformer_07_out/pockets/pocket3_atm.pdb",
+      "fpocket_features": {
+        "score": 0.318,
+        "druggability_score": 0.203,
+        "alpha_spheres": 35.0,
+        "sasa_total": 110.188,
+        "sasa_polar": 46.183,
+        "sasa_apolar": 64.004,
+        "volume": 295.885,
+        "hydrophobic_density": 14.0,
+        "alpha_radius_mean": 3.796,
+        "alpha_solvent_access_mean": 0.446,
+        "alpha_apolar_proportion": 0.429,
+        "hydrophobicity_score": 26.818,
+        "volume_score": 4.273,
+        "polarity_score": 5.0,
+        "charge_score": -2.0,
+        "polar_atoms_proportion": 42.857,
+        "alpha_density": 3.389,
+        "com_alpha_max_dist": 11.359,
+        "flexibility": 0.364
+      }
+    },
+    {
+      "index": 9,
+      "probability": 0.004111583344638348,
+      "residue_indices": [
+        "33",
+        "34",
+        "35",
+        "50",
+        "53",
+        "54",
+        "57"
+      ],
+      "centroid": [
+        33.92993333333334,
+        48.50806666666667,
+        30.67166666666667
+      ],
+      "size_atoms": 15,
+      "pocket_file": "/workspace/AlloFlow/.cache/alloflow_lite/fpocket/conformer_07_out/pockets/pocket9_atm.pdb",
+      "fpocket_features": {
+        "score": 0.13,
+        "druggability_score": 0.001,
+        "alpha_spheres": 17.0,
+        "sasa_total": 85.446,
+        "sasa_polar": 35.934,
+        "sasa_apolar": 49.513,
+        "volume": 241.287,
+        "hydrophobic_density": 4.0,
+        "alpha_radius_mean": 3.966,
+        "alpha_solvent_access_mean": 0.589,
+        "alpha_apolar_proportion": 0.294,
+        "hydrophobicity_score": 47.143,
+        "volume_score": 4.0,
+        "polarity_score": 2.0,
+        "charge_score": 1.0,
+        "polar_atoms_proportion": 40.0,
+        "alpha_density": 3.104,
+        "com_alpha_max_dist": 7.029,
+        "flexibility": 0.285
+      }
+    },
+    {
+      "index": 6,
+      "probability": 0.004064248874783516,
+      "residue_indices": [
+        "139",
+        "199",
+        "204",
+        "205",
+        "206",
+        "247",
+        "248",
+        "249"
+      ],
+      "centroid": [
+        25.9788,
+        40.2868,
+        11.408733333333334
+      ],
+      "size_atoms": 15,
+      "pocket_file": "/workspace/AlloFlow/.cache/alloflow_lite/fpocket/conformer_07_out/pockets/pocket6_atm.pdb",
+      "fpocket_features": {
+        "score": 0.229,
+        "druggability_score": 0.001,
+        "alpha_spheres": 16.0,
+        "sasa_total": 43.918,
+        "sasa_polar": 25.804,
+        "sasa_apolar": 18.114,
+        "volume": 166.876,
+        "hydrophobic_density": 3.0,
+        "alpha_radius_mean": 3.742,
+        "alpha_solvent_access_mean": 0.57,
+        "alpha_apolar_proportion": 0.25,
+        "hydrophobicity_score": 35.625,
+        "volume_score": 4.625,
+        "polarity_score": 4.0,
+        "charge_score": 0.0,
+        "polar_atoms_proportion": 46.667,
+        "alpha_density": 2.521,
+        "com_alpha_max_dist": 6.261,
+        "flexibility": 0.148
+      }
+    },
+    {
+      "index": 7,
+      "probability": 0.0040548983961343765,
+      "residue_indices": [
+        "83",
+        "117",
+        "127",
+        "165",
+        "166",
+        "318",
+        "320",
+        "321"
+      ],
+      "centroid": [
+        25.37657894736842,
+        38.656263157894735,
+        -14.766526315789472
+      ],
+      "size_atoms": 19,
+      "pocket_file": "/workspace/AlloFlow/.cache/alloflow_lite/fpocket/conformer_07_out/pockets/pocket7_atm.pdb",
+      "fpocket_features": {
+        "score": 0.213,
+        "druggability_score": 0.001,
+        "alpha_spheres": 20.0,
+        "sasa_total": 87.92,
+        "sasa_polar": 42.03,
+        "sasa_apolar": 45.89,
+        "volume": 339.172,
+        "hydrophobic_density": 6.0,
+        "alpha_radius_mean": 4.071,
+        "alpha_solvent_access_mean": 0.613,
+        "alpha_apolar_proportion": 0.35,
+        "hydrophobicity_score": 25.0,
+        "volume_score": 4.125,
+        "polarity_score": 5.0,
+        "charge_score": 2.0,
+        "polar_atoms_proportion": 52.632,
+        "alpha_density": 3.594,
+        "com_alpha_max_dist": 7.302,
+        "flexibility": 0.212
+      }
+    },
+    {
+      "index": 8,
+      "probability": 0.0038662059232592583,
+      "residue_indices": [
+        "70",
+        "73",
+        "74",
+        "77",
+        "98",
+        "99"
+      ],
+      "centroid": [
+        39.72414285714286,
+        38.595928571428566,
+        10.181857142857142
+      ],
+      "size_atoms": 14,
+      "pocket_file": "/workspace/AlloFlow/.cache/alloflow_lite/fpocket/conformer_07_out/pockets/pocket8_atm.pdb",
+      "fpocket_features": {
+        "score": 0.199,
+        "druggability_score": 0.001,
+        "alpha_spheres": 15.0,
+        "sasa_total": 52.232,
+        "sasa_polar": 28.079,
+        "sasa_apolar": 24.153,
+        "volume": 197.556,
+        "hydrophobic_density": 3.0,
+        "alpha_radius_mean": 3.879,
+        "alpha_solvent_access_mean": 0.587,
+        "alpha_apolar_proportion": 0.267,
+        "hydrophobicity_score": 22.333,
+        "volume_score": 4.333,
+        "polarity_score": 4.0,
+        "charge_score": 1.0,
+        "polar_atoms_proportion": 57.143,
+        "alpha_density": 2.716,
+        "com_alpha_max_dist": 7.364,
+        "flexibility": 0.154
+      }
+    },
+    {
+      "index": 11,
+      "probability": 0.0038022510707378387,
+      "residue_indices": [
+        "28",
+        "73",
+        "76",
+        "98",
+        "139",
+        "246",
+        "247",
+        "249"
+      ],
+      "centroid": [
+        34.05986666666667,
+        39.467666666666666,
+        13.305066666666667
+      ],
+      "size_atoms": 15,
+      "pocket_file": "/workspace/AlloFlow/.cache/alloflow_lite/fpocket/conformer_07_out/pockets/pocket11_atm.pdb",
+      "fpocket_features": {
+        "score": 0.082,
+        "druggability_score": 0.0,
+        "alpha_spheres": 16.0,
+        "sasa_total": 100.893,
+        "sasa_polar": 64.664,
+        "sasa_apolar": 36.229,
+        "volume": 358.006,
+        "hydrophobic_density": 0.0,
+        "alpha_radius_mean": 4.287,
+        "alpha_solvent_access_mean": 0.629,
+        "alpha_apolar_proportion": 0.062,
+        "hydrophobicity_score": 6.25,
+        "volume_score": 3.875,
+        "polarity_score": 6.0,
+        "charge_score": -2.0,
+        "polar_atoms_proportion": 60.0,
+        "alpha_density": 3.396,
+        "com_alpha_max_dist": 8.211,
+        "flexibility": 0.144
+      }
+    }
+  ],
+  "meta": {
+    "sequence_length": 322,
+    "pocket_count": 11,
+    "device": "cuda:0",
+    "fpocket_bin": "fpocket",
+    "fpocket_version": "***** POCKET HUNTING BEGINS ***** ",
+    "fpocket_dir": "/workspace/AlloFlow/.cache/alloflow_lite/fpocket/conformer_07_out",
+    "mtl_weights": "/workspace/AlloFlow/models/deepallo/prot-bert-deepallo-mtl.bin",
+    "automl_dir": "/workspace/AlloFlow/models/autogluon/cosbi-ku/deepallo-automl/ag-20250921_091540"
+  }
+}

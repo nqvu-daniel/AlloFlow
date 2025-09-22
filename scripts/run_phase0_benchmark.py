@@ -87,7 +87,7 @@ def _convert_mmcif_to_pdb(mmcif_path: Path, pdb_path: Path) -> None:
     except Exception as exc:  # pragma: no cover - runtime dependency
         raise RuntimeError(
             "ProDy is required to convert mmCIF to PDB. Install via conda-forge: "
-            "`conda install prody=2.4.1`."
+            "`conda install prody=2.6.1`."
         ) from exc
 
     confProDy(verbosity="none")

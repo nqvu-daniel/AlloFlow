@@ -1,0 +1,35 @@
+
+     active environment : alloflow
+    active env location : /venv/alloflow
+            shell level : 1
+       user config file : /root/.condarc
+ populated config files : /opt/miniforge3/.condarc
+                          /root/.condarc
+          conda version : 25.3.1
+    conda-build version : not installed
+         python version : 3.12.11.final.0
+                 solver : libmamba (default)
+       virtual packages : __archspec=1=zen2
+                          __conda=25.3.1=0
+                          __cuda=12.8=0
+                          __glibc=2.39=0
+                          __linux=5.4.0=0
+                          __unix=0=0
+       base environment : /opt/miniforge3  (writable)
+      conda av data dir : /opt/miniforge3/etc/conda
+  conda av metadata url : None
+           channel URLs : https://conda.anaconda.org/nvidia/linux-64
+                          https://conda.anaconda.org/nvidia/noarch
+                          https://conda.anaconda.org/conda-forge/linux-64
+                          https://conda.anaconda.org/conda-forge/noarch
+          package cache : /opt/miniforge3/pkgs
+                          /root/.conda/pkgs
+       envs directories : /venv
+                          /opt/miniforge3/envs
+                          /root/.conda/envs
+               platform : linux-64
+             user-agent : conda/25.3.1 requests/2.32.4 CPython/3.12.11 Linux/5.4.0-216-generic ubuntu/24.04.3 glibc/2.39 solver/libmamba conda-libmamba-solver/25.3.0 libmambapy/2.1.1
+                UID:GID : 0:0
+             netrc file : None
+           offline mode : False
+

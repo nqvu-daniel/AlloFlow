@@ -10,6 +10,7 @@
 - Phase‑0 ranking loop: export per-pocket features (`test_results/features/<target>.parquet`), sweep score blends (DeepAllo prob, persistence, conformer counts, distance penalties), and prototype a LightGBM LambdaRank model saved to `models/rankers/lgbm_phase0.txt`. Wire the best scorer into `aggregate.rank_clusters` once it passes evaluation.
 - Diagnostics: extend evaluator outputs so top‑k tables list contributing conformers plus score breakdowns; use them to pinpoint failure modes before adding new proteins.
 - Gate‑0 guardrail: hold on Phase 1 until the Lite ensemble beats the vendor baseline on Phase‑0 top‑3 hit rate and the ranking pipeline is documented in `research_paper/progress.md`.
+- Progress log rule: treat `research_paper/progress.md` as append-only—add new dated sections for updates instead of editing historical entries.
 
 ## Project Structure & Modules
 - `alloflow_lite/`: Lite (NMA) code. Key modules: `deepallo_api.py` (DeepAllo JSON wrapper), `anm.py` (ProDy ANM sampling), `aggregate.py` (cross-conformer clustering), `eval.py` (Phase-0 metrics helper). Higher-level Lite features (topology, calibration, datasets) are still TODO.
@@ -22,8 +23,8 @@
 - Env bootstrap: `conda create -n alloflow python=3.11` → `conda activate alloflow`; upgrade tooling via `python -m pip install --upgrade pip setuptools wheel`.
 - Python deps: `python -m pip install -r requirements-lite-gpu.txt --extra-index-url https://download.pytorch.org/whl/cu128` (CPU works; CUDA speeds up DeepAllo). Install `biopython` manually if it did not land transitively. We now rely on AutoGluon 1.4.0 + PyTorch Lightning 2.5.2 (compatible with Torch 2.7.0); keep the scikit-learn 1.5.2 and xgboost 2.0.3 pins unchanged unless you plan to revalidate the vendor training pipeline.
 - Vendor baseline check on new stack: `python scripts/fetch_deepallo_assets.py` then `scripts/run_deepallo_baseline.sh` (add `--skip-preprocess` after the first full run). Logs land in `test_results/baseline/<timestamp>/`.
-- Native deps: via conda-forge: `conda config --add channels conda-forge` (once) then `conda install prody=2.4.1 fpocket`; verify with `fpocket -V` and `python -c "import prody; print(prody.__version__)"`.
-- Optional cache: `huggingface-cli download cosbi-ku/deepallo-mtl ...` and `cosbi-ku/deepallo-automl ...` to avoid repeated downloads; our scripts cache under `models/{deepallo,autogluon}`.
+- Native deps: via conda-forge: `conda config --add channels conda-forge` (once) then `conda install prody=2.6.1 fpocket`; verify with `fpocket -V` and `python -c "import prody; print(prody.__version__)"`.
+- Optional cache: `huggingface-cli download cosbi-ku/deepallo-mtl ...` and `danielqvu/deepallo-automl ...` to avoid repeated downloads; our scripts cache under `models/{deepallo,autogluon}` (fallback still supports `cosbi-ku/deepallo-automl`).
 - Smoke tests: `PYTHONPATH=$PWD pytest tests/test_aggregate_smoke.py tests/test_eval_smoke.py`.
 - First benchmark: `PYTHONPATH=$PWD python scripts/run_phase0_benchmark.py --targets 3BCR:A --cpu --local`; outputs in `test_results/{vendor_deepallo,POC_alloflow,ground_truth}/` and `test_results/pdbs/`.
 - Phase‑0 auto-eval loop: `PYTHONPATH=$PWD python scripts/run_phase0_autoeval.py --cpu --local --topk 1,3 --out test_results/phase0_eval.json`.

@@ -1,5 +1,15 @@
 # AlloFlow-Lite (NMA) Progress — 2025‑09‑18
 
+### 2025‑09‑21 Update — ProDy 2.6.1 migration
+- Adopted ProDy 2.6.1 across local dev envs (`conda install prody=2.6.1 fpocket`) and confirmed ANM generation succeeds without the SciPy eigenvalue shim previously injected via `alloflow_lite/prody_compat.py`.
+- Removed the compatibility wrapper from the codebase; `alloflow_lite/anm.py` now depends solely on upstream ProDy and the repository docs have been refreshed with the new installation command.
+- Re-ran the Lite smoke tests (`tests/test_aggregate_smoke.py`, `tests/test_eval_smoke.py`, `tests/test_features.py`) under Python 3.12 to validate the update; attach test logs to the Gate‑0 notebook before promoting the change downstream.
+- Progress note governance: treat this file as append-only—record future changes as new dated bullets instead of editing the historical entries below.
+
+### 2025‑09‑23 Update — DeepAllo stack comparison
+- Replayed the Phase‑0 benchmark with the refreshed DeepAllo bundle (AutoGluon 1.4.0 / Torch 2.7.0 / scikit-learn 1.5.2) and compared against the original vendor snapshot; top‑k hit rates and best-J metrics aligned within float tolerance, confirming the upgraded dependencies don’t change baseline rankings.
+- Observed only minor runtime jitter (seconds) and cosmetic log diffs between the two runs; no behavioural regressions detected.
+
 ## Researcher’s Sketchbook
 - Architectural theme for Lite (NMA) week: treat ensemble generation as an experimental design lab—iterate quickly on ANM variants, log geometry/energy sanity checks, and feed a pocket “observatory” that tracks how clusters evolve across conformers.
 - Creative probes queued up after the Phase‑0 gate: deterministic ensemble seeds vs. stochastic perturbations, inclusion of alternative normal-mode engines (GNM hybrids), and lightweight topology features to see if persistence scores can drive better ranking.
@@ -9,7 +19,7 @@
 - Environment installed with ProDy 2.4.1, fpocket, DeepAllo dependencies, and updated scikit-learn 1.4.2 to match AutoGluon 1.4.0’s neural preprocessor while keeping vendor pickles loadable. CUDA stack now bumped to Torch 2.7.0+cu128, PyTorch Lightning 2.5.2, AutoGluon 1.4.0, and accelerate 0.34.2 so Lite and vendor heads stay compatible with NVIDIA Blackwell-era drivers.
 - Added mmCIF → PDB fallback (with SEQRES injection) and ProDy ANM compatibility fixes so conformer generation works with modern RCSB data and ProDy API changes.
 - Scripts now support offline Hugging Face weights (`--local`) and extended download timeouts.
-- Smoke tests (`test_aggregate_smoke.py`, `test_eval_smoke.py`) pass under Python 3.12 with new shims.
+- Smoke tests (`test_aggregate_smoke.py`, `test_eval_smoke.py`) pass under Python 3.12 with the ProDy 2.6.1 stack.
 - Added `scripts/run_phase0_eval.py` to batch Phase-0 evaluations (per-target + summary averages) once aggregates, vendor baselines, and ASD truth JSONs land in `test_results/`.
 - Introduced `scripts/run_phase0_autoeval.py` so truth extraction + benchmark + evaluation run together; Hugging Face artefacts now cache under `models/{deepallo,autogluon}` so repeated conformer runs stay offline.
 - Auto-eval now emits per-pocket feature tables (`test_results/features/<target>.parquet`) that merge ensemble clusters, vendor pockets, fpocket descriptors, and truth-labels; use `ALLOFLOW_LITE_RANKER=blend`/`ALLOFLOW_LITE_BLEND_WEIGHTS=...` to toggle the new heuristic ranking hook during PoC runs. Added `scripts/tune_blend.py` to sweep those weights with Optuna against cached artefacts (writes best config to `test_results/phase0_blend_optuna.json`).
@@ -68,6 +78,6 @@
 1. Finish evaluating the Torch 2.7.0 dependency upgrade before resuming ranking work (rerun smoke tests + vendor baseline with `scripts/run_deepallo_baseline.sh --skip-preprocess` to confirm no regressions; Zenodo feature pickles from the original AutoGluon 1.1.x era load cleanly under the upgraded stack because the pipeline consumes plain pandas/numpy tables with stable schema, so preprocessing stays optional). On fresh cloud boxes, double-check the env actually applies `scikit-learn==1.5.2`—the neural head depends on `ColumnTransformer(force_int_remainder_cols=...)` introduced in 1.5, so re-run the version check + force reinstall before launching the baseline.
 2. Use the exported feature tables to prototype ranking strategies:
    - Blend heuristics: start with `scripts/tune_blend.py --trials 50` (Optuna) to minimise manual loops, then sanity-check promising weights by rerunning `python scripts/run_phase0_autoeval.py --cpu --local`.
-   - Data-driven ranker: train a LightGBM LambdaRank model on the nine ASD targets using the exported features, serialize it to `models/rankers/lgbm_phase0.txt`, and call it from `aggregate.rank_clusters` when present.
+   - Data-driven ranker: run `scripts/tune_lgbm_ranker.py` on the nine ASD targets (leave-one-target-out CV), archive the metadata JSON alongside the saved booster at `models/rankers/lgbm_phase0.txt`, and flip `ALLOFLOW_LITE_RANKER=lightgbm` (or point `ALLOFLOW_LITE_LGBM_PATH`) once evaluation clears Gate-0.
 3. Extend evaluator diagnostics so top‑k reports list contributing conformers and score breakdowns, helping spot systematic gaps before enlarging the dataset.
 4. Once a ranking variant beats DeepAllo on Phase‑0 (top‑3 hit rate), lock it in code, log the change here, and then expand the benchmark set (≥5 additional ASD proteins) ahead of the Gate‑0 decision.

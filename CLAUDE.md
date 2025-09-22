@@ -73,6 +73,7 @@ We can generate ANM ensembles, wrap DeepAllo, and auto-run the nine-target ASD b
 1. Ship per-pocket feature exports and iterate on blended heuristics / LambdaRank models until top‑3 hit rate surpasses DeepAllo.
 2. Extend evaluator diagnostics (conformer attribution, score breakdowns) for faster failure analysis.
 3. Only expand benchmarks or start Phase 1 once the ranking improvements are locked and documented in `research_paper/progress.md`.
+4. When editing `research_paper/progress.md`, append new dated updates—never rewrite earlier entries.
 
 ## Common Development Commands
 
@@ -86,11 +87,11 @@ conda activate alloflow
 python -m pip install --upgrade pip setuptools wheel
 python -m pip install -r requirements-lite-gpu.txt --extra-index-url https://download.pytorch.org/whl/cu128
 conda config --add channels conda-forge  # once per machine
-conda install prody=2.4.1 fpocket
+conda install prody=2.6.1 fpocket
 
 # Optional: prefetch HF weights to avoid repeated downloads
 huggingface-cli download cosbi-ku/deepallo-mtl --local-dir models/deepallo --local-dir-use-symlinks False
-huggingface-cli download cosbi-ku/deepallo-automl --local-dir models/autogluon --local-dir-use-symlinks False
+huggingface-cli download danielqvu/deepallo-automl --local-dir models/autogluon --local-dir-use-symlinks False
 
 # Install git hooks
 pre-commit install

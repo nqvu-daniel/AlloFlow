@@ -1,0 +1,6275 @@
+{
+  "clusters": [
+    {
+      "members": [
+        {
+          "conformer_id": "conformer_base",
+          "pocket_index": 3,
+          "probability": 0.18462547659873962,
+          "centroid": [
+            16.519343750000004,
+            -11.0910625,
+            -8.15890625
+          ],
+          "size_atoms": 32,
+          "fpocket": {
+            "score": 0.375,
+            "druggability_score": 0.059,
+            "alpha_spheres": 37.0,
+            "sasa_total": 52.758,
+            "sasa_polar": 22.567,
+            "sasa_apolar": 30.191,
+            "volume": 491.238,
+            "hydrophobic_density": 14.375,
+            "alpha_radius_mean": 3.998,
+            "alpha_solvent_access_mean": 0.52,
+            "alpha_apolar_proportion": 0.432,
+            "hydrophobicity_score": 40.0,
+            "volume_score": 4.4,
+            "polarity_score": 7.0,
+            "charge_score": 2.0,
+            "polar_atoms_proportion": 37.5,
+            "alpha_density": 4.609,
+            "com_alpha_max_dist": 10.719,
+            "flexibility": 0.178
+          }
+        },
+        {
+          "conformer_id": "conformer_00",
+          "pocket_index": 3,
+          "probability": 0.19199422001838684,
+          "centroid": [
+            16.55840625,
+            -11.104218750000003,
+            -8.18225
+          ],
+          "size_atoms": 32,
+          "fpocket": {
+            "score": 0.361,
+            "druggability_score": 0.065,
+            "alpha_spheres": 39.0,
+            "sasa_total": 52.758,
+            "sasa_polar": 22.567,
+            "sasa_apolar": 30.191,
+            "volume": 489.471,
+            "hydrophobic_density": 16.778,
+            "alpha_radius_mean": 4.013,
+            "alpha_solvent_access_mean": 0.521,
+            "alpha_apolar_proportion": 0.462,
+            "hydrophobicity_score": 40.0,
+            "volume_score": 4.4,
+            "polarity_score": 7.0,
+            "charge_score": 2.0,
+            "polar_atoms_proportion": 37.5,
+            "alpha_density": 4.462,
+            "com_alpha_max_dist": 10.719,
+            "flexibility": 0.178
+          }
+        },
+        {
+          "conformer_id": "conformer_01",
+          "pocket_index": 3,
+          "probability": 0.20310449600219727,
+          "centroid": [
+            16.725031249999997,
+            -11.1991875,
+            -8.0663125
+          ],
+          "size_atoms": 32,
+          "fpocket": {
+            "score": 0.411,
+            "druggability_score": 0.042,
+            "alpha_spheres": 38.0,
+            "sasa_total": 50.457,
+            "sasa_polar": 21.473,
+            "sasa_apolar": 28.983,
+            "volume": 530.104,
+            "hydrophobic_density": 12.857,
+            "alpha_radius_mean": 3.991,
+            "alpha_solvent_access_mean": 0.534,
+            "alpha_apolar_proportion": 0.368,
+            "hydrophobicity_score": 37.5,
+            "volume_score": 4.188,
+            "polarity_score": 7.0,
+            "charge_score": 2.0,
+            "polar_atoms_proportion": 40.625,
+            "alpha_density": 4.696,
+            "com_alpha_max_dist": 10.719,
+            "flexibility": 0.175
+          }
+        },
+        {
+          "conformer_id": "conformer_02",
+          "pocket_index": 3,
+          "probability": 0.18330317735671997,
+          "centroid": [
+            16.541062500000002,
+            -11.116187500000004,
+            -8.170750000000002
+          ],
+          "size_atoms": 32,
+          "fpocket": {
+            "score": 0.367,
+            "druggability_score": 0.09,
+            "alpha_spheres": 40.0,
+            "sasa_total": 58.251,
+            "sasa_polar": 26.853,
+            "sasa_apolar": 31.398,
+            "volume": 504.378,
+            "hydrophobic_density": 16.889,
+            "alpha_radius_mean": 4.019,
+            "alpha_solvent_access_mean": 0.529,
+            "alpha_apolar_proportion": 0.45,
+            "hydrophobicity_score": 40.0,
+            "volume_score": 4.4,
+            "polarity_score": 7.0,
+            "charge_score": 2.0,
+            "polar_atoms_proportion": 37.5,
+            "alpha_density": 4.444,
+            "com_alpha_max_dist": 10.719,
+            "flexibility": 0.178
+          }
+        },
+        {
+          "conformer_id": "conformer_03",
+          "pocket_index": 3,
+          "probability": 0.20119363069534302,
+          "centroid": [
+            16.506718749999997,
+            -11.09159375,
+            -8.156125000000001
+          ],
+          "size_atoms": 32,
+          "fpocket": {
+            "score": 0.523,
+            "druggability_score": 0.246,
+            "alpha_spheres": 39.0,
+            "sasa_total": 53.03,
+            "sasa_polar": 20.424,
+            "sasa_apolar": 32.606,
+            "volume": 535.355,
+            "hydrophobic_density": 12.5,
+            "alpha_radius_mean": 3.97,
+            "alpha_solvent_access_mean": 0.525,
+            "alpha_apolar_proportion": 0.41,
+            "hydrophobicity_score": 40.0,
+            "volume_score": 4.4,
+            "polarity_score": 7.0,
+            "charge_score": 2.0,
+            "polar_atoms_proportion": 37.5,
+            "alpha_density": 4.783,
+            "com_alpha_max_dist": 11.101,
+            "flexibility": 0.178
+          }
+        },
+        {
+          "conformer_id": "conformer_04",
+          "pocket_index": 1,
+          "probability": 0.2145475447177887,
+          "centroid": [
+            16.662030303030303,
+            -11.111848484848483,
+            -8.197333333333333
+          ],
+          "size_atoms": 33,
+          "fpocket": {
+            "score": 0.382,
+            "druggability_score": 0.072,
+            "alpha_spheres": 40.0,
+            "sasa_total": 54.628,
+            "sasa_polar": 26.853,
+            "sasa_apolar": 27.775,
+            "volume": 546.556,
+            "hydrophobic_density": 14.875,
+            "alpha_radius_mean": 4.006,
+            "alpha_solvent_access_mean": 0.526,
+            "alpha_apolar_proportion": 0.4,
+            "hydrophobicity_score": 37.5,
+            "volume_score": 4.188,
+            "polarity_score": 7.0,
+            "charge_score": 2.0,
+            "polar_atoms_proportion": 39.394,
+            "alpha_density": 4.621,
+            "com_alpha_max_dist": 10.719,
+            "flexibility": 0.171
+          }
+        },
+        {
+          "conformer_id": "conformer_05",
+          "pocket_index": 2,
+          "probability": 0.18977802991867065,
+          "centroid": [
+            16.489407407407402,
+            -10.51874074074074,
+            -9.278777777777778
+          ],
+          "size_atoms": 27,
+          "fpocket": {
+            "score": 0.326,
+            "druggability_score": 0.058,
+            "alpha_spheres": 30.0,
+            "sasa_total": 35.802,
+            "sasa_polar": 12.858,
+            "sasa_apolar": 22.945,
+            "volume": 390.02,
+            "hydrophobic_density": 14.625,
+            "alpha_radius_mean": 4.018,
+            "alpha_solvent_access_mean": 0.501,
+            "alpha_apolar_proportion": 0.533,
+            "hydrophobicity_score": 40.0,
+            "volume_score": 4.4,
+            "polarity_score": 7.0,
+            "charge_score": 2.0,
+            "polar_atoms_proportion": 37.037,
+            "alpha_density": 3.743,
+            "com_alpha_max_dist": 8.241,
+            "flexibility": 0.15
+          }
+        },
+        {
+          "conformer_id": "conformer_06",
+          "pocket_index": 2,
+          "probability": 0.19220034778118134,
+          "centroid": [
+            16.55815625,
+            -11.104125,
+            -8.182093750000002
+          ],
+          "size_atoms": 32,
+          "fpocket": {
+            "score": 0.359,
+            "druggability_score": 0.07,
+            "alpha_spheres": 39.0,
+            "sasa_total": 52.758,
+            "sasa_polar": 22.567,
+            "sasa_apolar": 30.191,
+            "volume": 494.661,
+            "hydrophobic_density": 16.778,
+            "alpha_radius_mean": 4.013,
+            "alpha_solvent_access_mean": 0.521,
+            "alpha_apolar_proportion": 0.462,
+            "hydrophobicity_score": 40.0,
+            "volume_score": 4.4,
+            "polarity_score": 7.0,
+            "charge_score": 2.0,
+            "polar_atoms_proportion": 37.5,
+            "alpha_density": 4.463,
+            "com_alpha_max_dist": 10.719,
+            "flexibility": 0.178
+          }
+        },
+        {
+          "conformer_id": "conformer_07",
+          "pocket_index": 2,
+          "probability": 0.19859011471271515,
+          "centroid": [
+            16.723548387096777,
+            -11.069709677419358,
+            -8.271483870967742
+          ],
+          "size_atoms": 31,
+          "fpocket": {
+            "score": 0.416,
+            "druggability_score": 0.046,
+            "alpha_spheres": 38.0,
+            "sasa_total": 50.457,
+            "sasa_polar": 21.473,
+            "sasa_apolar": 28.983,
+            "volume": 531.871,
+            "hydrophobic_density": 12.857,
+            "alpha_radius_mean": 3.982,
+            "alpha_solvent_access_mean": 0.53,
+            "alpha_apolar_proportion": 0.368,
+            "hydrophobicity_score": 37.5,
+            "volume_score": 4.188,
+            "polarity_score": 7.0,
+            "charge_score": 2.0,
+            "polar_atoms_proportion": 41.935,
+            "alpha_density": 4.708,
+            "com_alpha_max_dist": 10.719,
+            "flexibility": 0.178
+          }
+        }
+      ],
+      "probability_mean": 0.1954818930890825,
+      "probability_max": 0.2145475447177887,
+      "center": [
+        16.58707831639272,
+        -11.045185989223176,
+        -8.296003609119873
+      ],
+      "residue_union": [
+        "39",
+        "40",
+        "43",
+        "111",
+        "112",
+        "113",
+        "114",
+        "115",
+        "116",
+        "117",
+        "247",
+        "248",
+        "249",
+        "253",
+        "254",
+        "257"
+      ],
+      "residue_intersection": [
+        "39",
+        "40",
+        "43",
+        "111",
+        "112",
+        "113",
+        "114",
+        "116",
+        "117",
+        "247",
+        "248",
+        "249",
+        "253",
+        "254",
+        "257"
+      ],
+      "persistence": 1.0,
+      "vote_count": 9,
+      "member_count": 9,
+      "id": "cluster_001",
+      "n_conformers": 9,
+      "rank_score": null
+    },
+    {
+      "members": [
+        {
+          "conformer_id": "conformer_base",
+          "pocket_index": 1,
+          "probability": 0.15128514170646667,
+          "centroid": [
+            -2.1485161290322576,
+            -19.709322580645157,
+            -9.984983870967744
+          ],
+          "size_atoms": 62,
+          "fpocket": {
+            "score": 0.405,
+            "druggability_score": 0.792,
+            "alpha_spheres": 100.0,
+            "sasa_total": 216.44,
+            "sasa_polar": 89.639,
+            "sasa_apolar": 126.801,
+            "volume": 1193.535,
+            "hydrophobic_density": 33.053,
+            "alpha_radius_mean": 4.025,
+            "alpha_solvent_access_mean": 0.504,
+            "alpha_apolar_proportion": 0.38,
+            "hydrophobicity_score": 17.593,
+            "volume_score": 4.444,
+            "polarity_score": 17.0,
+            "charge_score": 1.0,
+            "polar_atoms_proportion": 48.387,
+            "alpha_density": 7.312,
+            "com_alpha_max_dist": 18.564,
+            "flexibility": 0.369
+          }
+        },
+        {
+          "conformer_id": "conformer_00",
+          "pocket_index": 2,
+          "probability": 0.1511503905057907,
+          "centroid": [
+            -2.2449130434782596,
+            -19.682376811594203,
+            -9.347942028985509
+          ],
+          "size_atoms": 69,
+          "fpocket": {
+            "score": 0.361,
+            "druggability_score": 0.849,
+            "alpha_spheres": 106.0,
+            "sasa_total": 243.211,
+            "sasa_polar": 88.634,
+            "sasa_apolar": 154.576,
+            "volume": 1409.33,
+            "hydrophobic_density": 37.545,
+            "alpha_radius_mean": 4.041,
+            "alpha_solvent_access_mean": 0.51,
+            "alpha_apolar_proportion": 0.415,
+            "hydrophobicity_score": 17.593,
+            "volume_score": 4.444,
+            "polarity_score": 17.0,
+            "charge_score": 1.0,
+            "polar_atoms_proportion": 44.928,
+            "alpha_density": 7.664,
+            "com_alpha_max_dist": 20.295,
+            "flexibility": 0.386
+          }
+        },
+        {
+          "conformer_id": "conformer_01",
+          "pocket_index": 1,
+          "probability": 0.15944841504096985,
+          "centroid": [
+            -2.030822580645161,
+            -19.67267741935484,
+            -10.050967741935485
+          ],
+          "size_atoms": 62,
+          "fpocket": {
+            "score": 0.447,
+            "druggability_score": 0.792,
+            "alpha_spheres": 96.0,
+            "sasa_total": 207.916,
+            "sasa_polar": 79.908,
+            "sasa_apolar": 128.009,
+            "volume": 1174.352,
+            "hydrophobic_density": 30.0,
+            "alpha_radius_mean": 4.017,
+            "alpha_solvent_access_mean": 0.502,
+            "alpha_apolar_proportion": 0.365,
+            "hydrophobicity_score": 17.593,
+            "volume_score": 4.444,
+            "polarity_score": 17.0,
+            "charge_score": 1.0,
+            "polar_atoms_proportion": 48.387,
+            "alpha_density": 7.469,
+            "com_alpha_max_dist": 18.564,
+            "flexibility": 0.366
+          }
+        },
+        {
+          "conformer_id": "conformer_02",
+          "pocket_index": 2,
+          "probability": 0.15188881754875183,
+          "centroid": [
+            -1.9389374999999995,
+            -19.932124999999992,
+            -9.924734375000002
+          ],
+          "size_atoms": 64,
+          "fpocket": {
+            "score": 0.388,
+            "druggability_score": 0.863,
+            "alpha_spheres": 93.0,
+            "sasa_total": 222.294,
+            "sasa_polar": 81.001,
+            "sasa_apolar": 141.292,
+            "volume": 1168.916,
+            "hydrophobic_density": 31.405,
+            "alpha_radius_mean": 4.028,
+            "alpha_solvent_access_mean": 0.513,
+            "alpha_apolar_proportion": 0.398,
+            "hydrophobicity_score": 17.429,
+            "volume_score": 4.393,
+            "polarity_score": 18.0,
+            "charge_score": 1.0,
+            "polar_atoms_proportion": 43.75,
+            "alpha_density": 7.491,
+            "com_alpha_max_dist": 18.607,
+            "flexibility": 0.355
+          }
+        },
+        {
+          "conformer_id": "conformer_03",
+          "pocket_index": 1,
+          "probability": 0.22254417836666107,
+          "centroid": [
+            -1.1376829268292685,
+            -20.20514634146341,
+            -13.043073170731704
+          ],
+          "size_atoms": 41,
+          "fpocket": {
+            "score": 0.746,
+            "druggability_score": 0.032,
+            "alpha_spheres": 61.0,
+            "sasa_total": 69.706,
+            "sasa_polar": 34.685,
+            "sasa_apolar": 35.021,
+            "volume": 566.208,
+            "hydrophobic_density": 6.0,
+            "alpha_radius_mean": 3.923,
+            "alpha_solvent_access_mean": 0.528,
+            "alpha_apolar_proportion": 0.115,
+            "hydrophobicity_score": 20.174,
+            "volume_score": 4.522,
+            "polarity_score": 14.0,
+            "charge_score": 1.0,
+            "polar_atoms_proportion": 58.537,
+            "alpha_density": 5.965,
+            "com_alpha_max_dist": 12.593,
+            "flexibility": 0.257
+          }
+        },
+        {
+          "conformer_id": "conformer_04",
+          "pocket_index": 3,
+          "probability": 0.10886967927217484,
+          "centroid": [
+            -1.6934084507042253,
+            -19.426859154929573,
+            -9.087394366197184
+          ],
+          "size_atoms": 71,
+          "fpocket": {
+            "score": 0.304,
+            "druggability_score": 0.724,
+            "alpha_spheres": 107.0,
+            "sasa_total": 263.999,
+            "sasa_polar": 105.8,
+            "sasa_apolar": 158.199,
+            "volume": 1488.026,
+            "hydrophobic_density": 29.429,
+            "alpha_radius_mean": 4.06,
+            "alpha_solvent_access_mean": 0.52,
+            "alpha_apolar_proportion": 0.327,
+            "hydrophobicity_score": 17.586,
+            "volume_score": 4.483,
+            "polarity_score": 19.0,
+            "charge_score": 1.0,
+            "polar_atoms_proportion": 47.887,
+            "alpha_density": 7.719,
+            "com_alpha_max_dist": 21.093,
+            "flexibility": 0.376
+          }
+        },
+        {
+          "conformer_id": "conformer_05",
+          "pocket_index": 1,
+          "probability": 0.16302233934402466,
+          "centroid": [
+            -2.035790322580646,
+            -19.88996774193548,
+            -10.037338709677421
+          ],
+          "size_atoms": 62,
+          "fpocket": {
+            "score": 0.442,
+            "druggability_score": 0.896,
+            "alpha_spheres": 95.0,
+            "sasa_total": 209.51,
+            "sasa_polar": 76.671,
+            "sasa_apolar": 132.839,
+            "volume": 1150.093,
+            "hydrophobic_density": 28.061,
+            "alpha_radius_mean": 4.034,
+            "alpha_solvent_access_mean": 0.509,
+            "alpha_apolar_proportion": 0.347,
+            "hydrophobicity_score": 17.593,
+            "volume_score": 4.444,
+            "polarity_score": 17.0,
+            "charge_score": 1.0,
+            "polar_atoms_proportion": 46.774,
+            "alpha_density": 7.501,
+            "com_alpha_max_dist": 18.564,
+            "flexibility": 0.341
+          }
+        },
+        {
+          "conformer_id": "conformer_06",
+          "pocket_index": 1,
+          "probability": 0.1566690057516098,
+          "centroid": [
+            -2.18255882352941,
+            -19.644191176470585,
+            -9.363735294117646
+          ],
+          "size_atoms": 68,
+          "fpocket": {
+            "score": 0.373,
+            "druggability_score": 0.849,
+            "alpha_spheres": 107.0,
+            "sasa_total": 240.795,
+            "sasa_polar": 88.634,
+            "sasa_apolar": 152.161,
+            "volume": 1412.979,
+            "hydrophobic_density": 36.605,
+            "alpha_radius_mean": 4.047,
+            "alpha_solvent_access_mean": 0.513,
+            "alpha_apolar_proportion": 0.402,
+            "hydrophobicity_score": 17.593,
+            "volume_score": 4.444,
+            "polarity_score": 17.0,
+            "charge_score": 1.0,
+            "polar_atoms_proportion": 45.588,
+            "alpha_density": 7.679,
+            "com_alpha_max_dist": 20.295,
+            "flexibility": 0.387
+          }
+        },
+        {
+          "conformer_id": "conformer_07",
+          "pocket_index": 1,
+          "probability": 0.1505492925643921,
+          "centroid": [
+            -2.033672131147541,
+            -19.542803278688524,
+            -10.050573770491805
+          ],
+          "size_atoms": 61,
+          "fpocket": {
+            "score": 0.425,
+            "druggability_score": 0.792,
+            "alpha_spheres": 94.0,
+            "sasa_total": 212.747,
+            "sasa_polar": 79.908,
+            "sasa_apolar": 132.839,
+            "volume": 1123.011,
+            "hydrophobic_density": 29.059,
+            "alpha_radius_mean": 4.03,
+            "alpha_solvent_access_mean": 0.506,
+            "alpha_apolar_proportion": 0.362,
+            "hydrophobicity_score": 17.593,
+            "volume_score": 4.444,
+            "polarity_score": 17.0,
+            "charge_score": 1.0,
+            "polar_atoms_proportion": 49.18,
+            "alpha_density": 7.451,
+            "com_alpha_max_dist": 18.564,
+            "flexibility": 0.369
+          }
+        }
+      ],
+      "probability_mean": 0.15726969556676018,
+      "probability_max": 0.22254417836666107,
+      "center": [
+        -1.9384779897718636,
+        -19.745052167231307,
+        -10.098971480900499
+      ],
+      "residue_union": [
+        "13",
+        "23",
+        "86",
+        "106",
+        "108",
+        "109",
+        "135",
+        "136",
+        "137",
+        "138",
+        "139",
+        "142",
+        "143",
+        "144",
+        "159",
+        "160",
+        "170",
+        "171",
+        "172",
+        "174",
+        "192",
+        "196",
+        "197",
+        "198",
+        "221",
+        "222",
+        "223",
+        "224",
+        "225",
+        "226"
+      ],
+      "residue_intersection": [
+        "13",
+        "23",
+        "86",
+        "106",
+        "108",
+        "109",
+        "142",
+        "143",
+        "144",
+        "159",
+        "160",
+        "170",
+        "172",
+        "174",
+        "192",
+        "196",
+        "197",
+        "198",
+        "221",
+        "222",
+        "223",
+        "224",
+        "225"
+      ],
+      "persistence": 1.0,
+      "vote_count": 9,
+      "member_count": 9,
+      "id": "cluster_002",
+      "n_conformers": 9,
+      "rank_score": null
+    },
+    {
+      "members": [
+        {
+          "conformer_id": "conformer_base",
+          "pocket_index": 2,
+          "probability": 0.10964220017194748,
+          "centroid": [
+            -1.9077142857142857,
+            -18.599428571428568,
+            -21.78692857142857
+          ],
+          "size_atoms": 28,
+          "fpocket": {
+            "score": 0.401,
+            "druggability_score": 0.01,
+            "alpha_spheres": 43.0,
+            "sasa_total": 13.402,
+            "sasa_polar": 8.572,
+            "sasa_apolar": 4.831,
+            "volume": 300.839,
+            "hydrophobic_density": 11.0,
+            "alpha_radius_mean": 3.952,
+            "alpha_solvent_access_mean": 0.574,
+            "alpha_apolar_proportion": 0.279,
+            "hydrophobicity_score": 12.636,
+            "volume_score": 3.273,
+            "polarity_score": 4.0,
+            "charge_score": -2.0,
+            "polar_atoms_proportion": 50.0,
+            "alpha_density": 3.067,
+            "com_alpha_max_dist": 7.119,
+            "flexibility": 0.15
+          }
+        },
+        {
+          "conformer_id": "conformer_00",
+          "pocket_index": 1,
+          "probability": 0.1733456701040268,
+          "centroid": [
+            -3.917659090909092,
+            -15.578749999999992,
+            -20.112250000000003
+          ],
+          "size_atoms": 44,
+          "fpocket": {
+            "score": 0.562,
+            "druggability_score": 0.057,
+            "alpha_spheres": 55.0,
+            "sasa_total": 54.4,
+            "sasa_polar": 29.04,
+            "sasa_apolar": 25.36,
+            "volume": 632.307,
+            "hydrophobic_density": 14.455,
+            "alpha_radius_mean": 3.946,
+            "alpha_solvent_access_mean": 0.551,
+            "alpha_apolar_proportion": 0.4,
+            "hydrophobicity_score": 11.5,
+            "volume_score": 3.389,
+            "polarity_score": 8.0,
+            "charge_score": 0.0,
+            "polar_atoms_proportion": 50.0,
+            "alpha_density": 5.638,
+            "com_alpha_max_dist": 12.703,
+            "flexibility": 0.315
+          }
+        },
+        {
+          "conformer_id": "conformer_01",
+          "pocket_index": 2,
+          "probability": 0.12465362995862961,
+          "centroid": [
+            -1.193,
+            -18.461083333333335,
+            -21.487708333333334
+          ],
+          "size_atoms": 24,
+          "fpocket": {
+            "score": 0.413,
+            "druggability_score": 0.012,
+            "alpha_spheres": 37.0,
+            "sasa_total": 4.694,
+            "sasa_polar": 1.071,
+            "sasa_apolar": 3.623,
+            "volume": 289.566,
+            "hydrophobic_density": 10.0,
+            "alpha_radius_mean": 3.882,
+            "alpha_solvent_access_mean": 0.56,
+            "alpha_apolar_proportion": 0.297,
+            "hydrophobicity_score": 12.636,
+            "volume_score": 3.273,
+            "polarity_score": 4.0,
+            "charge_score": -2.0,
+            "polar_atoms_proportion": 50.0,
+            "alpha_density": 3.079,
+            "com_alpha_max_dist": 7.099,
+            "flexibility": 0.123
+          }
+        },
+        {
+          "conformer_id": "conformer_02",
+          "pocket_index": 1,
+          "probability": 0.11030662804841995,
+          "centroid": [
+            -1.6671153846153852,
+            -18.717230769230767,
+            -21.591807692307693
+          ],
+          "size_atoms": 26,
+          "fpocket": {
+            "score": 0.405,
+            "druggability_score": 0.007,
+            "alpha_spheres": 39.0,
+            "sasa_total": 12.195,
+            "sasa_polar": 8.572,
+            "sasa_apolar": 3.623,
+            "volume": 303.736,
+            "hydrophobic_density": 9.0,
+            "alpha_radius_mean": 3.934,
+            "alpha_solvent_access_mean": 0.564,
+            "alpha_apolar_proportion": 0.256,
+            "hydrophobicity_score": 12.636,
+            "volume_score": 3.273,
+            "polarity_score": 4.0,
+            "charge_score": -2.0,
+            "polar_atoms_proportion": 53.846,
+            "alpha_density": 3.127,
+            "com_alpha_max_dist": 7.102,
+            "flexibility": 0.14
+          }
+        },
+        {
+          "conformer_id": "conformer_03",
+          "pocket_index": 2,
+          "probability": 0.12222778797149658,
+          "centroid": [
+            -1.6554230769230764,
+            -18.71446153846154,
+            -21.58873076923077
+          ],
+          "size_atoms": 26,
+          "fpocket": {
+            "score": 0.528,
+            "druggability_score": 0.023,
+            "alpha_spheres": 41.0,
+            "sasa_total": 12.195,
+            "sasa_polar": 8.572,
+            "sasa_apolar": 3.623,
+            "volume": 312.197,
+            "hydrophobic_density": 9.0,
+            "alpha_radius_mean": 3.895,
+            "alpha_solvent_access_mean": 0.57,
+            "alpha_apolar_proportion": 0.244,
+            "hydrophobicity_score": 12.636,
+            "volume_score": 3.273,
+            "polarity_score": 4.0,
+            "charge_score": -2.0,
+            "polar_atoms_proportion": 53.846,
+            "alpha_density": 3.126,
+            "com_alpha_max_dist": 7.102,
+            "flexibility": 0.14
+          }
+        },
+        {
+          "conformer_id": "conformer_04",
+          "pocket_index": 2,
+          "probability": 0.11148029565811157,
+          "centroid": [
+            -1.7121923076923076,
+            -18.367692307692305,
+            -21.58380769230769
+          ],
+          "size_atoms": 26,
+          "fpocket": {
+            "score": 0.379,
+            "druggability_score": 0.008,
+            "alpha_spheres": 41.0,
+            "sasa_total": 13.402,
+            "sasa_polar": 8.572,
+            "sasa_apolar": 4.831,
+            "volume": 300.787,
+            "hydrophobic_density": 9.0,
+            "alpha_radius_mean": 3.98,
+            "alpha_solvent_access_mean": 0.549,
+            "alpha_apolar_proportion": 0.244,
+            "hydrophobicity_score": 12.636,
+            "volume_score": 3.273,
+            "polarity_score": 4.0,
+            "charge_score": -2.0,
+            "polar_atoms_proportion": 53.846,
+            "alpha_density": 3.066,
+            "com_alpha_max_dist": 7.102,
+            "flexibility": 0.147
+          }
+        },
+        {
+          "conformer_id": "conformer_05",
+          "pocket_index": 6,
+          "probability": 0.04483308643102646,
+          "centroid": [
+            -3.8354285714285723,
+            -21.5255,
+            -23.650071428571426
+          ],
+          "size_atoms": 14,
+          "fpocket": {
+            "score": 0.113,
+            "druggability_score": 0.001,
+            "alpha_spheres": 18.0,
+            "sasa_total": 13.538,
+            "sasa_polar": 7.5,
+            "sasa_apolar": 6.038,
+            "volume": 122.41,
+            "hydrophobic_density": 4.0,
+            "alpha_radius_mean": 3.78,
+            "alpha_solvent_access_mean": 0.606,
+            "alpha_apolar_proportion": 0.278,
+            "hydrophobicity_score": 17.833,
+            "volume_score": 3.667,
+            "polarity_score": 2.0,
+            "charge_score": -1.0,
+            "polar_atoms_proportion": 50.0,
+            "alpha_density": 1.296,
+            "com_alpha_max_dist": 3.744,
+            "flexibility": 0.147
+          }
+        },
+        {
+          "conformer_id": "conformer_06",
+          "pocket_index": 3,
+          "probability": 0.11149529367685318,
+          "centroid": [
+            -1.5200769230769233,
+            -18.070307692307694,
+            -21.493423076923083
+          ],
+          "size_atoms": 26,
+          "fpocket": {
+            "score": 0.335,
+            "druggability_score": 0.015,
+            "alpha_spheres": 36.0,
+            "sasa_total": 15.817,
+            "sasa_polar": 8.572,
+            "sasa_apolar": 7.246,
+            "volume": 348.585,
+            "hydrophobic_density": 15.0,
+            "alpha_radius_mean": 4.031,
+            "alpha_solvent_access_mean": 0.548,
+            "alpha_apolar_proportion": 0.444,
+            "hydrophobicity_score": 12.636,
+            "volume_score": 3.273,
+            "polarity_score": 4.0,
+            "charge_score": -2.0,
+            "polar_atoms_proportion": 50.0,
+            "alpha_density": 2.944,
+            "com_alpha_max_dist": 6.959,
+            "flexibility": 0.146
+          }
+        },
+        {
+          "conformer_id": "conformer_07",
+          "pocket_index": 3,
+          "probability": 0.09603718668222427,
+          "centroid": [
+            -1.7618518518518522,
+            -18.553555555555555,
+            -21.64614814814815
+          ],
+          "size_atoms": 27,
+          "fpocket": {
+            "score": 0.404,
+            "druggability_score": 0.018,
+            "alpha_spheres": 41.0,
+            "sasa_total": 14.61,
+            "sasa_polar": 8.572,
+            "sasa_apolar": 6.038,
+            "volume": 309.876,
+            "hydrophobic_density": 12.0,
+            "alpha_radius_mean": 3.895,
+            "alpha_solvent_access_mean": 0.567,
+            "alpha_apolar_proportion": 0.317,
+            "hydrophobicity_score": 12.636,
+            "volume_score": 3.273,
+            "polarity_score": 4.0,
+            "charge_score": -2.0,
+            "polar_atoms_proportion": 51.852,
+            "alpha_density": 3.124,
+            "com_alpha_max_dist": 7.139,
+            "flexibility": 0.146
+          }
+        }
+      ],
+      "probability_mean": 0.1115579754114151,
+      "probability_max": 0.1733456701040268,
+      "center": [
+        -2.130051276912388,
+        -18.509778863112196,
+        -21.66009730136119
+      ],
+      "residue_union": [
+        "6",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "23",
+        "24",
+        "80",
+        "83",
+        "85",
+        "86",
+        "106",
+        "108",
+        "194",
+        "225"
+      ],
+      "residue_intersection": [
+        "6",
+        "80",
+        "83",
+        "85",
+        "86",
+        "194"
+      ],
+      "persistence": 1.0,
+      "vote_count": 9,
+      "member_count": 9,
+      "id": "cluster_003",
+      "n_conformers": 9,
+      "rank_score": null
+    },
+    {
+      "members": [
+        {
+          "conformer_id": "conformer_base",
+          "pocket_index": 9,
+          "probability": 0.037006743252277374,
+          "centroid": [
+            -5.21988888888889,
+            -14.151722222222222,
+            -26.44677777777778
+          ],
+          "size_atoms": 18,
+          "fpocket": {
+            "score": 0.027,
+            "druggability_score": 0.001,
+            "alpha_spheres": 24.0,
+            "sasa_total": 71.627,
+            "sasa_polar": 25.737,
+            "sasa_apolar": 45.89,
+            "volume": 212.119,
+            "hydrophobic_density": 8.0,
+            "alpha_radius_mean": 3.795,
+            "alpha_solvent_access_mean": 0.49,
+            "alpha_apolar_proportion": 0.375,
+            "hydrophobicity_score": -16.25,
+            "volume_score": 2.75,
+            "polarity_score": 5.0,
+            "charge_score": -1.0,
+            "polar_atoms_proportion": 50.0,
+            "alpha_density": 2.609,
+            "com_alpha_max_dist": 4.863,
+            "flexibility": 0.307
+          }
+        },
+        {
+          "conformer_id": "conformer_00",
+          "pocket_index": 5,
+          "probability": 0.018457837402820587,
+          "centroid": [
+            -5.478038461538461,
+            -11.846769230769231,
+            -25.894615384615385
+          ],
+          "size_atoms": 26,
+          "fpocket": {
+            "score": 0.097,
+            "druggability_score": 0.001,
+            "alpha_spheres": 34.0,
+            "sasa_total": 105.641,
+            "sasa_polar": 62.167,
+            "sasa_apolar": 43.475,
+            "volume": 329.438,
+            "hydrophobic_density": 10.0,
+            "alpha_radius_mean": 3.758,
+            "alpha_solvent_access_mean": 0.452,
+            "alpha_apolar_proportion": 0.324,
+            "hydrophobicity_score": -3.308,
+            "volume_score": 3.231,
+            "polarity_score": 8.0,
+            "charge_score": -1.0,
+            "polar_atoms_proportion": 61.538,
+            "alpha_density": 4.317,
+            "com_alpha_max_dist": 9.394,
+            "flexibility": 0.297
+          }
+        },
+        {
+          "conformer_id": "conformer_01",
+          "pocket_index": 9,
+          "probability": 0.03839313983917236,
+          "centroid": [
+            -5.270117647058823,
+            -14.536588235294115,
+            -26.82494117647059
+          ],
+          "size_atoms": 17,
+          "fpocket": {
+            "score": 0.047,
+            "druggability_score": 0.001,
+            "alpha_spheres": 20.0,
+            "sasa_total": 61.826,
+            "sasa_polar": 17.143,
+            "sasa_apolar": 44.682,
+            "volume": 198.828,
+            "hydrophobic_density": 9.0,
+            "alpha_radius_mean": 3.79,
+            "alpha_solvent_access_mean": 0.476,
+            "alpha_apolar_proportion": 0.5,
+            "hydrophobicity_score": -16.25,
+            "volume_score": 2.75,
+            "polarity_score": 5.0,
+            "charge_score": -1.0,
+            "polar_atoms_proportion": 47.059,
+            "alpha_density": 2.594,
+            "com_alpha_max_dist": 4.69,
+            "flexibility": 0.296
+          }
+        },
+        {
+          "conformer_id": "conformer_02",
+          "pocket_index": 9,
+          "probability": 0.04629918560385704,
+          "centroid": [
+            -5.275052631578947,
+            -14.686052631578946,
+            -26.78515789473684
+          ],
+          "size_atoms": 19,
+          "fpocket": {
+            "score": 0.058,
+            "druggability_score": 0.002,
+            "alpha_spheres": 24.0,
+            "sasa_total": 62.098,
+            "sasa_polar": 15.0,
+            "sasa_apolar": 47.097,
+            "volume": 203.992,
+            "hydrophobic_density": 12.0,
+            "alpha_radius_mean": 3.808,
+            "alpha_solvent_access_mean": 0.502,
+            "alpha_apolar_proportion": 0.542,
+            "hydrophobicity_score": -15.0,
+            "volume_score": 2.667,
+            "polarity_score": 6.0,
+            "charge_score": -1.0,
+            "polar_atoms_proportion": 42.105,
+            "alpha_density": 2.459,
+            "com_alpha_max_dist": 4.702,
+            "flexibility": 0.297
+          }
+        },
+        {
+          "conformer_id": "conformer_03",
+          "pocket_index": 8,
+          "probability": 0.059021927416324615,
+          "centroid": [
+            -5.315894736842105,
+            -14.662789473684212,
+            -26.84294736842105
+          ],
+          "size_atoms": 19,
+          "fpocket": {
+            "score": 0.148,
+            "druggability_score": 0.008,
+            "alpha_spheres": 23.0,
+            "sasa_total": 55.924,
+            "sasa_polar": 16.072,
+            "sasa_apolar": 39.852,
+            "volume": 199.46,
+            "hydrophobic_density": 11.0,
+            "alpha_radius_mean": 3.763,
+            "alpha_solvent_access_mean": 0.499,
+            "alpha_apolar_proportion": 0.522,
+            "hydrophobicity_score": -15.0,
+            "volume_score": 2.667,
+            "polarity_score": 6.0,
+            "charge_score": -1.0,
+            "polar_atoms_proportion": 42.105,
+            "alpha_density": 2.547,
+            "com_alpha_max_dist": 4.69,
+            "flexibility": 0.296
+          }
+        },
+        {
+          "conformer_id": "conformer_04",
+          "pocket_index": 10,
+          "probability": 0.037363626062870026,
+          "centroid": [
+            -5.259705882352941,
+            -14.276117647058824,
+            -26.641588235294115
+          ],
+          "size_atoms": 17,
+          "fpocket": {
+            "score": 0.028,
+            "druggability_score": 0.001,
+            "alpha_spheres": 20.0,
+            "sasa_total": 62.783,
+            "sasa_polar": 19.308,
+            "sasa_apolar": 43.475,
+            "volume": 201.939,
+            "hydrophobic_density": 9.0,
+            "alpha_radius_mean": 3.794,
+            "alpha_solvent_access_mean": 0.489,
+            "alpha_apolar_proportion": 0.5,
+            "hydrophobicity_score": -16.25,
+            "volume_score": 2.75,
+            "polarity_score": 5.0,
+            "charge_score": -1.0,
+            "polar_atoms_proportion": 47.059,
+            "alpha_density": 2.536,
+            "com_alpha_max_dist": 4.69,
+            "flexibility": 0.299
+          }
+        },
+        {
+          "conformer_id": "conformer_05",
+          "pocket_index": 12,
+          "probability": 0.04566176235675812,
+          "centroid": [
+            -5.6585625,
+            -14.215312499999998,
+            -27.032812500000002
+          ],
+          "size_atoms": 16,
+          "fpocket": {
+            "score": 0.029,
+            "druggability_score": 0.001,
+            "alpha_spheres": 18.0,
+            "sasa_total": 54.738,
+            "sasa_polar": 16.094,
+            "sasa_apolar": 38.644,
+            "volume": 202.723,
+            "hydrophobic_density": 10.0,
+            "alpha_radius_mean": 3.911,
+            "alpha_solvent_access_mean": 0.557,
+            "alpha_apolar_proportion": 0.611,
+            "hydrophobicity_score": -15.0,
+            "volume_score": 2.667,
+            "polarity_score": 6.0,
+            "charge_score": -1.0,
+            "polar_atoms_proportion": 37.5,
+            "alpha_density": 2.181,
+            "com_alpha_max_dist": 4.304,
+            "flexibility": 0.295
+          }
+        },
+        {
+          "conformer_id": "conformer_06",
+          "pocket_index": 6,
+          "probability": 0.01836147904396057,
+          "centroid": [
+            -5.477884615384617,
+            -11.846807692307692,
+            -25.894884615384612
+          ],
+          "size_atoms": 26,
+          "fpocket": {
+            "score": 0.096,
+            "druggability_score": 0.001,
+            "alpha_spheres": 34.0,
+            "sasa_total": 105.641,
+            "sasa_polar": 62.167,
+            "sasa_apolar": 43.475,
+            "volume": 327.638,
+            "hydrophobic_density": 10.0,
+            "alpha_radius_mean": 3.757,
+            "alpha_solvent_access_mean": 0.451,
+            "alpha_apolar_proportion": 0.324,
+            "hydrophobicity_score": -3.308,
+            "volume_score": 3.231,
+            "polarity_score": 8.0,
+            "charge_score": -1.0,
+            "polar_atoms_proportion": 61.538,
+            "alpha_density": 4.321,
+            "com_alpha_max_dist": 9.39,
+            "flexibility": 0.297
+          }
+        },
+        {
+          "conformer_id": "conformer_07",
+          "pocket_index": 9,
+          "probability": 0.03916158527135849,
+          "centroid": [
+            -5.214388888888889,
+            -14.530444444444445,
+            -26.642055555555558
+          ],
+          "size_atoms": 18,
+          "fpocket": {
+            "score": 0.056,
+            "druggability_score": 0.002,
+            "alpha_spheres": 22.0,
+            "sasa_total": 60.618,
+            "sasa_polar": 17.143,
+            "sasa_apolar": 43.475,
+            "volume": 200.668,
+            "hydrophobic_density": 11.0,
+            "alpha_radius_mean": 3.758,
+            "alpha_solvent_access_mean": 0.48,
+            "alpha_apolar_proportion": 0.545,
+            "hydrophobicity_score": -16.25,
+            "volume_score": 2.75,
+            "polarity_score": 5.0,
+            "charge_score": -1.0,
+            "polar_atoms_proportion": 44.444,
+            "alpha_density": 2.508,
+            "com_alpha_max_dist": 4.69,
+            "flexibility": 0.297
+          }
+        }
+      ],
+      "probability_mean": 0.03774747624993324,
+      "probability_max": 0.059021927416324615,
+      "center": [
+        -5.352170472503742,
+        -13.861400453039964,
+        -26.556197834250654
+      ],
+      "residue_union": [
+        "9",
+        "10",
+        "18",
+        "19",
+        "20",
+        "21",
+        "54",
+        "55",
+        "56",
+        "57",
+        "80",
+        "81",
+        "82",
+        "83"
+      ],
+      "residue_intersection": [
+        "9",
+        "10",
+        "54",
+        "55",
+        "56",
+        "80",
+        "81",
+        "83"
+      ],
+      "persistence": 1.0,
+      "vote_count": 9,
+      "member_count": 9,
+      "id": "cluster_004",
+      "n_conformers": 9,
+      "rank_score": null
+    },
+    {
+      "members": [
+        {
+          "conformer_id": "conformer_base",
+          "pocket_index": 14,
+          "probability": 0.026018284261226654,
+          "centroid": [
+            -6.90292,
+            -29.02508,
+            -16.300960000000003
+          ],
+          "size_atoms": 25,
+          "fpocket": {
+            "score": -0.005,
+            "druggability_score": 0.009,
+            "alpha_spheres": 24.0,
+            "sasa_total": 117.261,
+            "sasa_polar": 41.18,
+            "sasa_apolar": 76.081,
+            "volume": 393.789,
+            "hydrophobic_density": 13.733,
+            "alpha_radius_mean": 4.087,
+            "alpha_solvent_access_mean": 0.672,
+            "alpha_apolar_proportion": 0.625,
+            "hydrophobicity_score": -14.222,
+            "volume_score": 4.111,
+            "polarity_score": 8.0,
+            "charge_score": 0.0,
+            "polar_atoms_proportion": 48.0,
+            "alpha_density": 4.21,
+            "com_alpha_max_dist": 10.871,
+            "flexibility": 0.413
+          }
+        },
+        {
+          "conformer_id": "conformer_00",
+          "pocket_index": 15,
+          "probability": 0.025273313745856285,
+          "centroid": [
+            -6.977846153846153,
+            -29.16446153846154,
+            -16.487807692307694
+          ],
+          "size_atoms": 26,
+          "fpocket": {
+            "score": -0.014,
+            "druggability_score": 0.008,
+            "alpha_spheres": 25.0,
+            "sasa_total": 120.747,
+            "sasa_polar": 42.252,
+            "sasa_apolar": 78.496,
+            "volume": 413.259,
+            "hydrophobic_density": 13.733,
+            "alpha_radius_mean": 4.094,
+            "alpha_solvent_access_mean": 0.672,
+            "alpha_apolar_proportion": 0.6,
+            "hydrophobicity_score": -14.222,
+            "volume_score": 4.111,
+            "polarity_score": 8.0,
+            "charge_score": 0.0,
+            "polar_atoms_proportion": 46.154,
+            "alpha_density": 4.278,
+            "com_alpha_max_dist": 10.871,
+            "flexibility": 0.416
+          }
+        },
+        {
+          "conformer_id": "conformer_01",
+          "pocket_index": 12,
+          "probability": 0.02739037573337555,
+          "centroid": [
+            -7.15396153846154,
+            -28.975307692307688,
+            -16.425038461538467
+          ],
+          "size_atoms": 26,
+          "fpocket": {
+            "score": -0.001,
+            "druggability_score": 0.019,
+            "alpha_spheres": 25.0,
+            "sasa_total": 118.81,
+            "sasa_polar": 37.899,
+            "sasa_apolar": 80.911,
+            "volume": 405.516,
+            "hydrophobic_density": 14.75,
+            "alpha_radius_mean": 4.108,
+            "alpha_solvent_access_mean": 0.681,
+            "alpha_apolar_proportion": 0.64,
+            "hydrophobicity_score": -14.222,
+            "volume_score": 4.111,
+            "polarity_score": 8.0,
+            "charge_score": 0.0,
+            "polar_atoms_proportion": 46.154,
+            "alpha_density": 4.208,
+            "com_alpha_max_dist": 10.871,
+            "flexibility": 0.419
+          }
+        },
+        {
+          "conformer_id": "conformer_02",
+          "pocket_index": 13,
+          "probability": 0.01825750432908535,
+          "centroid": [
+            -6.609969696969698,
+            -30.153848484848485,
+            -14.428363636363638
+          ],
+          "size_atoms": 33,
+          "fpocket": {
+            "score": -0.001,
+            "druggability_score": 0.017,
+            "alpha_spheres": 32.0,
+            "sasa_total": 160.151,
+            "sasa_polar": 55.087,
+            "sasa_apolar": 105.064,
+            "volume": 610.455,
+            "hydrophobic_density": 15.529,
+            "alpha_radius_mean": 4.116,
+            "alpha_solvent_access_mean": 0.686,
+            "alpha_apolar_proportion": 0.531,
+            "hydrophobicity_score": -19.667,
+            "volume_score": 4.0,
+            "polarity_score": 10.0,
+            "charge_score": -2.0,
+            "polar_atoms_proportion": 42.424,
+            "alpha_density": 5.263,
+            "com_alpha_max_dist": 14.465,
+            "flexibility": 0.435
+          }
+        },
+        {
+          "conformer_id": "conformer_03",
+          "pocket_index": 14,
+          "probability": 0.034883253276348114,
+          "centroid": [
+            -6.902920000000002,
+            -29.02507999999999,
+            -16.300959999999996
+          ],
+          "size_atoms": 25,
+          "fpocket": {
+            "score": 0.063,
+            "druggability_score": 0.067,
+            "alpha_spheres": 24.0,
+            "sasa_total": 118.468,
+            "sasa_polar": 41.18,
+            "sasa_apolar": 77.288,
+            "volume": 396.03,
+            "hydrophobic_density": 13.733,
+            "alpha_radius_mean": 4.087,
+            "alpha_solvent_access_mean": 0.672,
+            "alpha_apolar_proportion": 0.625,
+            "hydrophobicity_score": -14.222,
+            "volume_score": 4.111,
+            "polarity_score": 8.0,
+            "charge_score": 0.0,
+            "polar_atoms_proportion": 48.0,
+            "alpha_density": 4.21,
+            "com_alpha_max_dist": 10.871,
+            "flexibility": 0.413
+          }
+        },
+        {
+          "conformer_id": "conformer_04",
+          "pocket_index": 14,
+          "probability": 0.02392614632844925,
+          "centroid": [
+            -6.90292,
+            -29.025080000000003,
+            -16.300960000000003
+          ],
+          "size_atoms": 25,
+          "fpocket": {
+            "score": -0.022,
+            "druggability_score": 0.014,
+            "alpha_spheres": 24.0,
+            "sasa_total": 119.676,
+            "sasa_polar": 41.18,
+            "sasa_apolar": 78.496,
+            "volume": 407.332,
+            "hydrophobic_density": 13.733,
+            "alpha_radius_mean": 4.087,
+            "alpha_solvent_access_mean": 0.672,
+            "alpha_apolar_proportion": 0.625,
+            "hydrophobicity_score": -14.222,
+            "volume_score": 4.111,
+            "polarity_score": 8.0,
+            "charge_score": 0.0,
+            "polar_atoms_proportion": 48.0,
+            "alpha_density": 4.21,
+            "com_alpha_max_dist": 10.871,
+            "flexibility": 0.413
+          }
+        },
+        {
+          "conformer_id": "conformer_05",
+          "pocket_index": 15,
+          "probability": 0.025168893858790398,
+          "centroid": [
+            -6.902920000000002,
+            -29.025080000000006,
+            -16.300960000000003
+          ],
+          "size_atoms": 25,
+          "fpocket": {
+            "score": -0.009,
+            "druggability_score": 0.016,
+            "alpha_spheres": 24.0,
+            "sasa_total": 119.676,
+            "sasa_polar": 41.18,
+            "sasa_apolar": 78.496,
+            "volume": 394.504,
+            "hydrophobic_density": 13.733,
+            "alpha_radius_mean": 4.087,
+            "alpha_solvent_access_mean": 0.672,
+            "alpha_apolar_proportion": 0.625,
+            "hydrophobicity_score": -14.222,
+            "volume_score": 4.111,
+            "polarity_score": 8.0,
+            "charge_score": 0.0,
+            "polar_atoms_proportion": 48.0,
+            "alpha_density": 4.21,
+            "com_alpha_max_dist": 10.871,
+            "flexibility": 0.395
+          }
+        },
+        {
+          "conformer_id": "conformer_06",
+          "pocket_index": 15,
+          "probability": 0.025474119931459427,
+          "centroid": [
+            -6.977884615384614,
+            -29.164153846153848,
+            -16.487807692307694
+          ],
+          "size_atoms": 26,
+          "fpocket": {
+            "score": -0.015,
+            "druggability_score": 0.008,
+            "alpha_spheres": 25.0,
+            "sasa_total": 120.747,
+            "sasa_polar": 42.252,
+            "sasa_apolar": 78.496,
+            "volume": 429.774,
+            "hydrophobic_density": 13.733,
+            "alpha_radius_mean": 4.094,
+            "alpha_solvent_access_mean": 0.672,
+            "alpha_apolar_proportion": 0.6,
+            "hydrophobicity_score": -14.222,
+            "volume_score": 4.111,
+            "polarity_score": 8.0,
+            "charge_score": 0.0,
+            "polar_atoms_proportion": 46.154,
+            "alpha_density": 4.278,
+            "com_alpha_max_dist": 10.871,
+            "flexibility": 0.416
+          }
+        },
+        {
+          "conformer_id": "conformer_07",
+          "pocket_index": 12,
+          "probability": 0.027258343994617462,
+          "centroid": [
+            -7.156538461538462,
+            -28.964576923076915,
+            -16.422153846153844
+          ],
+          "size_atoms": 26,
+          "fpocket": {
+            "score": -0.003,
+            "druggability_score": 0.022,
+            "alpha_spheres": 25.0,
+            "sasa_total": 120.018,
+            "sasa_polar": 37.899,
+            "sasa_apolar": 82.119,
+            "volume": 422.388,
+            "hydrophobic_density": 14.75,
+            "alpha_radius_mean": 4.107,
+            "alpha_solvent_access_mean": 0.68,
+            "alpha_apolar_proportion": 0.64,
+            "hydrophobicity_score": -14.222,
+            "volume_score": 4.111,
+            "polarity_score": 8.0,
+            "charge_score": 0.0,
+            "polar_atoms_proportion": 46.154,
+            "alpha_density": 4.213,
+            "com_alpha_max_dist": 10.871,
+            "flexibility": 0.419
+          }
+        }
+      ],
+      "probability_mean": 0.025961137273245387,
+      "probability_max": 0.034883253276348114,
+      "center": [
+        -6.943097829577829,
+        -29.169185387205385,
+        -16.161667925407926
+      ],
+      "residue_union": [
+        "158",
+        "159",
+        "160",
+        "161",
+        "162",
+        "190",
+        "191",
+        "192",
+        "196",
+        "198",
+        "199",
+        "202"
+      ],
+      "residue_intersection": [
+        "159",
+        "160",
+        "190",
+        "191",
+        "192",
+        "196",
+        "198",
+        "199",
+        "202"
+      ],
+      "persistence": 1.0,
+      "vote_count": 9,
+      "member_count": 9,
+      "id": "cluster_005",
+      "n_conformers": 9,
+      "rank_score": null
+    },
+    {
+      "members": [
+        {
+          "conformer_id": "conformer_base",
+          "pocket_index": 16,
+          "probability": 0.018375109881162643,
+          "centroid": [
+            1.2422857142857144,
+            -9.029285714285715,
+            -4.290571428571428
+          ],
+          "size_atoms": 14,
+          "fpocket": {
+            "score": -0.034,
+            "druggability_score": 0.0,
+            "alpha_spheres": 17.0,
+            "sasa_total": 68.225,
+            "sasa_polar": 15.089,
+            "sasa_apolar": 53.136,
+            "volume": 143.243,
+            "hydrophobic_density": 5.0,
+            "alpha_radius_mean": 3.749,
+            "alpha_solvent_access_mean": 0.467,
+            "alpha_apolar_proportion": 0.353,
+            "hydrophobicity_score": 28.0,
+            "volume_score": 3.667,
+            "polarity_score": 3.0,
+            "charge_score": -1.0,
+            "polar_atoms_proportion": 50.0,
+            "alpha_density": 2.22,
+            "com_alpha_max_dist": 4.374,
+            "flexibility": 0.572
+          }
+        },
+        {
+          "conformer_id": "conformer_00",
+          "pocket_index": 16,
+          "probability": 0.01987425610423088,
+          "centroid": [
+            1.3614666666666666,
+            -8.921400000000002,
+            -4.4228
+          ],
+          "size_atoms": 15,
+          "fpocket": {
+            "score": -0.018,
+            "druggability_score": 0.0,
+            "alpha_spheres": 18.0,
+            "sasa_total": 64.738,
+            "sasa_polar": 14.017,
+            "sasa_apolar": 50.72,
+            "volume": 145.408,
+            "hydrophobic_density": 5.0,
+            "alpha_radius_mean": 3.73,
+            "alpha_solvent_access_mean": 0.467,
+            "alpha_apolar_proportion": 0.333,
+            "hydrophobicity_score": 28.0,
+            "volume_score": 3.667,
+            "polarity_score": 3.0,
+            "charge_score": -1.0,
+            "polar_atoms_proportion": 46.667,
+            "alpha_density": 2.23,
+            "com_alpha_max_dist": 4.374,
+            "flexibility": 0.544
+          }
+        },
+        {
+          "conformer_id": "conformer_01",
+          "pocket_index": 15,
+          "probability": 0.019096851348876953,
+          "centroid": [
+            1.2422857142857142,
+            -9.029285714285715,
+            -4.290571428571428
+          ],
+          "size_atoms": 14,
+          "fpocket": {
+            "score": -0.025,
+            "druggability_score": 0.0,
+            "alpha_spheres": 17.0,
+            "sasa_total": 67.017,
+            "sasa_polar": 15.089,
+            "sasa_apolar": 51.928,
+            "volume": 146.819,
+            "hydrophobic_density": 5.0,
+            "alpha_radius_mean": 3.749,
+            "alpha_solvent_access_mean": 0.467,
+            "alpha_apolar_proportion": 0.353,
+            "hydrophobicity_score": 28.0,
+            "volume_score": 3.667,
+            "polarity_score": 3.0,
+            "charge_score": -1.0,
+            "polar_atoms_proportion": 50.0,
+            "alpha_density": 2.22,
+            "com_alpha_max_dist": 4.374,
+            "flexibility": 0.572
+          }
+        },
+        {
+          "conformer_id": "conformer_02",
+          "pocket_index": 4,
+          "probability": 0.030366789549589157,
+          "centroid": [
+            3.3724827586206887,
+            -6.761827586206897,
+            -3.2105517241379316
+          ],
+          "size_atoms": 29,
+          "fpocket": {
+            "score": 0.13,
+            "druggability_score": 0.019,
+            "alpha_spheres": 39.0,
+            "sasa_total": 124.074,
+            "sasa_polar": 22.633,
+            "sasa_apolar": 101.441,
+            "volume": 398.795,
+            "hydrophobic_density": 15.474,
+            "alpha_radius_mean": 3.865,
+            "alpha_solvent_access_mean": 0.598,
+            "alpha_apolar_proportion": 0.487,
+            "hydrophobicity_score": 30.0,
+            "volume_score": 3.778,
+            "polarity_score": 5.0,
+            "charge_score": -1.0,
+            "polar_atoms_proportion": 37.931,
+            "alpha_density": 4.978,
+            "com_alpha_max_dist": 11.392,
+            "flexibility": 0.461
+          }
+        },
+        {
+          "conformer_id": "conformer_03",
+          "pocket_index": 13,
+          "probability": 0.049023717641830444,
+          "centroid": [
+            1.5302666666666667,
+            -8.896533333333334,
+            -3.992133333333333
+          ],
+          "size_atoms": 15,
+          "fpocket": {
+            "score": 0.078,
+            "druggability_score": 0.011,
+            "alpha_spheres": 22.0,
+            "sasa_total": 59.999,
+            "sasa_polar": 12.902,
+            "sasa_apolar": 47.097,
+            "volume": 137.872,
+            "hydrophobic_density": 12.0,
+            "alpha_radius_mean": 3.729,
+            "alpha_solvent_access_mean": 0.504,
+            "alpha_apolar_proportion": 0.591,
+            "hydrophobicity_score": 34.6,
+            "volume_score": 4.0,
+            "polarity_score": 2.0,
+            "charge_score": -1.0,
+            "polar_atoms_proportion": 33.333,
+            "alpha_density": 2.077,
+            "com_alpha_max_dist": 4.397,
+            "flexibility": 0.54
+          }
+        },
+        {
+          "conformer_id": "conformer_04",
+          "pocket_index": 13,
+          "probability": 0.02490418031811714,
+          "centroid": [
+            1.5499444444444446,
+            -8.007888888888889,
+            -4.071777777777777
+          ],
+          "size_atoms": 18,
+          "fpocket": {
+            "score": 0.002,
+            "druggability_score": 0.001,
+            "alpha_spheres": 22.0,
+            "sasa_total": 85.725,
+            "sasa_polar": 20.513,
+            "sasa_apolar": 65.212,
+            "volume": 258.904,
+            "hydrophobic_density": 6.0,
+            "alpha_radius_mean": 3.831,
+            "alpha_solvent_access_mean": 0.506,
+            "alpha_apolar_proportion": 0.318,
+            "hydrophobicity_score": 22.571,
+            "volume_score": 3.714,
+            "polarity_score": 4.0,
+            "charge_score": -1.0,
+            "polar_atoms_proportion": 44.444,
+            "alpha_density": 3.156,
+            "com_alpha_max_dist": 7.772,
+            "flexibility": 0.513
+          }
+        },
+        {
+          "conformer_id": "conformer_05",
+          "pocket_index": 16,
+          "probability": 0.018732022494077682,
+          "centroid": [
+            0.9607333333333333,
+            -9.068866666666667,
+            -4.447266666666667
+          ],
+          "size_atoms": 15,
+          "fpocket": {
+            "score": -0.024,
+            "druggability_score": 0.0,
+            "alpha_spheres": 19.0,
+            "sasa_total": 69.432,
+            "sasa_polar": 15.089,
+            "sasa_apolar": 54.343,
+            "volume": 147.873,
+            "hydrophobic_density": 5.0,
+            "alpha_radius_mean": 3.725,
+            "alpha_solvent_access_mean": 0.481,
+            "alpha_apolar_proportion": 0.316,
+            "hydrophobicity_score": 28.0,
+            "volume_score": 3.667,
+            "polarity_score": 3.0,
+            "charge_score": -1.0,
+            "polar_atoms_proportion": 46.667,
+            "alpha_density": 2.225,
+            "com_alpha_max_dist": 4.421,
+            "flexibility": 0.548
+          }
+        },
+        {
+          "conformer_id": "conformer_06",
+          "pocket_index": 16,
+          "probability": 0.01985086128115654,
+          "centroid": [
+            1.3613333333333333,
+            -8.921266666666668,
+            -4.422866666666667
+          ],
+          "size_atoms": 15,
+          "fpocket": {
+            "score": -0.019,
+            "druggability_score": 0.0,
+            "alpha_spheres": 18.0,
+            "sasa_total": 64.738,
+            "sasa_polar": 14.017,
+            "sasa_apolar": 50.72,
+            "volume": 146.774,
+            "hydrophobic_density": 5.0,
+            "alpha_radius_mean": 3.73,
+            "alpha_solvent_access_mean": 0.467,
+            "alpha_apolar_proportion": 0.333,
+            "hydrophobicity_score": 28.0,
+            "volume_score": 3.667,
+            "polarity_score": 3.0,
+            "charge_score": -1.0,
+            "polar_atoms_proportion": 46.667,
+            "alpha_density": 2.23,
+            "com_alpha_max_dist": 4.374,
+            "flexibility": 0.544
+          }
+        },
+        {
+          "conformer_id": "conformer_07",
+          "pocket_index": 15,
+          "probability": 0.019088009372353554,
+          "centroid": [
+            1.2422857142857142,
+            -9.029285714285713,
+            -4.29057142857143
+          ],
+          "size_atoms": 14,
+          "fpocket": {
+            "score": -0.024,
+            "druggability_score": 0.0,
+            "alpha_spheres": 17.0,
+            "sasa_total": 67.017,
+            "sasa_polar": 15.089,
+            "sasa_apolar": 51.928,
+            "volume": 144.052,
+            "hydrophobic_density": 5.0,
+            "alpha_radius_mean": 3.749,
+            "alpha_solvent_access_mean": 0.467,
+            "alpha_apolar_proportion": 0.353,
+            "hydrophobicity_score": 28.0,
+            "volume_score": 3.667,
+            "polarity_score": 3.0,
+            "charge_score": -1.0,
+            "polar_atoms_proportion": 50.0,
+            "alpha_density": 2.22,
+            "com_alpha_max_dist": 4.374,
+            "flexibility": 0.572
+          }
+        }
+      ],
+      "probability_mean": 0.024367977554599445,
+      "probability_max": 0.049023717641830444,
+      "center": [
+        1.540342705102475,
+        -8.629515587179956,
+        -4.159901161588518
+      ],
+      "residue_union": [
+        "222",
+        "223",
+        "229",
+        "232",
+        "233",
+        "235",
+        "236",
+        "239",
+        "240"
+      ],
+      "residue_intersection": [
+        "222",
+        "223",
+        "232",
+        "233",
+        "236"
+      ],
+      "persistence": 1.0,
+      "vote_count": 9,
+      "member_count": 9,
+      "id": "cluster_009",
+      "n_conformers": 9,
+      "rank_score": null
+    },
+    {
+      "members": [
+        {
+          "conformer_id": "conformer_base",
+          "pocket_index": 6,
+          "probability": 0.018742676824331284,
+          "centroid": [
+            6.263636363636363,
+            -20.802363636363637,
+            2.2064090909090908
+          ],
+          "size_atoms": 22,
+          "fpocket": {
+            "score": 0.064,
+            "druggability_score": 0.0,
+            "alpha_spheres": 31.0,
+            "sasa_total": 86.241,
+            "sasa_polar": 43.974,
+            "sasa_apolar": 42.267,
+            "volume": 291.259,
+            "hydrophobic_density": 8.0,
+            "alpha_radius_mean": 3.807,
+            "alpha_solvent_access_mean": 0.461,
+            "alpha_apolar_proportion": 0.29,
+            "hydrophobicity_score": 30.167,
+            "volume_score": 5.0,
+            "polarity_score": 4.0,
+            "charge_score": 1.0,
+            "polar_atoms_proportion": 59.091,
+            "alpha_density": 3.235,
+            "com_alpha_max_dist": 6.689,
+            "flexibility": 0.265
+          }
+        },
+        {
+          "conformer_id": "conformer_00",
+          "pocket_index": 11,
+          "probability": 0.01619075797498226,
+          "centroid": [
+            6.0362,
+            -21.084800000000005,
+            2.1862
+          ],
+          "size_atoms": 20,
+          "fpocket": {
+            "score": 0.038,
+            "druggability_score": 0.0,
+            "alpha_spheres": 33.0,
+            "sasa_total": 87.857,
+            "sasa_polar": 40.76,
+            "sasa_apolar": 47.098,
+            "volume": 276.965,
+            "hydrophobic_density": 3.0,
+            "alpha_radius_mean": 3.805,
+            "alpha_solvent_access_mean": 0.456,
+            "alpha_apolar_proportion": 0.121,
+            "hydrophobicity_score": 30.167,
+            "volume_score": 5.0,
+            "polarity_score": 4.0,
+            "charge_score": 1.0,
+            "polar_atoms_proportion": 60.0,
+            "alpha_density": 3.039,
+            "com_alpha_max_dist": 6.26,
+            "flexibility": 0.277
+          }
+        },
+        {
+          "conformer_id": "conformer_01",
+          "pocket_index": 13,
+          "probability": 0.02279788814485073,
+          "centroid": [
+            5.89670588235294,
+            -21.108411764705888,
+            3.0407058823529414
+          ],
+          "size_atoms": 17,
+          "fpocket": {
+            "score": -0.011,
+            "druggability_score": 0.0,
+            "alpha_spheres": 26.0,
+            "sasa_total": 80.221,
+            "sasa_polar": 34.331,
+            "sasa_apolar": 45.89,
+            "volume": 258.426,
+            "hydrophobic_density": 9.0,
+            "alpha_radius_mean": 3.874,
+            "alpha_solvent_access_mean": 0.486,
+            "alpha_apolar_proportion": 0.385,
+            "hydrophobicity_score": 16.8,
+            "volume_score": 5.0,
+            "polarity_score": 4.0,
+            "charge_score": 1.0,
+            "polar_atoms_proportion": 52.941,
+            "alpha_density": 2.385,
+            "com_alpha_max_dist": 6.243,
+            "flexibility": 0.296
+          }
+        },
+        {
+          "conformer_id": "conformer_02",
+          "pocket_index": 14,
+          "probability": 0.03578133508563042,
+          "centroid": [
+            5.655625000000001,
+            -20.9846875,
+            3.141999999999999
+          ],
+          "size_atoms": 16,
+          "fpocket": {
+            "score": -0.029,
+            "druggability_score": 0.0,
+            "alpha_spheres": 21.0,
+            "sasa_total": 79.812,
+            "sasa_polar": 37.545,
+            "sasa_apolar": 42.267,
+            "volume": 243.628,
+            "hydrophobic_density": 5.0,
+            "alpha_radius_mean": 3.902,
+            "alpha_solvent_access_mean": 0.463,
+            "alpha_apolar_proportion": 0.286,
+            "hydrophobicity_score": 21.0,
+            "volume_score": 6.0,
+            "polarity_score": 4.0,
+            "charge_score": 1.0,
+            "polar_atoms_proportion": 56.25,
+            "alpha_density": 2.434,
+            "com_alpha_max_dist": 6.392,
+            "flexibility": 0.308
+          }
+        },
+        {
+          "conformer_id": "conformer_03",
+          "pocket_index": 12,
+          "probability": 0.017408058047294617,
+          "centroid": [
+            6.257523809523809,
+            -21.146714285714285,
+            2.135285714285714
+          ],
+          "size_atoms": 21,
+          "fpocket": {
+            "score": 0.103,
+            "druggability_score": 0.0,
+            "alpha_spheres": 34.0,
+            "sasa_total": 104.492,
+            "sasa_polar": 42.903,
+            "sasa_apolar": 61.589,
+            "volume": 313.566,
+            "hydrophobic_density": 3.0,
+            "alpha_radius_mean": 3.808,
+            "alpha_solvent_access_mean": 0.458,
+            "alpha_apolar_proportion": 0.118,
+            "hydrophobicity_score": 30.167,
+            "volume_score": 5.0,
+            "polarity_score": 4.0,
+            "charge_score": 1.0,
+            "polar_atoms_proportion": 57.143,
+            "alpha_density": 3.151,
+            "com_alpha_max_dist": 6.734,
+            "flexibility": 0.27
+          }
+        },
+        {
+          "conformer_id": "conformer_04",
+          "pocket_index": 7,
+          "probability": 0.01722189597785473,
+          "centroid": [
+            6.034227272727272,
+            -21.064681818181825,
+            2.107500000000001
+          ],
+          "size_atoms": 22,
+          "fpocket": {
+            "score": 0.052,
+            "druggability_score": 0.0,
+            "alpha_spheres": 36.0,
+            "sasa_total": 86.65,
+            "sasa_polar": 40.76,
+            "sasa_apolar": 45.89,
+            "volume": 270.28,
+            "hydrophobic_density": 6.0,
+            "alpha_radius_mean": 3.786,
+            "alpha_solvent_access_mean": 0.467,
+            "alpha_apolar_proportion": 0.194,
+            "hydrophobicity_score": 30.167,
+            "volume_score": 5.0,
+            "polarity_score": 4.0,
+            "charge_score": 1.0,
+            "polar_atoms_proportion": 54.545,
+            "alpha_density": 3.003,
+            "com_alpha_max_dist": 6.357,
+            "flexibility": 0.271
+          }
+        },
+        {
+          "conformer_id": "conformer_05",
+          "pocket_index": 11,
+          "probability": 0.017414145171642303,
+          "centroid": [
+            6.272363636363636,
+            -20.79518181818182,
+            2.202045454545454
+          ],
+          "size_atoms": 22,
+          "fpocket": {
+            "score": 0.056,
+            "druggability_score": 0.0,
+            "alpha_spheres": 32.0,
+            "sasa_total": 90.0,
+            "sasa_polar": 42.903,
+            "sasa_apolar": 47.098,
+            "volume": 295.339,
+            "hydrophobic_density": 7.0,
+            "alpha_radius_mean": 3.797,
+            "alpha_solvent_access_mean": 0.46,
+            "alpha_apolar_proportion": 0.25,
+            "hydrophobicity_score": 30.167,
+            "volume_score": 5.0,
+            "polarity_score": 4.0,
+            "charge_score": 1.0,
+            "polar_atoms_proportion": 59.091,
+            "alpha_density": 3.176,
+            "com_alpha_max_dist": 6.675,
+            "flexibility": 0.243
+          }
+        },
+        {
+          "conformer_id": "conformer_06",
+          "pocket_index": 12,
+          "probability": 0.016223130747675896,
+          "centroid": [
+            6.0362,
+            -21.0848,
+            2.1861999999999995
+          ],
+          "size_atoms": 20,
+          "fpocket": {
+            "score": 0.036,
+            "druggability_score": 0.0,
+            "alpha_spheres": 33.0,
+            "sasa_total": 87.857,
+            "sasa_polar": 40.76,
+            "sasa_apolar": 47.098,
+            "volume": 283.557,
+            "hydrophobic_density": 3.0,
+            "alpha_radius_mean": 3.805,
+            "alpha_solvent_access_mean": 0.456,
+            "alpha_apolar_proportion": 0.121,
+            "hydrophobicity_score": 30.167,
+            "volume_score": 5.0,
+            "polarity_score": 4.0,
+            "charge_score": 1.0,
+            "polar_atoms_proportion": 60.0,
+            "alpha_density": 3.039,
+            "com_alpha_max_dist": 6.26,
+            "flexibility": 0.277
+          }
+        },
+        {
+          "conformer_id": "conformer_07",
+          "pocket_index": 14,
+          "probability": 0.022966330870985985,
+          "centroid": [
+            5.890117647058823,
+            -21.11294117647059,
+            3.0434117647058816
+          ],
+          "size_atoms": 17,
+          "fpocket": {
+            "score": -0.015,
+            "druggability_score": 0.0,
+            "alpha_spheres": 25.0,
+            "sasa_total": 79.013,
+            "sasa_polar": 34.331,
+            "sasa_apolar": 44.682,
+            "volume": 246.74,
+            "hydrophobic_density": 8.0,
+            "alpha_radius_mean": 3.9,
+            "alpha_solvent_access_mean": 0.487,
+            "alpha_apolar_proportion": 0.36,
+            "hydrophobicity_score": 16.8,
+            "volume_score": 5.0,
+            "polarity_score": 4.0,
+            "charge_score": 1.0,
+            "polar_atoms_proportion": 52.941,
+            "alpha_density": 2.322,
+            "com_alpha_max_dist": 6.263,
+            "flexibility": 0.296
+          }
+        }
+      ],
+      "probability_mean": 0.020527357649472024,
+      "probability_max": 0.03578133508563042,
+      "center": [
+        6.038066623518094,
+        -21.020509111068673,
+        2.472195322977676
+      ],
+      "residue_union": [
+        "135",
+        "136",
+        "168",
+        "215",
+        "216",
+        "217"
+      ],
+      "residue_intersection": [
+        "135",
+        "136",
+        "168",
+        "217"
+      ],
+      "persistence": 1.0,
+      "vote_count": 9,
+      "member_count": 9,
+      "id": "cluster_008",
+      "n_conformers": 9,
+      "rank_score": null
+    },
+    {
+      "members": [
+        {
+          "conformer_id": "conformer_base",
+          "pocket_index": 4,
+          "probability": 0.013225989416241646,
+          "centroid": [
+            14.6232,
+            -29.228133333333332,
+            -17.671666666666667
+          ],
+          "size_atoms": 15,
+          "fpocket": {
+            "score": 0.12,
+            "druggability_score": 0.0,
+            "alpha_spheres": 21.0,
+            "sasa_total": 15.585,
+            "sasa_polar": 2.143,
+            "sasa_apolar": 13.442,
+            "volume": 81.841,
+            "hydrophobic_density": 0.0,
+            "alpha_radius_mean": 3.535,
+            "alpha_solvent_access_mean": 0.405,
+            "alpha_apolar_proportion": 0.0,
+            "hydrophobicity_score": 27.75,
+            "volume_score": 4.25,
+            "polarity_score": 4.0,
+            "charge_score": 0.0,
+            "polar_atoms_proportion": 60.0,
+            "alpha_density": 1.351,
+            "com_alpha_max_dist": 3.247,
+            "flexibility": 0.23
+          }
+        },
+        {
+          "conformer_id": "conformer_00",
+          "pocket_index": 4,
+          "probability": 0.016508406028151512,
+          "centroid": [
+            14.706357142857144,
+            -29.08257142857143,
+            -17.437499999999996
+          ],
+          "size_atoms": 14,
+          "fpocket": {
+            "score": 0.099,
+            "druggability_score": 0.0,
+            "alpha_spheres": 20.0,
+            "sasa_total": 16.657,
+            "sasa_polar": 3.214,
+            "sasa_apolar": 13.442,
+            "volume": 79.089,
+            "hydrophobic_density": 0.0,
+            "alpha_radius_mean": 3.54,
+            "alpha_solvent_access_mean": 0.404,
+            "alpha_apolar_proportion": 0.0,
+            "hydrophobicity_score": 39.571,
+            "volume_score": 4.429,
+            "polarity_score": 3.0,
+            "charge_score": 1.0,
+            "polar_atoms_proportion": 57.143,
+            "alpha_density": 1.281,
+            "com_alpha_max_dist": 3.247,
+            "flexibility": 0.238
+          }
+        },
+        {
+          "conformer_id": "conformer_01",
+          "pocket_index": 6,
+          "probability": 0.013911130838096142,
+          "centroid": [
+            14.623199999999999,
+            -29.228133333333336,
+            -17.671666666666667
+          ],
+          "size_atoms": 15,
+          "fpocket": {
+            "score": 0.129,
+            "druggability_score": 0.0,
+            "alpha_spheres": 21.0,
+            "sasa_total": 14.378,
+            "sasa_polar": 2.143,
+            "sasa_apolar": 12.235,
+            "volume": 84.014,
+            "hydrophobic_density": 0.0,
+            "alpha_radius_mean": 3.535,
+            "alpha_solvent_access_mean": 0.405,
+            "alpha_apolar_proportion": 0.0,
+            "hydrophobicity_score": 27.75,
+            "volume_score": 4.25,
+            "polarity_score": 4.0,
+            "charge_score": 0.0,
+            "polar_atoms_proportion": 60.0,
+            "alpha_density": 1.351,
+            "com_alpha_max_dist": 3.247,
+            "flexibility": 0.23
+          }
+        },
+        {
+          "conformer_id": "conformer_02",
+          "pocket_index": 7,
+          "probability": 0.013557438738644123,
+          "centroid": [
+            14.6232,
+            -29.228133333333332,
+            -17.67166666666667
+          ],
+          "size_atoms": 15,
+          "fpocket": {
+            "score": 0.127,
+            "druggability_score": 0.0,
+            "alpha_spheres": 21.0,
+            "sasa_total": 15.585,
+            "sasa_polar": 2.143,
+            "sasa_apolar": 13.442,
+            "volume": 86.046,
+            "hydrophobic_density": 0.0,
+            "alpha_radius_mean": 3.535,
+            "alpha_solvent_access_mean": 0.405,
+            "alpha_apolar_proportion": 0.0,
+            "hydrophobicity_score": 27.75,
+            "volume_score": 4.25,
+            "polarity_score": 4.0,
+            "charge_score": 0.0,
+            "polar_atoms_proportion": 60.0,
+            "alpha_density": 1.351,
+            "com_alpha_max_dist": 3.247,
+            "flexibility": 0.23
+          }
+        },
+        {
+          "conformer_id": "conformer_03",
+          "pocket_index": 6,
+          "probability": 0.04665542393922806,
+          "centroid": [
+            14.582312499999999,
+            -29.344375,
+            -17.915250000000004
+          ],
+          "size_atoms": 16,
+          "fpocket": {
+            "score": 0.223,
+            "druggability_score": 0.001,
+            "alpha_spheres": 24.0,
+            "sasa_total": 10.755,
+            "sasa_polar": 2.143,
+            "sasa_apolar": 8.612,
+            "volume": 80.658,
+            "hydrophobic_density": 4.0,
+            "alpha_radius_mean": 3.537,
+            "alpha_solvent_access_mean": 0.401,
+            "alpha_apolar_proportion": 0.208,
+            "hydrophobicity_score": 29.222,
+            "volume_score": 4.0,
+            "polarity_score": 4.0,
+            "charge_score": 0.0,
+            "polar_atoms_proportion": 43.75,
+            "alpha_density": 1.306,
+            "com_alpha_max_dist": 3.056,
+            "flexibility": 0.233
+          }
+        },
+        {
+          "conformer_id": "conformer_04",
+          "pocket_index": 4,
+          "probability": 0.012843200005590916,
+          "centroid": [
+            14.6232,
+            -29.228133333333332,
+            -17.671666666666663
+          ],
+          "size_atoms": 15,
+          "fpocket": {
+            "score": 0.113,
+            "druggability_score": 0.0,
+            "alpha_spheres": 21.0,
+            "sasa_total": 15.585,
+            "sasa_polar": 2.143,
+            "sasa_apolar": 13.442,
+            "volume": 81.463,
+            "hydrophobic_density": 0.0,
+            "alpha_radius_mean": 3.535,
+            "alpha_solvent_access_mean": 0.405,
+            "alpha_apolar_proportion": 0.0,
+            "hydrophobicity_score": 27.75,
+            "volume_score": 4.25,
+            "polarity_score": 4.0,
+            "charge_score": 0.0,
+            "polar_atoms_proportion": 60.0,
+            "alpha_density": 1.351,
+            "com_alpha_max_dist": 3.247,
+            "flexibility": 0.23
+          }
+        },
+        {
+          "conformer_id": "conformer_05",
+          "pocket_index": 4,
+          "probability": 0.013381662778556347,
+          "centroid": [
+            14.6232,
+            -29.228133333333332,
+            -17.67166666666667
+          ],
+          "size_atoms": 15,
+          "fpocket": {
+            "score": 0.125,
+            "druggability_score": 0.0,
+            "alpha_spheres": 21.0,
+            "sasa_total": 15.585,
+            "sasa_polar": 2.143,
+            "sasa_apolar": 13.442,
+            "volume": 83.818,
+            "hydrophobic_density": 0.0,
+            "alpha_radius_mean": 3.535,
+            "alpha_solvent_access_mean": 0.405,
+            "alpha_apolar_proportion": 0.0,
+            "hydrophobicity_score": 27.75,
+            "volume_score": 4.25,
+            "polarity_score": 4.0,
+            "charge_score": 0.0,
+            "polar_atoms_proportion": 60.0,
+            "alpha_density": 1.351,
+            "com_alpha_max_dist": 3.247,
+            "flexibility": 0.206
+          }
+        },
+        {
+          "conformer_id": "conformer_06",
+          "pocket_index": 5,
+          "probability": 0.01649470254778862,
+          "centroid": [
+            14.706357142857144,
+            -29.08257142857143,
+            -17.437499999999996
+          ],
+          "size_atoms": 14,
+          "fpocket": {
+            "score": 0.098,
+            "druggability_score": 0.0,
+            "alpha_spheres": 20.0,
+            "sasa_total": 16.657,
+            "sasa_polar": 3.214,
+            "sasa_apolar": 13.442,
+            "volume": 79.633,
+            "hydrophobic_density": 0.0,
+            "alpha_radius_mean": 3.54,
+            "alpha_solvent_access_mean": 0.404,
+            "alpha_apolar_proportion": 0.0,
+            "hydrophobicity_score": 39.571,
+            "volume_score": 4.429,
+            "polarity_score": 3.0,
+            "charge_score": 1.0,
+            "polar_atoms_proportion": 57.143,
+            "alpha_density": 1.281,
+            "com_alpha_max_dist": 3.247,
+            "flexibility": 0.238
+          }
+        },
+        {
+          "conformer_id": "conformer_07",
+          "pocket_index": 5,
+          "probability": 0.014122477732598782,
+          "centroid": [
+            14.6232,
+            -29.228133333333332,
+            -17.671666666666663
+          ],
+          "size_atoms": 15,
+          "fpocket": {
+            "score": 0.131,
+            "druggability_score": 0.0,
+            "alpha_spheres": 21.0,
+            "sasa_total": 14.378,
+            "sasa_polar": 2.143,
+            "sasa_apolar": 12.235,
+            "volume": 86.211,
+            "hydrophobic_density": 0.0,
+            "alpha_radius_mean": 3.535,
+            "alpha_solvent_access_mean": 0.405,
+            "alpha_apolar_proportion": 0.0,
+            "hydrophobicity_score": 27.75,
+            "volume_score": 4.25,
+            "polarity_score": 4.0,
+            "charge_score": 0.0,
+            "polar_atoms_proportion": 60.0,
+            "alpha_density": 1.351,
+            "com_alpha_max_dist": 3.247,
+            "flexibility": 0.23
+          }
+        }
+      ],
+      "probability_mean": 0.017855603558321793,
+      "probability_max": 0.04665542393922806,
+      "center": [
+        14.637136309523811,
+        -29.20870198412699,
+        -17.646694444444442
+      ],
+      "residue_union": [
+        "1",
+        "123",
+        "126",
+        "129",
+        "130",
+        "131",
+        "175",
+        "176",
+        "177"
+      ],
+      "residue_intersection": [
+        "1",
+        "123",
+        "126",
+        "129",
+        "131",
+        "175",
+        "176"
+      ],
+      "persistence": 1.0,
+      "vote_count": 9,
+      "member_count": 9,
+      "id": "cluster_011",
+      "n_conformers": 9,
+      "rank_score": null
+    },
+    {
+      "members": [
+        {
+          "conformer_id": "conformer_base",
+          "pocket_index": 8,
+          "probability": 0.009923635050654411,
+          "centroid": [
+            23.868,
+            0.16625,
+            -9.500850000000002
+          ],
+          "size_atoms": 20,
+          "fpocket": {
+            "score": 0.048,
+            "druggability_score": 0.004,
+            "alpha_spheres": 27.0,
+            "sasa_total": 64.945,
+            "sasa_polar": 22.678,
+            "sasa_apolar": 42.267,
+            "volume": 246.293,
+            "hydrophobic_density": 15.0,
+            "alpha_radius_mean": 3.871,
+            "alpha_solvent_access_mean": 0.463,
+            "alpha_apolar_proportion": 0.593,
+            "hydrophobicity_score": 28.0,
+            "volume_score": 5.143,
+            "polarity_score": 5.0,
+            "charge_score": 2.0,
+            "polar_atoms_proportion": 40.0,
+            "alpha_density": 2.402,
+            "com_alpha_max_dist": 6.5,
+            "flexibility": 0.386
+          }
+        },
+        {
+          "conformer_id": "conformer_00",
+          "pocket_index": 8,
+          "probability": 0.009885618463158607,
+          "centroid": [
+            21.26106666666666,
+            2.3840666666666666,
+            -9.40793333333333
+          ],
+          "size_atoms": 30,
+          "fpocket": {
+            "score": 0.055,
+            "druggability_score": 0.002,
+            "alpha_spheres": 36.0,
+            "sasa_total": 146.963,
+            "sasa_polar": 63.637,
+            "sasa_apolar": 83.326,
+            "volume": 532.44,
+            "hydrophobic_density": 14.211,
+            "alpha_radius_mean": 3.99,
+            "alpha_solvent_access_mean": 0.496,
+            "alpha_apolar_proportion": 0.528,
+            "hydrophobicity_score": 11.091,
+            "volume_score": 4.909,
+            "polarity_score": 9.0,
+            "charge_score": 2.0,
+            "polar_atoms_proportion": 43.333,
+            "alpha_density": 5.39,
+            "com_alpha_max_dist": 12.802,
+            "flexibility": 0.465
+          }
+        },
+        {
+          "conformer_id": "conformer_01",
+          "pocket_index": 4,
+          "probability": 0.011142095550894737,
+          "centroid": [
+            21.13642857142857,
+            1.7327428571428567,
+            -8.838228571428571
+          ],
+          "size_atoms": 35,
+          "fpocket": {
+            "score": 0.157,
+            "druggability_score": 0.002,
+            "alpha_spheres": 46.0,
+            "sasa_total": 139.441,
+            "sasa_polar": 66.984,
+            "sasa_apolar": 72.458,
+            "volume": 550.47,
+            "hydrophobic_density": 12.857,
+            "alpha_radius_mean": 3.963,
+            "alpha_solvent_access_mean": 0.552,
+            "alpha_apolar_proportion": 0.304,
+            "hydrophobicity_score": 6.5,
+            "volume_score": 5.0,
+            "polarity_score": 10.0,
+            "charge_score": 2.0,
+            "polar_atoms_proportion": 42.857,
+            "alpha_density": 5.33,
+            "com_alpha_max_dist": 11.836,
+            "flexibility": 0.395
+          }
+        },
+        {
+          "conformer_id": "conformer_02",
+          "pocket_index": 6,
+          "probability": 0.014223424717783928,
+          "centroid": [
+            22.46257142857143,
+            1.4044642857142857,
+            -9.901035714285713
+          ],
+          "size_atoms": 28,
+          "fpocket": {
+            "score": 0.128,
+            "druggability_score": 0.005,
+            "alpha_spheres": 38.0,
+            "sasa_total": 112.026,
+            "sasa_polar": 54.06,
+            "sasa_apolar": 57.966,
+            "volume": 423.718,
+            "hydrophobic_density": 14.5,
+            "alpha_radius_mean": 3.979,
+            "alpha_solvent_access_mean": 0.516,
+            "alpha_apolar_proportion": 0.421,
+            "hydrophobicity_score": 13.2,
+            "volume_score": 5.0,
+            "polarity_score": 8.0,
+            "charge_score": 2.0,
+            "polar_atoms_proportion": 42.857,
+            "alpha_density": 4.459,
+            "com_alpha_max_dist": 10.678,
+            "flexibility": 0.381
+          }
+        },
+        {
+          "conformer_id": "conformer_03",
+          "pocket_index": 10,
+          "probability": 0.014177089557051659,
+          "centroid": [
+            23.866500000000002,
+            0.10940000000000008,
+            -9.527849999999999
+          ],
+          "size_atoms": 20,
+          "fpocket": {
+            "score": 0.122,
+            "druggability_score": 0.016,
+            "alpha_spheres": 25.0,
+            "sasa_total": 63.623,
+            "sasa_polar": 23.771,
+            "sasa_apolar": 39.852,
+            "volume": 245.814,
+            "hydrophobic_density": 13.0,
+            "alpha_radius_mean": 3.921,
+            "alpha_solvent_access_mean": 0.486,
+            "alpha_apolar_proportion": 0.56,
+            "hydrophobicity_score": 28.0,
+            "volume_score": 5.143,
+            "polarity_score": 5.0,
+            "charge_score": 2.0,
+            "polar_atoms_proportion": 40.0,
+            "alpha_density": 2.424,
+            "com_alpha_max_dist": 6.5,
+            "flexibility": 0.386
+          }
+        },
+        {
+          "conformer_id": "conformer_04",
+          "pocket_index": 8,
+          "probability": 0.010055793449282646,
+          "centroid": [
+            23.870200000000004,
+            0.1406000000000001,
+            -9.52675
+          ],
+          "size_atoms": 20,
+          "fpocket": {
+            "score": 0.044,
+            "druggability_score": 0.003,
+            "alpha_spheres": 26.0,
+            "sasa_total": 63.623,
+            "sasa_polar": 23.771,
+            "sasa_apolar": 39.852,
+            "volume": 247.837,
+            "hydrophobic_density": 13.0,
+            "alpha_radius_mean": 3.901,
+            "alpha_solvent_access_mean": 0.496,
+            "alpha_apolar_proportion": 0.538,
+            "hydrophobicity_score": 28.0,
+            "volume_score": 5.143,
+            "polarity_score": 5.0,
+            "charge_score": 2.0,
+            "polar_atoms_proportion": 40.0,
+            "alpha_density": 2.428,
+            "com_alpha_max_dist": 6.5,
+            "flexibility": 0.386
+          }
+        },
+        {
+          "conformer_id": "conformer_05",
+          "pocket_index": 7,
+          "probability": 0.014868204481899738,
+          "centroid": [
+            21.617468749999997,
+            2.3209375,
+            -9.985874999999998
+          ],
+          "size_atoms": 32,
+          "fpocket": {
+            "score": 0.1,
+            "druggability_score": 0.003,
+            "alpha_spheres": 40.0,
+            "sasa_total": 129.868,
+            "sasa_polar": 56.203,
+            "sasa_apolar": 73.665,
+            "volume": 520.109,
+            "hydrophobic_density": 13.375,
+            "alpha_radius_mean": 4.076,
+            "alpha_solvent_access_mean": 0.513,
+            "alpha_apolar_proportion": 0.4,
+            "hydrophobicity_score": 13.2,
+            "volume_score": 5.0,
+            "polarity_score": 8.0,
+            "charge_score": 2.0,
+            "polar_atoms_proportion": 40.625,
+            "alpha_density": 4.84,
+            "com_alpha_max_dist": 11.697,
+            "flexibility": 0.399
+          }
+        },
+        {
+          "conformer_id": "conformer_06",
+          "pocket_index": 9,
+          "probability": 0.011148692108690739,
+          "centroid": [
+            23.941444444444443,
+            0.013888888888889086,
+            -8.627166666666668
+          ],
+          "size_atoms": 18,
+          "fpocket": {
+            "score": 0.059,
+            "druggability_score": 0.002,
+            "alpha_spheres": 21.0,
+            "sasa_total": 71.373,
+            "sasa_polar": 29.106,
+            "sasa_apolar": 42.267,
+            "volume": 312.261,
+            "hydrophobic_density": 13.0,
+            "alpha_radius_mean": 3.879,
+            "alpha_solvent_access_mean": 0.45,
+            "alpha_apolar_proportion": 0.667,
+            "hydrophobicity_score": 23.25,
+            "volume_score": 5.0,
+            "polarity_score": 6.0,
+            "charge_score": 2.0,
+            "polar_atoms_proportion": 38.889,
+            "alpha_density": 3.144,
+            "com_alpha_max_dist": 6.509,
+            "flexibility": 0.422
+          }
+        },
+        {
+          "conformer_id": "conformer_07",
+          "pocket_index": 4,
+          "probability": 0.011192853562533855,
+          "centroid": [
+            21.14197142857143,
+            1.7327999999999997,
+            -8.841657142857143
+          ],
+          "size_atoms": 35,
+          "fpocket": {
+            "score": 0.164,
+            "druggability_score": 0.003,
+            "alpha_spheres": 46.0,
+            "sasa_total": 138.506,
+            "sasa_polar": 64.841,
+            "sasa_apolar": 73.665,
+            "volume": 551.817,
+            "hydrophobic_density": 12.857,
+            "alpha_radius_mean": 3.958,
+            "alpha_solvent_access_mean": 0.551,
+            "alpha_apolar_proportion": 0.304,
+            "hydrophobicity_score": 6.5,
+            "volume_score": 5.0,
+            "polarity_score": 10.0,
+            "charge_score": 2.0,
+            "polar_atoms_proportion": 42.857,
+            "alpha_density": 5.316,
+            "com_alpha_max_dist": 11.81,
+            "flexibility": 0.395
+          }
+        }
+      ],
+      "probability_mean": 0.011846378549105592,
+      "probability_max": 0.014868204481899738,
+      "center": [
+        22.57396125440917,
+        1.1116833553791887,
+        -9.35081626984127
+      ],
+      "residue_union": [
+        "241",
+        "242",
+        "244",
+        "245",
+        "246",
+        "247",
+        "257",
+        "277",
+        "280",
+        "281",
+        "284",
+        "285",
+        "288"
+      ],
+      "residue_intersection": [
+        "245",
+        "246",
+        "257",
+        "281",
+        "284",
+        "285",
+        "288"
+      ],
+      "persistence": 1.0,
+      "vote_count": 9,
+      "member_count": 9,
+      "id": "cluster_012",
+      "n_conformers": 9,
+      "rank_score": null
+    },
+    {
+      "members": [
+        {
+          "conformer_id": "conformer_base",
+          "pocket_index": 15,
+          "probability": 0.007422246038913727,
+          "centroid": [
+            13.541347826086955,
+            2.9162173913043477,
+            -9.66791304347826
+          ],
+          "size_atoms": 23,
+          "fpocket": {
+            "score": -0.007,
+            "druggability_score": 0.0,
+            "alpha_spheres": 29.0,
+            "sasa_total": 125.729,
+            "sasa_polar": 58.102,
+            "sasa_apolar": 67.627,
+            "volume": 441.032,
+            "hydrophobic_density": 5.0,
+            "alpha_radius_mean": 3.974,
+            "alpha_solvent_access_mean": 0.559,
+            "alpha_apolar_proportion": 0.207,
+            "hydrophobicity_score": -8.125,
+            "volume_score": 5.0,
+            "polarity_score": 8.0,
+            "charge_score": -1.0,
+            "polar_atoms_proportion": 47.826,
+            "alpha_density": 4.273,
+            "com_alpha_max_dist": 10.011,
+            "flexibility": 0.435
+          }
+        },
+        {
+          "conformer_id": "conformer_00",
+          "pocket_index": 18,
+          "probability": 0.00608769990503788,
+          "centroid": [
+            13.42038095238095,
+            2.2112857142857143,
+            -8.702999999999998
+          ],
+          "size_atoms": 21,
+          "fpocket": {
+            "score": -0.068,
+            "druggability_score": 0.0,
+            "alpha_spheres": 31.0,
+            "sasa_total": 127.846,
+            "sasa_polar": 50.558,
+            "sasa_apolar": 77.288,
+            "volume": 328.841,
+            "hydrophobic_density": 6.0,
+            "alpha_radius_mean": 4.037,
+            "alpha_solvent_access_mean": 0.511,
+            "alpha_apolar_proportion": 0.226,
+            "hydrophobicity_score": -5.25,
+            "volume_score": 4.875,
+            "polarity_score": 8.0,
+            "charge_score": -1.0,
+            "polar_atoms_proportion": 42.857,
+            "alpha_density": 3.752,
+            "com_alpha_max_dist": 7.743,
+            "flexibility": 0.441
+          }
+        },
+        {
+          "conformer_id": "conformer_01",
+          "pocket_index": 16,
+          "probability": 0.007296004332602024,
+          "centroid": [
+            13.63691304347826,
+            3.3427391304347824,
+            -10.20695652173913
+          ],
+          "size_atoms": 23,
+          "fpocket": {
+            "score": -0.041,
+            "druggability_score": 0.001,
+            "alpha_spheres": 27.0,
+            "sasa_total": 138.899,
+            "sasa_polar": 59.196,
+            "sasa_apolar": 79.703,
+            "volume": 487.068,
+            "hydrophobic_density": 4.0,
+            "alpha_radius_mean": 3.992,
+            "alpha_solvent_access_mean": 0.533,
+            "alpha_apolar_proportion": 0.185,
+            "hydrophobicity_score": -8.125,
+            "volume_score": 5.0,
+            "polarity_score": 8.0,
+            "charge_score": -1.0,
+            "polar_atoms_proportion": 47.826,
+            "alpha_density": 4.481,
+            "com_alpha_max_dist": 11.429,
+            "flexibility": 0.434
+          }
+        },
+        {
+          "conformer_id": "conformer_02",
+          "pocket_index": 11,
+          "probability": 0.008838335983455181,
+          "centroid": [
+            13.616124999999998,
+            2.8739166666666662,
+            -10.1085
+          ],
+          "size_atoms": 24,
+          "fpocket": {
+            "score": 0.02,
+            "druggability_score": 0.001,
+            "alpha_spheres": 35.0,
+            "sasa_total": 123.859,
+            "sasa_polar": 53.816,
+            "sasa_apolar": 70.042,
+            "volume": 366.668,
+            "hydrophobic_density": 8.0,
+            "alpha_radius_mean": 4.03,
+            "alpha_solvent_access_mean": 0.559,
+            "alpha_apolar_proportion": 0.257,
+            "hydrophobicity_score": -8.125,
+            "volume_score": 5.0,
+            "polarity_score": 8.0,
+            "charge_score": -1.0,
+            "polar_atoms_proportion": 41.667,
+            "alpha_density": 4.048,
+            "com_alpha_max_dist": 9.697,
+            "flexibility": 0.423
+          }
+        },
+        {
+          "conformer_id": "conformer_03",
+          "pocket_index": 15,
+          "probability": 0.008252178318798542,
+          "centroid": [
+            14.38753571428571,
+            2.666678571428572,
+            -8.539642857142855
+          ],
+          "size_atoms": 28,
+          "fpocket": {
+            "score": 0.06,
+            "druggability_score": 0.001,
+            "alpha_spheres": 33.0,
+            "sasa_total": 156.723,
+            "sasa_polar": 70.982,
+            "sasa_apolar": 85.742,
+            "volume": 503.908,
+            "hydrophobic_density": 5.0,
+            "alpha_radius_mean": 4.013,
+            "alpha_solvent_access_mean": 0.597,
+            "alpha_apolar_proportion": 0.182,
+            "hydrophobicity_score": -7.778,
+            "volume_score": 4.667,
+            "polarity_score": 9.0,
+            "charge_score": -1.0,
+            "polar_atoms_proportion": 50.0,
+            "alpha_density": 4.925,
+            "com_alpha_max_dist": 11.776,
+            "flexibility": 0.443
+          }
+        },
+        {
+          "conformer_id": "conformer_04",
+          "pocket_index": 15,
+          "probability": 0.007115418091416359,
+          "centroid": [
+            13.655166666666661,
+            3.1031666666666666,
+            -10.317833333333331
+          ],
+          "size_atoms": 24,
+          "fpocket": {
+            "score": -0.035,
+            "druggability_score": 0.0,
+            "alpha_spheres": 38.0,
+            "sasa_total": 136.576,
+            "sasa_polar": 58.08,
+            "sasa_apolar": 78.496,
+            "volume": 434.036,
+            "hydrophobic_density": 5.0,
+            "alpha_radius_mean": 4.035,
+            "alpha_solvent_access_mean": 0.584,
+            "alpha_apolar_proportion": 0.158,
+            "hydrophobicity_score": -8.125,
+            "volume_score": 5.0,
+            "polarity_score": 8.0,
+            "charge_score": -1.0,
+            "polar_atoms_proportion": 41.667,
+            "alpha_density": 4.081,
+            "com_alpha_max_dist": 9.841,
+            "flexibility": 0.428
+          }
+        },
+        {
+          "conformer_id": "conformer_05",
+          "pocket_index": 20,
+          "probability": 0.0064141578041017056,
+          "centroid": [
+            13.781857142857145,
+            3.257714285714285,
+            -10.37085714285714
+          ],
+          "size_atoms": 21,
+          "fpocket": {
+            "score": -0.101,
+            "druggability_score": 0.0,
+            "alpha_spheres": 25.0,
+            "sasa_total": 141.789,
+            "sasa_polar": 56.048,
+            "sasa_apolar": 85.742,
+            "volume": 419.906,
+            "hydrophobic_density": 3.0,
+            "alpha_radius_mean": 3.97,
+            "alpha_solvent_access_mean": 0.518,
+            "alpha_apolar_proportion": 0.16,
+            "hydrophobicity_score": -7.778,
+            "volume_score": 4.667,
+            "polarity_score": 9.0,
+            "charge_score": -1.0,
+            "polar_atoms_proportion": 47.619,
+            "alpha_density": 4.065,
+            "com_alpha_max_dist": 9.671,
+            "flexibility": 0.414
+          }
+        },
+        {
+          "conformer_id": "conformer_06",
+          "pocket_index": 19,
+          "probability": 0.006056030280888081,
+          "centroid": [
+            13.421333333333333,
+            2.210523809523809,
+            -8.702619047619047
+          ],
+          "size_atoms": 21,
+          "fpocket": {
+            "score": -0.074,
+            "druggability_score": 0.0,
+            "alpha_spheres": 31.0,
+            "sasa_total": 129.054,
+            "sasa_polar": 50.558,
+            "sasa_apolar": 78.496,
+            "volume": 334.808,
+            "hydrophobic_density": 6.0,
+            "alpha_radius_mean": 4.037,
+            "alpha_solvent_access_mean": 0.511,
+            "alpha_apolar_proportion": 0.226,
+            "hydrophobicity_score": -5.25,
+            "volume_score": 4.875,
+            "polarity_score": 8.0,
+            "charge_score": -1.0,
+            "polar_atoms_proportion": 42.857,
+            "alpha_density": 3.753,
+            "com_alpha_max_dist": 7.728,
+            "flexibility": 0.441
+          }
+        },
+        {
+          "conformer_id": "conformer_07",
+          "pocket_index": 16,
+          "probability": 0.007309133652597666,
+          "centroid": [
+            13.63965217391304,
+            3.343478260869566,
+            -10.20769565217391
+          ],
+          "size_atoms": 23,
+          "fpocket": {
+            "score": -0.038,
+            "druggability_score": 0.001,
+            "alpha_spheres": 27.0,
+            "sasa_total": 139.035,
+            "sasa_polar": 58.124,
+            "sasa_apolar": 80.911,
+            "volume": 484.386,
+            "hydrophobic_density": 4.0,
+            "alpha_radius_mean": 3.989,
+            "alpha_solvent_access_mean": 0.532,
+            "alpha_apolar_proportion": 0.185,
+            "hydrophobicity_score": -8.125,
+            "volume_score": 5.0,
+            "polarity_score": 8.0,
+            "charge_score": -1.0,
+            "polar_atoms_proportion": 47.826,
+            "alpha_density": 4.482,
+            "com_alpha_max_dist": 11.438,
+            "flexibility": 0.434
+          }
+        }
+      ],
+      "probability_mean": 0.0071990227119790185,
+      "probability_max": 0.008838335983455181,
+      "center": [
+        13.67781242811134,
+        2.880635610766046,
+        -9.647224177593742
+      ],
+      "residue_union": [
+        "29",
+        "30",
+        "241",
+        "242",
+        "245",
+        "247",
+        "276",
+        "277",
+        "278"
+      ],
+      "residue_intersection": [
+        "29",
+        "30",
+        "241",
+        "242",
+        "247",
+        "277",
+        "278"
+      ],
+      "persistence": 1.0,
+      "vote_count": 9,
+      "member_count": 9,
+      "id": "cluster_015",
+      "n_conformers": 9,
+      "rank_score": null
+    },
+    {
+      "members": [
+        {
+          "conformer_id": "conformer_base",
+          "pocket_index": 13,
+          "probability": 0.025188028812408447,
+          "centroid": [
+            0.37593750000000004,
+            -37.687625000000004,
+            -12.6473125
+          ],
+          "size_atoms": 16,
+          "fpocket": {
+            "score": -0.005,
+            "druggability_score": 0.001,
+            "alpha_spheres": 16.0,
+            "sasa_total": 62.942,
+            "sasa_polar": 29.129,
+            "sasa_apolar": 33.814,
+            "volume": 219.03,
+            "hydrophobic_density": 9.0,
+            "alpha_radius_mean": 4.075,
+            "alpha_solvent_access_mean": 0.666,
+            "alpha_apolar_proportion": 0.625,
+            "hydrophobicity_score": 29.286,
+            "volume_score": 4.429,
+            "polarity_score": 4.0,
+            "charge_score": -1.0,
+            "polar_atoms_proportion": 43.75,
+            "alpha_density": 2.327,
+            "com_alpha_max_dist": 5.703,
+            "flexibility": 0.549
+          }
+        },
+        {
+          "conformer_id": "conformer_00",
+          "pocket_index": 13,
+          "probability": 0.03269603103399277,
+          "centroid": [
+            0.45494117647058835,
+            -37.604470588235294,
+            -12.819882352941177
+          ],
+          "size_atoms": 17,
+          "fpocket": {
+            "score": 0.016,
+            "druggability_score": 0.001,
+            "alpha_spheres": 20.0,
+            "sasa_total": 61.735,
+            "sasa_polar": 29.129,
+            "sasa_apolar": 32.606,
+            "volume": 244.146,
+            "hydrophobic_density": 11.0,
+            "alpha_radius_mean": 4.069,
+            "alpha_solvent_access_mean": 0.67,
+            "alpha_apolar_proportion": 0.6,
+            "hydrophobicity_score": 29.286,
+            "volume_score": 4.429,
+            "polarity_score": 4.0,
+            "charge_score": -1.0,
+            "polar_atoms_proportion": 41.176,
+            "alpha_density": 2.335,
+            "com_alpha_max_dist": 5.703,
+            "flexibility": 0.531
+          }
+        },
+        {
+          "conformer_id": "conformer_01",
+          "pocket_index": 11,
+          "probability": 0.030313614755868912,
+          "centroid": [
+            0.21826666666666664,
+            -37.61006666666667,
+            -13.015999999999998
+          ],
+          "size_atoms": 15,
+          "fpocket": {
+            "score": 0.012,
+            "druggability_score": 0.001,
+            "alpha_spheres": 15.0,
+            "sasa_total": 59.864,
+            "sasa_polar": 24.843,
+            "sasa_apolar": 35.021,
+            "volume": 203.812,
+            "hydrophobic_density": 7.0,
+            "alpha_radius_mean": 4.021,
+            "alpha_solvent_access_mean": 0.646,
+            "alpha_apolar_proportion": 0.533,
+            "hydrophobicity_score": 17.667,
+            "volume_score": 4.333,
+            "polarity_score": 4.0,
+            "charge_score": -1.0,
+            "polar_atoms_proportion": 40.0,
+            "alpha_density": 2.416,
+            "com_alpha_max_dist": 5.709,
+            "flexibility": 0.552
+          }
+        },
+        {
+          "conformer_id": "conformer_02",
+          "pocket_index": 12,
+          "probability": 0.04012058302760124,
+          "centroid": [
+            0.2924666666666667,
+            -37.51813333333334,
+            -13.503466666666668
+          ],
+          "size_atoms": 15,
+          "fpocket": {
+            "score": 0.005,
+            "druggability_score": 0.002,
+            "alpha_spheres": 16.0,
+            "sasa_total": 59.864,
+            "sasa_polar": 24.843,
+            "sasa_apolar": 35.021,
+            "volume": 216.158,
+            "hydrophobic_density": 9.0,
+            "alpha_radius_mean": 4.072,
+            "alpha_solvent_access_mean": 0.657,
+            "alpha_apolar_proportion": 0.625,
+            "hydrophobicity_score": 17.667,
+            "volume_score": 4.333,
+            "polarity_score": 4.0,
+            "charge_score": -1.0,
+            "polar_atoms_proportion": 40.0,
+            "alpha_density": 2.243,
+            "com_alpha_max_dist": 5.703,
+            "flexibility": 0.549
+          }
+        },
+        {
+          "conformer_id": "conformer_03",
+          "pocket_index": 16,
+          "probability": 0.032238367944955826,
+          "centroid": [
+            0.3628124999999999,
+            -37.672687499999995,
+            -12.656125000000001
+          ],
+          "size_atoms": 16,
+          "fpocket": {
+            "score": 0.04,
+            "druggability_score": 0.004,
+            "alpha_spheres": 16.0,
+            "sasa_total": 62.942,
+            "sasa_polar": 29.129,
+            "sasa_apolar": 33.814,
+            "volume": 217.108,
+            "hydrophobic_density": 9.0,
+            "alpha_radius_mean": 4.099,
+            "alpha_solvent_access_mean": 0.668,
+            "alpha_apolar_proportion": 0.625,
+            "hydrophobicity_score": 29.286,
+            "volume_score": 4.429,
+            "polarity_score": 4.0,
+            "charge_score": -1.0,
+            "polar_atoms_proportion": 43.75,
+            "alpha_density": 2.3,
+            "com_alpha_max_dist": 5.703,
+            "flexibility": 0.549
+          }
+        },
+        {
+          "conformer_id": "conformer_05",
+          "pocket_index": 14,
+          "probability": 0.0379144586622715,
+          "centroid": [
+            0.4831249999999998,
+            -37.752437500000006,
+            -13.641750000000002
+          ],
+          "size_atoms": 16,
+          "fpocket": {
+            "score": 0.004,
+            "druggability_score": 0.002,
+            "alpha_spheres": 16.0,
+            "sasa_total": 62.279,
+            "sasa_polar": 24.843,
+            "sasa_apolar": 37.436,
+            "volume": 218.669,
+            "hydrophobic_density": 9.0,
+            "alpha_radius_mean": 4.048,
+            "alpha_solvent_access_mean": 0.647,
+            "alpha_apolar_proportion": 0.625,
+            "hydrophobicity_score": 17.667,
+            "volume_score": 4.333,
+            "polarity_score": 4.0,
+            "charge_score": -1.0,
+            "polar_atoms_proportion": 37.5,
+            "alpha_density": 2.35,
+            "com_alpha_max_dist": 5.703,
+            "flexibility": 0.526
+          }
+        },
+        {
+          "conformer_id": "conformer_06",
+          "pocket_index": 14,
+          "probability": 0.03285633400082588,
+          "centroid": [
+            0.4551176470588236,
+            -37.60435294117647,
+            -12.819882352941178
+          ],
+          "size_atoms": 17,
+          "fpocket": {
+            "score": 0.015,
+            "druggability_score": 0.001,
+            "alpha_spheres": 20.0,
+            "sasa_total": 61.735,
+            "sasa_polar": 29.129,
+            "sasa_apolar": 32.606,
+            "volume": 249.409,
+            "hydrophobic_density": 11.0,
+            "alpha_radius_mean": 4.069,
+            "alpha_solvent_access_mean": 0.67,
+            "alpha_apolar_proportion": 0.6,
+            "hydrophobicity_score": 29.286,
+            "volume_score": 4.429,
+            "polarity_score": 4.0,
+            "charge_score": -1.0,
+            "polar_atoms_proportion": 41.176,
+            "alpha_density": 2.332,
+            "com_alpha_max_dist": 5.703,
+            "flexibility": 0.531
+          }
+        },
+        {
+          "conformer_id": "conformer_07",
+          "pocket_index": 10,
+          "probability": 0.030976206064224243,
+          "centroid": [
+            0.21719999999999998,
+            -37.613933333333335,
+            -13.018
+          ],
+          "size_atoms": 15,
+          "fpocket": {
+            "score": 0.02,
+            "druggability_score": 0.001,
+            "alpha_spheres": 15.0,
+            "sasa_total": 58.77,
+            "sasa_polar": 23.749,
+            "sasa_apolar": 35.021,
+            "volume": 196.356,
+            "hydrophobic_density": 7.0,
+            "alpha_radius_mean": 4.013,
+            "alpha_solvent_access_mean": 0.644,
+            "alpha_apolar_proportion": 0.533,
+            "hydrophobicity_score": 17.667,
+            "volume_score": 4.333,
+            "polarity_score": 4.0,
+            "charge_score": -1.0,
+            "polar_atoms_proportion": 40.0,
+            "alpha_density": 2.438,
+            "com_alpha_max_dist": 5.797,
+            "flexibility": 0.552
+          }
+        }
+      ],
+      "probability_mean": 0.0327879530377686,
+      "probability_max": 0.04012058302760124,
+      "center": [
+        0.3574833946078432,
+        -37.63296335784314,
+        -13.015302359068627
+      ],
+      "residue_union": [
+        "155",
+        "156",
+        "157",
+        "158",
+        "202",
+        "205",
+        "206"
+      ],
+      "residue_intersection": [
+        "156",
+        "157",
+        "158",
+        "202",
+        "205",
+        "206"
+      ],
+      "persistence": 0.8888888888888888,
+      "vote_count": 8,
+      "member_count": 8,
+      "id": "cluster_006",
+      "n_conformers": 9,
+      "rank_score": null
+    },
+    {
+      "members": [
+        {
+          "conformer_id": "conformer_base",
+          "pocket_index": 5,
+          "probability": 0.007659461349248886,
+          "centroid": [
+            19.843666666666667,
+            -29.903555555555553,
+            -13.470592592592594
+          ],
+          "size_atoms": 27,
+          "fpocket": {
+            "score": 0.109,
+            "druggability_score": 0.001,
+            "alpha_spheres": 22.0,
+            "sasa_total": 130.024,
+            "sasa_polar": 67.227,
+            "sasa_apolar": 62.797,
+            "volume": 527.791,
+            "hydrophobic_density": 4.0,
+            "alpha_radius_mean": 4.065,
+            "alpha_solvent_access_mean": 0.758,
+            "alpha_apolar_proportion": 0.227,
+            "hydrophobicity_score": -17.25,
+            "volume_score": 4.625,
+            "polarity_score": 8.0,
+            "charge_score": 2.0,
+            "polar_atoms_proportion": 51.852,
+            "alpha_density": 6.043,
+            "com_alpha_max_dist": 14.283,
+            "flexibility": 0.464
+          }
+        },
+        {
+          "conformer_id": "conformer_00",
+          "pocket_index": 9,
+          "probability": 0.005718400701880455,
+          "centroid": [
+            19.0968,
+            -31.668049999999994,
+            -15.156499999999998
+          ],
+          "size_atoms": 20,
+          "fpocket": {
+            "score": 0.051,
+            "druggability_score": 0.0,
+            "alpha_spheres": 16.0,
+            "sasa_total": 85.473,
+            "sasa_polar": 45.621,
+            "sasa_apolar": 39.852,
+            "volume": 326.551,
+            "hydrophobic_density": 0.0,
+            "alpha_radius_mean": 4.028,
+            "alpha_solvent_access_mean": 0.762,
+            "alpha_apolar_proportion": 0.062,
+            "hydrophobicity_score": -15.286,
+            "volume_score": 4.714,
+            "polarity_score": 7.0,
+            "charge_score": 3.0,
+            "polar_atoms_proportion": 50.0,
+            "alpha_density": 3.942,
+            "com_alpha_max_dist": 9.767,
+            "flexibility": 0.433
+          }
+        },
+        {
+          "conformer_id": "conformer_01",
+          "pocket_index": 8,
+          "probability": 0.006045529153198004,
+          "centroid": [
+            18.926499999999997,
+            -32.10635,
+            -15.1725
+          ],
+          "size_atoms": 20,
+          "fpocket": {
+            "score": 0.051,
+            "druggability_score": 0.001,
+            "alpha_spheres": 17.0,
+            "sasa_total": 86.566,
+            "sasa_polar": 46.714,
+            "sasa_apolar": 39.852,
+            "volume": 339.73,
+            "hydrophobic_density": 4.0,
+            "alpha_radius_mean": 4.077,
+            "alpha_solvent_access_mean": 0.76,
+            "alpha_apolar_proportion": 0.294,
+            "hydrophobicity_score": -15.286,
+            "volume_score": 4.714,
+            "polarity_score": 7.0,
+            "charge_score": 3.0,
+            "polar_atoms_proportion": 50.0,
+            "alpha_density": 3.835,
+            "com_alpha_max_dist": 9.102,
+            "flexibility": 0.468
+          }
+        },
+        {
+          "conformer_id": "conformer_02",
+          "pocket_index": 5,
+          "probability": 0.007927514612674713,
+          "centroid": [
+            19.87028571428571,
+            -29.716785714285713,
+            -13.437821428571427
+          ],
+          "size_atoms": 28,
+          "fpocket": {
+            "score": 0.129,
+            "druggability_score": 0.001,
+            "alpha_spheres": 24.0,
+            "sasa_total": 133.555,
+            "sasa_polar": 68.343,
+            "sasa_apolar": 65.212,
+            "volume": 501.812,
+            "hydrophobic_density": 5.0,
+            "alpha_radius_mean": 4.111,
+            "alpha_solvent_access_mean": 0.762,
+            "alpha_apolar_proportion": 0.25,
+            "hydrophobicity_score": -17.25,
+            "volume_score": 4.625,
+            "polarity_score": 8.0,
+            "charge_score": 2.0,
+            "polar_atoms_proportion": 53.571,
+            "alpha_density": 6.209,
+            "com_alpha_max_dist": 14.283,
+            "flexibility": 0.453
+          }
+        },
+        {
+          "conformer_id": "conformer_03",
+          "pocket_index": 7,
+          "probability": 0.006931394804269075,
+          "centroid": [
+            19.266142857142853,
+            -31.543666666666667,
+            -15.174999999999997
+          ],
+          "size_atoms": 21,
+          "fpocket": {
+            "score": 0.155,
+            "druggability_score": 0.003,
+            "alpha_spheres": 20.0,
+            "sasa_total": 91.441,
+            "sasa_polar": 46.759,
+            "sasa_apolar": 44.682,
+            "volume": 398.255,
+            "hydrophobic_density": 5.0,
+            "alpha_radius_mean": 3.981,
+            "alpha_solvent_access_mean": 0.752,
+            "alpha_apolar_proportion": 0.3,
+            "hydrophobicity_score": -15.286,
+            "volume_score": 4.714,
+            "polarity_score": 7.0,
+            "charge_score": 3.0,
+            "polar_atoms_proportion": 47.619,
+            "alpha_density": 4.382,
+            "com_alpha_max_dist": 11.498,
+            "flexibility": 0.441
+          }
+        },
+        {
+          "conformer_id": "conformer_05",
+          "pocket_index": 5,
+          "probability": 0.006202869117259979,
+          "centroid": [
+            19.47988,
+            -30.804400000000005,
+            -14.690719999999999
+          ],
+          "size_atoms": 25,
+          "fpocket": {
+            "score": 0.121,
+            "druggability_score": 0.001,
+            "alpha_spheres": 22.0,
+            "sasa_total": 108.919,
+            "sasa_polar": 52.16,
+            "sasa_apolar": 56.759,
+            "volume": 398.826,
+            "hydrophobic_density": 3.0,
+            "alpha_radius_mean": 3.968,
+            "alpha_solvent_access_mean": 0.753,
+            "alpha_apolar_proportion": 0.182,
+            "hydrophobicity_score": -15.286,
+            "volume_score": 4.714,
+            "polarity_score": 7.0,
+            "charge_score": 3.0,
+            "polar_atoms_proportion": 48.0,
+            "alpha_density": 5.233,
+            "com_alpha_max_dist": 12.934,
+            "flexibility": 0.41
+          }
+        },
+        {
+          "conformer_id": "conformer_06",
+          "pocket_index": 10,
+          "probability": 0.0057594976387917995,
+          "centroid": [
+            19.0967,
+            -31.667849999999994,
+            -15.156199999999998
+          ],
+          "size_atoms": 20,
+          "fpocket": {
+            "score": 0.056,
+            "druggability_score": 0.0,
+            "alpha_spheres": 16.0,
+            "sasa_total": 84.265,
+            "sasa_polar": 45.621,
+            "sasa_apolar": 38.644,
+            "volume": 319.486,
+            "hydrophobic_density": 0.0,
+            "alpha_radius_mean": 4.028,
+            "alpha_solvent_access_mean": 0.762,
+            "alpha_apolar_proportion": 0.062,
+            "hydrophobicity_score": -15.286,
+            "volume_score": 4.714,
+            "polarity_score": 7.0,
+            "charge_score": 3.0,
+            "polar_atoms_proportion": 50.0,
+            "alpha_density": 3.943,
+            "com_alpha_max_dist": 9.772,
+            "flexibility": 0.433
+          }
+        },
+        {
+          "conformer_id": "conformer_07",
+          "pocket_index": 8,
+          "probability": 0.006009981501847506,
+          "centroid": [
+            18.92565,
+            -32.10595,
+            -15.165499999999994
+          ],
+          "size_atoms": 20,
+          "fpocket": {
+            "score": 0.057,
+            "druggability_score": 0.001,
+            "alpha_spheres": 17.0,
+            "sasa_total": 85.473,
+            "sasa_polar": 45.621,
+            "sasa_apolar": 39.852,
+            "volume": 330.108,
+            "hydrophobic_density": 4.0,
+            "alpha_radius_mean": 4.038,
+            "alpha_solvent_access_mean": 0.758,
+            "alpha_apolar_proportion": 0.294,
+            "hydrophobicity_score": -15.286,
+            "volume_score": 4.714,
+            "polarity_score": 7.0,
+            "charge_score": 3.0,
+            "polar_atoms_proportion": 50.0,
+            "alpha_density": 3.832,
+            "com_alpha_max_dist": 9.102,
+            "flexibility": 0.468
+          }
+        }
+      ],
+      "probability_mean": 0.006531831109896302,
+      "probability_max": 0.007927514612674713,
+      "center": [
+        19.3132031547619,
+        -31.189575992063492,
+        -14.6781042526455
+      ],
+      "residue_union": [
+        "118",
+        "122",
+        "125",
+        "126",
+        "127",
+        "128",
+        "209",
+        "211"
+      ],
+      "residue_intersection": [
+        "122",
+        "125",
+        "126",
+        "127",
+        "128",
+        "209",
+        "211"
+      ],
+      "persistence": 0.8888888888888888,
+      "vote_count": 8,
+      "member_count": 8,
+      "id": "cluster_014",
+      "n_conformers": 9,
+      "rank_score": null
+    },
+    {
+      "members": [
+        {
+          "conformer_id": "conformer_base",
+          "pocket_index": 7,
+          "probability": 0.013769643381237984,
+          "centroid": [
+            7.291875,
+            -36.244812499999995,
+            -25.8095
+          ],
+          "size_atoms": 16,
+          "fpocket": {
+            "score": 0.051,
+            "druggability_score": 0.003,
+            "alpha_spheres": 18.0,
+            "sasa_total": 58.472,
+            "sasa_polar": 16.205,
+            "sasa_apolar": 42.267,
+            "volume": 218.139,
+            "hydrophobic_density": 11.0,
+            "alpha_radius_mean": 4.003,
+            "alpha_solvent_access_mean": 0.741,
+            "alpha_apolar_proportion": 0.667,
+            "hydrophobicity_score": 19.8,
+            "volume_score": 4.6,
+            "polarity_score": 3.0,
+            "charge_score": 0.0,
+            "polar_atoms_proportion": 31.25,
+            "alpha_density": 2.64,
+            "com_alpha_max_dist": 5.713,
+            "flexibility": 0.301
+          }
+        },
+        {
+          "conformer_id": "conformer_01",
+          "pocket_index": 5,
+          "probability": 0.011040189303457737,
+          "centroid": [
+            9.711708333333332,
+            -35.074000000000005,
+            -25.43529166666666
+          ],
+          "size_atoms": 24,
+          "fpocket": {
+            "score": 0.152,
+            "druggability_score": 0.017,
+            "alpha_spheres": 24.0,
+            "sasa_total": 98.955,
+            "sasa_polar": 49.442,
+            "sasa_apolar": 49.513,
+            "volume": 391.0,
+            "hydrophobic_density": 10.0,
+            "alpha_radius_mean": 3.958,
+            "alpha_solvent_access_mean": 0.694,
+            "alpha_apolar_proportion": 0.458,
+            "hydrophobicity_score": -3.889,
+            "volume_score": 4.222,
+            "polarity_score": 7.0,
+            "charge_score": 0.0,
+            "polar_atoms_proportion": 45.833,
+            "alpha_density": 5.053,
+            "com_alpha_max_dist": 13.865,
+            "flexibility": 0.274
+          }
+        },
+        {
+          "conformer_id": "conformer_02",
+          "pocket_index": 10,
+          "probability": 0.014044435694813728,
+          "centroid": [
+            7.2523125,
+            -36.272625000000005,
+            -25.778875
+          ],
+          "size_atoms": 16,
+          "fpocket": {
+            "score": 0.032,
+            "druggability_score": 0.003,
+            "alpha_spheres": 18.0,
+            "sasa_total": 59.543,
+            "sasa_polar": 17.276,
+            "sasa_apolar": 42.267,
+            "volume": 230.159,
+            "hydrophobic_density": 11.0,
+            "alpha_radius_mean": 4.067,
+            "alpha_solvent_access_mean": 0.753,
+            "alpha_apolar_proportion": 0.667,
+            "hydrophobicity_score": 19.8,
+            "volume_score": 4.6,
+            "polarity_score": 3.0,
+            "charge_score": 0.0,
+            "polar_atoms_proportion": 31.25,
+            "alpha_density": 2.412,
+            "com_alpha_max_dist": 5.601,
+            "flexibility": 0.302
+          }
+        },
+        {
+          "conformer_id": "conformer_03",
+          "pocket_index": 5,
+          "probability": 0.059097591787576675,
+          "centroid": [
+            6.549919999999999,
+            -35.73924,
+            -25.506520000000005
+          ],
+          "size_atoms": 25,
+          "fpocket": {
+            "score": 0.269,
+            "druggability_score": 0.403,
+            "alpha_spheres": 30.0,
+            "sasa_total": 99.908,
+            "sasa_polar": 41.942,
+            "sasa_apolar": 57.966,
+            "volume": 390.083,
+            "hydrophobic_density": 17.0,
+            "alpha_radius_mean": 3.988,
+            "alpha_solvent_access_mean": 0.674,
+            "alpha_apolar_proportion": 0.6,
+            "hydrophobicity_score": 26.375,
+            "volume_score": 4.125,
+            "polarity_score": 4.0,
+            "charge_score": 0.0,
+            "polar_atoms_proportion": 40.0,
+            "alpha_density": 5.117,
+            "com_alpha_max_dist": 11.816,
+            "flexibility": 0.297
+          }
+        },
+        {
+          "conformer_id": "conformer_04",
+          "pocket_index": 5,
+          "probability": 0.03937412053346634,
+          "centroid": [
+            5.717818181818182,
+            -36.083090909090906,
+            -25.36404545454545
+          ],
+          "size_atoms": 22,
+          "fpocket": {
+            "score": 0.105,
+            "druggability_score": 0.054,
+            "alpha_spheres": 24.0,
+            "sasa_total": 82.606,
+            "sasa_polar": 25.848,
+            "sasa_apolar": 56.759,
+            "volume": 326.033,
+            "hydrophobic_density": 17.4,
+            "alpha_radius_mean": 4.063,
+            "alpha_solvent_access_mean": 0.696,
+            "alpha_apolar_proportion": 0.833,
+            "hydrophobicity_score": 34.143,
+            "volume_score": 4.286,
+            "polarity_score": 3.0,
+            "charge_score": 0.0,
+            "polar_atoms_proportion": 31.818,
+            "alpha_density": 4.017,
+            "com_alpha_max_dist": 9.291,
+            "flexibility": 0.309
+          }
+        },
+        {
+          "conformer_id": "conformer_05",
+          "pocket_index": 13,
+          "probability": 0.01336482260376215,
+          "centroid": [
+            7.2406875,
+            -36.259625,
+            -25.8154375
+          ],
+          "size_atoms": 16,
+          "fpocket": {
+            "score": 0.023,
+            "druggability_score": 0.004,
+            "alpha_spheres": 18.0,
+            "sasa_total": 60.751,
+            "sasa_polar": 17.276,
+            "sasa_apolar": 43.475,
+            "volume": 219.266,
+            "hydrophobic_density": 11.0,
+            "alpha_radius_mean": 4.078,
+            "alpha_solvent_access_mean": 0.757,
+            "alpha_apolar_proportion": 0.667,
+            "hydrophobicity_score": 19.8,
+            "volume_score": 4.6,
+            "polarity_score": 3.0,
+            "charge_score": 0.0,
+            "polar_atoms_proportion": 31.25,
+            "alpha_density": 2.386,
+            "com_alpha_max_dist": 5.532,
+            "flexibility": 0.28
+          }
+        },
+        {
+          "conformer_id": "conformer_07",
+          "pocket_index": 6,
+          "probability": 0.020664582028985023,
+          "centroid": [
+            8.076684210526315,
+            -35.75599999999999,
+            -25.972315789473686
+          ],
+          "size_atoms": 19,
+          "fpocket": {
+            "score": 0.098,
+            "druggability_score": 0.007,
+            "alpha_spheres": 20.0,
+            "sasa_total": 74.429,
+            "sasa_polar": 33.37,
+            "sasa_apolar": 41.059,
+            "volume": 256.472,
+            "hydrophobic_density": 10.0,
+            "alpha_radius_mean": 3.953,
+            "alpha_solvent_access_mean": 0.686,
+            "alpha_apolar_proportion": 0.55,
+            "hydrophobicity_score": 11.833,
+            "volume_score": 4.333,
+            "polarity_score": 4.0,
+            "charge_score": 0.0,
+            "polar_atoms_proportion": 42.105,
+            "alpha_density": 3.66,
+            "com_alpha_max_dist": 8.666,
+            "flexibility": 0.287
+          }
+        }
+      ],
+      "probability_mean": 0.024479340761899948,
+      "probability_max": 0.059097591787576675,
+      "center": [
+        7.405857960811119,
+        -35.918484772727275,
+        -25.668855058669404
+      ],
+      "residue_union": [
+        "101",
+        "127",
+        "177",
+        "178",
+        "179",
+        "182",
+        "183",
+        "186",
+        "187",
+        "203",
+        "207"
+      ],
+      "residue_intersection": [
+        "179",
+        "182",
+        "183",
+        "186",
+        "207"
+      ],
+      "persistence": 0.7777777777777778,
+      "vote_count": 7,
+      "member_count": 7,
+      "id": "cluster_010",
+      "n_conformers": 9,
+      "rank_score": null
+    },
+    {
+      "members": [
+        {
+          "conformer_id": "conformer_base",
+          "pocket_index": 12,
+          "probability": 0.005067128222435713,
+          "centroid": [
+            16.03653333333333,
+            -4.729733333333333,
+            -27.784066666666668
+          ],
+          "size_atoms": 15,
+          "fpocket": {
+            "score": 0.01,
+            "druggability_score": 0.0,
+            "alpha_spheres": 16.0,
+            "sasa_total": 63.642,
+            "sasa_polar": 50.359,
+            "sasa_apolar": 13.284,
+            "volume": 192.244,
+            "hydrophobic_density": 0.0,
+            "alpha_radius_mean": 3.888,
+            "alpha_solvent_access_mean": 0.578,
+            "alpha_apolar_proportion": 0.0,
+            "hydrophobicity_score": 18.5,
+            "volume_score": 2.875,
+            "polarity_score": 3.0,
+            "charge_score": -1.0,
+            "polar_atoms_proportion": 73.333,
+            "alpha_density": 2.518,
+            "com_alpha_max_dist": 4.942,
+            "flexibility": 0.262
+          }
+        },
+        {
+          "conformer_id": "conformer_01",
+          "pocket_index": 7,
+          "probability": 0.008383957669138908,
+          "centroid": [
+            15.78579166666667,
+            -5.09275,
+            -25.976125
+          ],
+          "size_atoms": 24,
+          "fpocket": {
+            "score": 0.076,
+            "druggability_score": 0.0,
+            "alpha_spheres": 28.0,
+            "sasa_total": 94.07,
+            "sasa_polar": 67.502,
+            "sasa_apolar": 26.568,
+            "volume": 301.321,
+            "hydrophobic_density": 1.0,
+            "alpha_radius_mean": 3.88,
+            "alpha_solvent_access_mean": 0.494,
+            "alpha_apolar_proportion": 0.071,
+            "hydrophobicity_score": 31.167,
+            "volume_score": 3.667,
+            "polarity_score": 5.0,
+            "charge_score": -2.0,
+            "polar_atoms_proportion": 54.167,
+            "alpha_density": 3.8,
+            "com_alpha_max_dist": 7.187,
+            "flexibility": 0.21
+          }
+        },
+        {
+          "conformer_id": "conformer_02",
+          "pocket_index": 8,
+          "probability": 0.008332887664437294,
+          "centroid": [
+            15.830916666666672,
+            -5.0932916666666666,
+            -25.961166666666667
+          ],
+          "size_atoms": 24,
+          "fpocket": {
+            "score": 0.079,
+            "druggability_score": 0.0,
+            "alpha_spheres": 28.0,
+            "sasa_total": 93.956,
+            "sasa_polar": 68.596,
+            "sasa_apolar": 25.36,
+            "volume": 307.08,
+            "hydrophobic_density": 2.0,
+            "alpha_radius_mean": 3.836,
+            "alpha_solvent_access_mean": 0.483,
+            "alpha_apolar_proportion": 0.107,
+            "hydrophobicity_score": 31.167,
+            "volume_score": 3.667,
+            "polarity_score": 5.0,
+            "charge_score": -2.0,
+            "polar_atoms_proportion": 54.167,
+            "alpha_density": 3.782,
+            "com_alpha_max_dist": 7.41,
+            "flexibility": 0.21
+          }
+        },
+        {
+          "conformer_id": "conformer_03",
+          "pocket_index": 9,
+          "probability": 0.00985129177570343,
+          "centroid": [
+            15.899043478260872,
+            -5.033608695652174,
+            -25.859565217391303
+          ],
+          "size_atoms": 23,
+          "fpocket": {
+            "score": 0.148,
+            "druggability_score": 0.0,
+            "alpha_spheres": 27.0,
+            "sasa_total": 92.726,
+            "sasa_polar": 68.573,
+            "sasa_apolar": 24.153,
+            "volume": 318.251,
+            "hydrophobic_density": 1.0,
+            "alpha_radius_mean": 3.82,
+            "alpha_solvent_access_mean": 0.467,
+            "alpha_apolar_proportion": 0.074,
+            "hydrophobicity_score": 31.167,
+            "volume_score": 3.667,
+            "polarity_score": 5.0,
+            "charge_score": -2.0,
+            "polar_atoms_proportion": 52.174,
+            "alpha_density": 3.735,
+            "com_alpha_max_dist": 7.218,
+            "flexibility": 0.215
+          }
+        },
+        {
+          "conformer_id": "conformer_04",
+          "pocket_index": 6,
+          "probability": 0.007714745122939348,
+          "centroid": [
+            15.936160000000005,
+            -5.23432,
+            -25.984160000000003
+          ],
+          "size_atoms": 25,
+          "fpocket": {
+            "score": 0.069,
+            "druggability_score": 0.0,
+            "alpha_spheres": 31.0,
+            "sasa_total": 93.956,
+            "sasa_polar": 68.595,
+            "sasa_apolar": 25.36,
+            "volume": 312.314,
+            "hydrophobic_density": 4.0,
+            "alpha_radius_mean": 3.762,
+            "alpha_solvent_access_mean": 0.472,
+            "alpha_apolar_proportion": 0.161,
+            "hydrophobicity_score": 31.167,
+            "volume_score": 3.667,
+            "polarity_score": 5.0,
+            "charge_score": -2.0,
+            "polar_atoms_proportion": 52.0,
+            "alpha_density": 3.704,
+            "com_alpha_max_dist": 7.678,
+            "flexibility": 0.205
+          }
+        },
+        {
+          "conformer_id": "conformer_05",
+          "pocket_index": 8,
+          "probability": 0.009924177080392838,
+          "centroid": [
+            15.969640000000002,
+            -5.25024,
+            -26.035239999999998
+          ],
+          "size_atoms": 25,
+          "fpocket": {
+            "score": 0.096,
+            "druggability_score": 0.0,
+            "alpha_spheres": 32.0,
+            "sasa_total": 95.049,
+            "sasa_polar": 69.689,
+            "sasa_apolar": 25.36,
+            "volume": 318.186,
+            "hydrophobic_density": 4.0,
+            "alpha_radius_mean": 3.847,
+            "alpha_solvent_access_mean": 0.476,
+            "alpha_apolar_proportion": 0.156,
+            "hydrophobicity_score": 31.167,
+            "volume_score": 3.667,
+            "polarity_score": 5.0,
+            "charge_score": -2.0,
+            "polar_atoms_proportion": 52.0,
+            "alpha_density": 3.832,
+            "com_alpha_max_dist": 7.336,
+            "flexibility": 0.181
+          }
+        },
+        {
+          "conformer_id": "conformer_07",
+          "pocket_index": 7,
+          "probability": 0.008770100772380829,
+          "centroid": [
+            15.978760000000001,
+            -5.03944,
+            -26.018
+          ],
+          "size_atoms": 25,
+          "fpocket": {
+            "score": 0.091,
+            "druggability_score": 0.0,
+            "alpha_spheres": 31.0,
+            "sasa_total": 96.349,
+            "sasa_polar": 68.573,
+            "sasa_apolar": 27.775,
+            "volume": 314.419,
+            "hydrophobic_density": 1.0,
+            "alpha_radius_mean": 3.871,
+            "alpha_solvent_access_mean": 0.509,
+            "alpha_apolar_proportion": 0.065,
+            "hydrophobicity_score": 31.167,
+            "volume_score": 3.667,
+            "polarity_score": 5.0,
+            "charge_score": -2.0,
+            "polar_atoms_proportion": 52.0,
+            "alpha_density": 3.845,
+            "com_alpha_max_dist": 7.439,
+            "flexibility": 0.209
+          }
+        }
+      ],
+      "probability_mean": 0.00829204118677548,
+      "probability_max": 0.009924177080392838,
+      "center": [
+        15.919549306418222,
+        -5.067626242236025,
+        -26.231189078674948
+      ],
+      "residue_union": [
+        "35",
+        "63",
+        "64",
+        "65",
+        "66",
+        "67",
+        "68",
+        "69",
+        "70",
+        "71",
+        "251",
+        "252"
+      ],
+      "residue_intersection": [
+        "63",
+        "64",
+        "65",
+        "66",
+        "67",
+        "68",
+        "69",
+        "70"
+      ],
+      "persistence": 0.7777777777777778,
+      "vote_count": 7,
+      "member_count": 7,
+      "id": "cluster_016",
+      "n_conformers": 9,
+      "rank_score": null
+    },
+    {
+      "members": [
+        {
+          "conformer_id": "conformer_base",
+          "pocket_index": 11,
+          "probability": 0.02266918309032917,
+          "centroid": [
+            6.3100625,
+            -1.37,
+            -15.530562499999997
+          ],
+          "size_atoms": 16,
+          "fpocket": {
+            "score": 0.014,
+            "druggability_score": 0.003,
+            "alpha_spheres": 18.0,
+            "sasa_total": 50.957,
+            "sasa_polar": 17.143,
+            "sasa_apolar": 33.814,
+            "volume": 188.646,
+            "hydrophobic_density": 13.0,
+            "alpha_radius_mean": 3.877,
+            "alpha_solvent_access_mean": 0.662,
+            "alpha_apolar_proportion": 0.778,
+            "hydrophobicity_score": -1.667,
+            "volume_score": 4.5,
+            "polarity_score": 3.0,
+            "charge_score": 0.0,
+            "polar_atoms_proportion": 37.5,
+            "alpha_density": 1.908,
+            "com_alpha_max_dist": 5.215,
+            "flexibility": 0.032
+          }
+        },
+        {
+          "conformer_id": "conformer_00",
+          "pocket_index": 14,
+          "probability": 0.023106804117560387,
+          "centroid": [
+            6.607142857142857,
+            -1.1697857142857144,
+            -15.353214285714285
+          ],
+          "size_atoms": 14,
+          "fpocket": {
+            "score": -0.01,
+            "druggability_score": 0.001,
+            "alpha_spheres": 17.0,
+            "sasa_total": 47.198,
+            "sasa_polar": 18.215,
+            "sasa_apolar": 28.983,
+            "volume": 182.551,
+            "hydrophobic_density": 11.0,
+            "alpha_radius_mean": 3.97,
+            "alpha_solvent_access_mean": 0.678,
+            "alpha_apolar_proportion": 0.706,
+            "hydrophobicity_score": -1.667,
+            "volume_score": 4.5,
+            "polarity_score": 3.0,
+            "charge_score": 0.0,
+            "polar_atoms_proportion": 35.714,
+            "alpha_density": 1.58,
+            "com_alpha_max_dist": 4.91,
+            "flexibility": 0.041
+          }
+        },
+        {
+          "conformer_id": "conformer_01",
+          "pocket_index": 10,
+          "probability": 0.020948104560375214,
+          "centroid": [
+            6.322562500000001,
+            -1.3586250000000002,
+            -15.561874999999999
+          ],
+          "size_atoms": 16,
+          "fpocket": {
+            "score": 0.013,
+            "druggability_score": 0.002,
+            "alpha_spheres": 16.0,
+            "sasa_total": 49.885,
+            "sasa_polar": 16.072,
+            "sasa_apolar": 33.814,
+            "volume": 172.928,
+            "hydrophobic_density": 11.0,
+            "alpha_radius_mean": 3.856,
+            "alpha_solvent_access_mean": 0.656,
+            "alpha_apolar_proportion": 0.75,
+            "hydrophobicity_score": -1.667,
+            "volume_score": 4.5,
+            "polarity_score": 3.0,
+            "charge_score": 0.0,
+            "polar_atoms_proportion": 37.5,
+            "alpha_density": 1.933,
+            "com_alpha_max_dist": 4.776,
+            "flexibility": 0.032
+          }
+        },
+        {
+          "conformer_id": "conformer_06",
+          "pocket_index": 17,
+          "probability": 0.021429184824228287,
+          "centroid": [
+            6.6070714285714285,
+            -1.1696428571428572,
+            -15.353142857142858
+          ],
+          "size_atoms": 14,
+          "fpocket": {
+            "score": -0.021,
+            "druggability_score": 0.001,
+            "alpha_spheres": 17.0,
+            "sasa_total": 49.613,
+            "sasa_polar": 18.215,
+            "sasa_apolar": 31.398,
+            "volume": 181.338,
+            "hydrophobic_density": 11.0,
+            "alpha_radius_mean": 3.969,
+            "alpha_solvent_access_mean": 0.678,
+            "alpha_apolar_proportion": 0.706,
+            "hydrophobicity_score": -1.667,
+            "volume_score": 4.5,
+            "polarity_score": 3.0,
+            "charge_score": 0.0,
+            "polar_atoms_proportion": 35.714,
+            "alpha_density": 1.581,
+            "com_alpha_max_dist": 4.91,
+            "flexibility": 0.041
+          }
+        },
+        {
+          "conformer_id": "conformer_07",
+          "pocket_index": 11,
+          "probability": 0.0216636061668396,
+          "centroid": [
+            6.32375,
+            -1.3575000000000006,
+            -15.564875000000002
+          ],
+          "size_atoms": 16,
+          "fpocket": {
+            "score": 0.019,
+            "druggability_score": 0.003,
+            "alpha_spheres": 16.0,
+            "sasa_total": 48.678,
+            "sasa_polar": 16.072,
+            "sasa_apolar": 32.606,
+            "volume": 172.893,
+            "hydrophobic_density": 11.0,
+            "alpha_radius_mean": 3.855,
+            "alpha_solvent_access_mean": 0.655,
+            "alpha_apolar_proportion": 0.75,
+            "hydrophobicity_score": -1.667,
+            "volume_score": 4.5,
+            "polarity_score": 3.0,
+            "charge_score": 0.0,
+            "polar_atoms_proportion": 37.5,
+            "alpha_density": 1.93,
+            "com_alpha_max_dist": 4.738,
+            "flexibility": 0.032
+          }
+        }
+      ],
+      "probability_mean": 0.02196337655186653,
+      "probability_max": 0.023106804117560387,
+      "center": [
+        6.434117857142857,
+        -1.2851107142857143,
+        -15.47273392857143
+      ],
+      "residue_union": [
+        "25",
+        "27",
+        "29",
+        "30",
+        "31",
+        "32"
+      ],
+      "residue_intersection": [
+        "25",
+        "27",
+        "29",
+        "30",
+        "31",
+        "32"
+      ],
+      "persistence": 0.5555555555555556,
+      "vote_count": 5,
+      "member_count": 5,
+      "id": "cluster_007",
+      "n_conformers": 9,
+      "rank_score": null
+    },
+    {
+      "members": [
+        {
+          "conformer_id": "conformer_base",
+          "pocket_index": 10,
+          "probability": 0.004443188663572073,
+          "centroid": [
+            11.341666666666669,
+            0.6467333333333335,
+            0.4793333333333335
+          ],
+          "size_atoms": 15,
+          "fpocket": {
+            "score": 0.024,
+            "druggability_score": 0.001,
+            "alpha_spheres": 15.0,
+            "sasa_total": 82.738,
+            "sasa_polar": 15.111,
+            "sasa_apolar": 67.627,
+            "volume": 292.675,
+            "hydrophobic_density": 6.5,
+            "alpha_radius_mean": 3.931,
+            "alpha_solvent_access_mean": 0.598,
+            "alpha_apolar_proportion": 0.533,
+            "hydrophobicity_score": -13.75,
+            "volume_score": 5.0,
+            "polarity_score": 4.0,
+            "charge_score": 1.0,
+            "polar_atoms_proportion": 40.0,
+            "alpha_density": 3.567,
+            "com_alpha_max_dist": 8.728,
+            "flexibility": 0.703
+          }
+        },
+        {
+          "conformer_id": "conformer_00",
+          "pocket_index": 6,
+          "probability": 0.005715659353882074,
+          "centroid": [
+            11.566949999999999,
+            -0.37260000000000026,
+            0.04665000000000006
+          ],
+          "size_atoms": 20,
+          "fpocket": {
+            "score": 0.07,
+            "druggability_score": 0.002,
+            "alpha_spheres": 19.0,
+            "sasa_total": 105.433,
+            "sasa_polar": 17.276,
+            "sasa_apolar": 88.157,
+            "volume": 372.051,
+            "hydrophobic_density": 7.455,
+            "alpha_radius_mean": 3.899,
+            "alpha_solvent_access_mean": 0.621,
+            "alpha_apolar_proportion": 0.579,
+            "hydrophobicity_score": 8.8,
+            "volume_score": 5.0,
+            "polarity_score": 4.0,
+            "charge_score": 1.0,
+            "polar_atoms_proportion": 40.0,
+            "alpha_density": 4.844,
+            "com_alpha_max_dist": 10.486,
+            "flexibility": 0.636
+          }
+        },
+        {
+          "conformer_id": "conformer_04",
+          "pocket_index": 11,
+          "probability": 0.0046848114579916,
+          "centroid": [
+            11.3322,
+            0.6458666666666666,
+            0.5034666666666668
+          ],
+          "size_atoms": 15,
+          "fpocket": {
+            "score": 0.011,
+            "druggability_score": 0.002,
+            "alpha_spheres": 16.0,
+            "sasa_total": 82.738,
+            "sasa_polar": 15.111,
+            "sasa_apolar": 67.627,
+            "volume": 302.861,
+            "hydrophobic_density": 7.556,
+            "alpha_radius_mean": 3.959,
+            "alpha_solvent_access_mean": 0.599,
+            "alpha_apolar_proportion": 0.562,
+            "hydrophobicity_score": -13.75,
+            "volume_score": 5.0,
+            "polarity_score": 4.0,
+            "charge_score": 1.0,
+            "polar_atoms_proportion": 40.0,
+            "alpha_density": 3.428,
+            "com_alpha_max_dist": 8.728,
+            "flexibility": 0.703
+          }
+        },
+        {
+          "conformer_id": "conformer_05",
+          "pocket_index": 9,
+          "probability": 0.006365844514220953,
+          "centroid": [
+            11.906900000000002,
+            -0.48854999999999993,
+            0.029449999999999997
+          ],
+          "size_atoms": 20,
+          "fpocket": {
+            "score": 0.09,
+            "druggability_score": 0.002,
+            "alpha_spheres": 19.0,
+            "sasa_total": 109.491,
+            "sasa_polar": 23.749,
+            "sasa_apolar": 85.742,
+            "volume": 436.636,
+            "hydrophobic_density": 6.222,
+            "alpha_radius_mean": 4.06,
+            "alpha_solvent_access_mean": 0.642,
+            "alpha_apolar_proportion": 0.474,
+            "hydrophobicity_score": 5.667,
+            "volume_score": 4.833,
+            "polarity_score": 5.0,
+            "charge_score": 1.0,
+            "polar_atoms_proportion": 45.0,
+            "alpha_density": 5.138,
+            "com_alpha_max_dist": 11.037,
+            "flexibility": 0.634
+          }
+        },
+        {
+          "conformer_id": "conformer_06",
+          "pocket_index": 7,
+          "probability": 0.006009270902723074,
+          "centroid": [
+            11.566799999999999,
+            -0.37170000000000025,
+            0.04629999999999999
+          ],
+          "size_atoms": 20,
+          "fpocket": {
+            "score": 0.085,
+            "druggability_score": 0.002,
+            "alpha_spheres": 19.0,
+            "sasa_total": 101.81,
+            "sasa_polar": 17.276,
+            "sasa_apolar": 84.534,
+            "volume": 386.709,
+            "hydrophobic_density": 7.455,
+            "alpha_radius_mean": 3.9,
+            "alpha_solvent_access_mean": 0.621,
+            "alpha_apolar_proportion": 0.579,
+            "hydrophobicity_score": 8.8,
+            "volume_score": 5.0,
+            "polarity_score": 4.0,
+            "charge_score": 1.0,
+            "polar_atoms_proportion": 40.0,
+            "alpha_density": 4.846,
+            "com_alpha_max_dist": 10.486,
+            "flexibility": 0.636
+          }
+        }
+      ],
+      "probability_mean": 0.005443754978477955,
+      "probability_max": 0.006365844514220953,
+      "center": [
+        11.542903333333333,
+        0.011949999999999928,
+        0.22104000000000007
+      ],
+      "residue_union": [
+        "238",
+        "239",
+        "240",
+        "242",
+        "243",
+        "244"
+      ],
+      "residue_intersection": [
+        "238",
+        "239",
+        "242",
+        "243"
+      ],
+      "persistence": 0.5555555555555556,
+      "vote_count": 5,
+      "member_count": 5,
+      "id": "cluster_017",
+      "n_conformers": 9,
+      "rank_score": null
+    },
+    {
+      "members": [
+        {
+          "conformer_id": "conformer_00",
+          "pocket_index": 12,
+          "probability": 0.09911366552114487,
+          "centroid": [
+            -4.3542499999999995,
+            -4.2065,
+            -8.581399999999999
+          ],
+          "size_atoms": 20,
+          "fpocket": {
+            "score": 0.018,
+            "druggability_score": 0.017,
+            "alpha_spheres": 21.0,
+            "sasa_total": 101.836,
+            "sasa_polar": 16.094,
+            "sasa_apolar": 85.742,
+            "volume": 387.685,
+            "hydrophobic_density": 14.875,
+            "alpha_radius_mean": 4.18,
+            "alpha_solvent_access_mean": 0.725,
+            "alpha_apolar_proportion": 0.762,
+            "hydrophobicity_score": 31.0,
+            "volume_score": 4.0,
+            "polarity_score": 3.0,
+            "charge_score": 0.0,
+            "polar_atoms_proportion": 30.0,
+            "alpha_density": 4.065,
+            "com_alpha_max_dist": 10.052,
+            "flexibility": 0.34
+          }
+        },
+        {
+          "conformer_id": "conformer_01",
+          "pocket_index": 14,
+          "probability": 0.027686377987265587,
+          "centroid": [
+            -3.0004999999999997,
+            -3.5124999999999997,
+            -9.581357142857144
+          ],
+          "size_atoms": 14,
+          "fpocket": {
+            "score": -0.016,
+            "druggability_score": 0.004,
+            "alpha_spheres": 16.0,
+            "sasa_total": 63.6,
+            "sasa_polar": 12.88,
+            "sasa_apolar": 50.72,
+            "volume": 217.397,
+            "hydrophobic_density": 12.0,
+            "alpha_radius_mean": 3.936,
+            "alpha_solvent_access_mean": 0.668,
+            "alpha_apolar_proportion": 0.812,
+            "hydrophobicity_score": 41.333,
+            "volume_score": 4.0,
+            "polarity_score": 2.0,
+            "charge_score": 1.0,
+            "polar_atoms_proportion": 28.571,
+            "alpha_density": 2.224,
+            "com_alpha_max_dist": 4.703,
+            "flexibility": 0.264
+          }
+        },
+        {
+          "conformer_id": "conformer_06",
+          "pocket_index": 13,
+          "probability": 0.09172879159450531,
+          "centroid": [
+            -4.354699999999999,
+            -4.2067499999999995,
+            -8.58165
+          ],
+          "size_atoms": 20,
+          "fpocket": {
+            "score": 0.019,
+            "druggability_score": 0.015,
+            "alpha_spheres": 20.0,
+            "sasa_total": 101.836,
+            "sasa_polar": 16.094,
+            "sasa_apolar": 85.742,
+            "volume": 381.243,
+            "hydrophobic_density": 13.867,
+            "alpha_radius_mean": 4.156,
+            "alpha_solvent_access_mean": 0.728,
+            "alpha_apolar_proportion": 0.75,
+            "hydrophobicity_score": 31.0,
+            "volume_score": 4.0,
+            "polarity_score": 3.0,
+            "charge_score": 0.0,
+            "polar_atoms_proportion": 30.0,
+            "alpha_density": 4.132,
+            "com_alpha_max_dist": 10.052,
+            "flexibility": 0.34
+          }
+        },
+        {
+          "conformer_id": "conformer_07",
+          "pocket_index": 13,
+          "probability": 0.02824089676141739,
+          "centroid": [
+            -3.000357142857143,
+            -3.5142857142857147,
+            -9.583714285714285
+          ],
+          "size_atoms": 14,
+          "fpocket": {
+            "score": -0.014,
+            "druggability_score": 0.005,
+            "alpha_spheres": 16.0,
+            "sasa_total": 63.6,
+            "sasa_polar": 12.88,
+            "sasa_apolar": 50.72,
+            "volume": 219.048,
+            "hydrophobic_density": 12.0,
+            "alpha_radius_mean": 3.937,
+            "alpha_solvent_access_mean": 0.668,
+            "alpha_apolar_proportion": 0.812,
+            "hydrophobicity_score": 41.333,
+            "volume_score": 4.0,
+            "polarity_score": 2.0,
+            "charge_score": 1.0,
+            "polar_atoms_proportion": 28.571,
+            "alpha_density": 2.223,
+            "com_alpha_max_dist": 4.703,
+            "flexibility": 0.264
+          }
+        }
+      ],
+      "probability_mean": 0.06169243296608329,
+      "probability_max": 0.09911366552114487,
+      "center": [
+        -3.677451785714285,
+        -3.8600089285714283,
+        -9.082030357142857
+      ],
+      "residue_union": [
+        "17",
+        "27",
+        "227",
+        "228",
+        "230",
+        "231",
+        "234"
+      ],
+      "residue_intersection": [
+        "17",
+        "27",
+        "227",
+        "230",
+        "231",
+        "234"
+      ],
+      "persistence": 0.4444444444444444,
+      "vote_count": 4,
+      "member_count": 4,
+      "id": "cluster_018",
+      "n_conformers": 9,
+      "rank_score": null
+    },
+    {
+      "members": [
+        {
+          "conformer_id": "conformer_01",
+          "pocket_index": 17,
+          "probability": 0.006754141766577959,
+          "centroid": [
+            11.0532,
+            -37.713866666666654,
+            -9.683
+          ],
+          "size_atoms": 15,
+          "fpocket": {
+            "score": -0.081,
+            "druggability_score": 0.0,
+            "alpha_spheres": 15.0,
+            "sasa_total": 87.718,
+            "sasa_polar": 43.035,
+            "sasa_apolar": 44.682,
+            "volume": 266.75,
+            "hydrophobic_density": 2.0,
+            "alpha_radius_mean": 4.124,
+            "alpha_solvent_access_mean": 0.513,
+            "alpha_apolar_proportion": 0.2,
+            "hydrophobicity_score": 42.5,
+            "volume_score": 4.167,
+            "polarity_score": 2.0,
+            "charge_score": 2.0,
+            "polar_atoms_proportion": 53.333,
+            "alpha_density": 2.597,
+            "com_alpha_max_dist": 5.038,
+            "flexibility": 0.525
+          }
+        },
+        {
+          "conformer_id": "conformer_04",
+          "pocket_index": 16,
+          "probability": 0.008215104229748249,
+          "centroid": [
+            10.993312499999998,
+            -37.597125,
+            -9.397624999999998
+          ],
+          "size_atoms": 16,
+          "fpocket": {
+            "score": -0.071,
+            "druggability_score": 0.0,
+            "alpha_spheres": 17.0,
+            "sasa_total": 85.302,
+            "sasa_polar": 43.035,
+            "sasa_apolar": 42.267,
+            "volume": 274.767,
+            "hydrophobic_density": 3.0,
+            "alpha_radius_mean": 4.039,
+            "alpha_solvent_access_mean": 0.526,
+            "alpha_apolar_proportion": 0.235,
+            "hydrophobicity_score": 42.5,
+            "volume_score": 4.167,
+            "polarity_score": 2.0,
+            "charge_score": 2.0,
+            "polar_atoms_proportion": 50.0,
+            "alpha_density": 2.572,
+            "com_alpha_max_dist": 5.049,
+            "flexibility": 0.542
+          }
+        },
+        {
+          "conformer_id": "conformer_05",
+          "pocket_index": 19,
+          "probability": 0.0067360117100179195,
+          "centroid": [
+            10.989466666666667,
+            -37.71639999999999,
+            -9.667533333333335
+          ],
+          "size_atoms": 15,
+          "fpocket": {
+            "score": -0.07,
+            "druggability_score": 0.0,
+            "alpha_spheres": 15.0,
+            "sasa_total": 83.159,
+            "sasa_polar": 40.892,
+            "sasa_apolar": 42.267,
+            "volume": 247.751,
+            "hydrophobic_density": 2.0,
+            "alpha_radius_mean": 4.064,
+            "alpha_solvent_access_mean": 0.503,
+            "alpha_apolar_proportion": 0.2,
+            "hydrophobicity_score": 42.5,
+            "volume_score": 4.167,
+            "polarity_score": 2.0,
+            "charge_score": 2.0,
+            "polar_atoms_proportion": 53.333,
+            "alpha_density": 2.507,
+            "com_alpha_max_dist": 4.608,
+            "flexibility": 0.51
+          }
+        },
+        {
+          "conformer_id": "conformer_07",
+          "pocket_index": 17,
+          "probability": 0.007564650382846594,
+          "centroid": [
+            10.989499999999998,
+            -37.688375,
+            -9.375875000000002
+          ],
+          "size_atoms": 16,
+          "fpocket": {
+            "score": -0.082,
+            "druggability_score": 0.0,
+            "alpha_spheres": 16.0,
+            "sasa_total": 88.789,
+            "sasa_polar": 44.107,
+            "sasa_apolar": 44.682,
+            "volume": 270.471,
+            "hydrophobic_density": 2.0,
+            "alpha_radius_mean": 4.035,
+            "alpha_solvent_access_mean": 0.537,
+            "alpha_apolar_proportion": 0.188,
+            "hydrophobicity_score": 42.5,
+            "volume_score": 4.167,
+            "polarity_score": 2.0,
+            "charge_score": 2.0,
+            "polar_atoms_proportion": 50.0,
+            "alpha_density": 2.547,
+            "com_alpha_max_dist": 5.088,
+            "flexibility": 0.542
+          }
+        }
+      ],
+      "probability_mean": 0.00731747702229768,
+      "probability_max": 0.008215104229748249,
+      "center": [
+        11.006369791666666,
+        -37.67894166666666,
+        -9.531008333333334
+      ],
+      "residue_union": [
+        "153",
+        "154",
+        "205",
+        "208",
+        "210",
+        "211"
+      ],
+      "residue_intersection": [
+        "153",
+        "154",
+        "205",
+        "208",
+        "210",
+        "211"
+      ],
+      "persistence": 0.4444444444444444,
+      "vote_count": 4,
+      "member_count": 4,
+      "id": "cluster_022",
+      "n_conformers": 9,
+      "rank_score": null
+    },
+    {
+      "members": [
+        {
+          "conformer_id": "conformer_03",
+          "pocket_index": 4,
+          "probability": 0.1578027606010437,
+          "centroid": [
+            -6.1797619047619055,
+            -11.622285714285713,
+            -17.651952380952384
+          ],
+          "size_atoms": 21,
+          "fpocket": {
+            "score": 0.332,
+            "druggability_score": 0.002,
+            "alpha_spheres": 21.0,
+            "sasa_total": 26.16,
+            "sasa_polar": 14.084,
+            "sasa_apolar": 12.076,
+            "volume": 313.336,
+            "hydrophobic_density": 2.0,
+            "alpha_radius_mean": 3.837,
+            "alpha_solvent_access_mean": 0.559,
+            "alpha_apolar_proportion": 0.143,
+            "hydrophobicity_score": 0.273,
+            "volume_score": 3.091,
+            "polarity_score": 6.0,
+            "charge_score": 1.0,
+            "polar_atoms_proportion": 57.143,
+            "alpha_density": 3.352,
+            "com_alpha_max_dist": 7.574,
+            "flexibility": 0.518
+          }
+        },
+        {
+          "conformer_id": "conformer_05",
+          "pocket_index": 3,
+          "probability": 0.13222065567970276,
+          "centroid": [
+            -6.015545454545454,
+            -12.447272727272725,
+            -17.787227272727275
+          ],
+          "size_atoms": 22,
+          "fpocket": {
+            "score": 0.213,
+            "druggability_score": 0.002,
+            "alpha_spheres": 23.0,
+            "sasa_total": 41.275,
+            "sasa_polar": 27.991,
+            "sasa_apolar": 13.284,
+            "volume": 499.123,
+            "hydrophobic_density": 7.0,
+            "alpha_radius_mean": 3.887,
+            "alpha_solvent_access_mean": 0.535,
+            "alpha_apolar_proportion": 0.348,
+            "hydrophobicity_score": -3.083,
+            "volume_score": 3.583,
+            "polarity_score": 7.0,
+            "charge_score": 1.0,
+            "polar_atoms_proportion": 54.545,
+            "alpha_density": 3.179,
+            "com_alpha_max_dist": 6.807,
+            "flexibility": 0.476
+          }
+        },
+        {
+          "conformer_id": "conformer_06",
+          "pocket_index": 4,
+          "probability": 0.07433480024337769,
+          "centroid": [
+            -6.890652173913045,
+            -13.27008695652174,
+            -18.88486956521739
+          ],
+          "size_atoms": 23,
+          "fpocket": {
+            "score": 0.226,
+            "druggability_score": 0.002,
+            "alpha_spheres": 18.0,
+            "sasa_total": 55.472,
+            "sasa_polar": 30.111,
+            "sasa_apolar": 25.36,
+            "volume": 364.397,
+            "hydrophobic_density": 1.6,
+            "alpha_radius_mean": 3.808,
+            "alpha_solvent_access_mean": 0.567,
+            "alpha_apolar_proportion": 0.278,
+            "hydrophobicity_score": -5.818,
+            "volume_score": 3.273,
+            "polarity_score": 6.0,
+            "charge_score": 0.0,
+            "polar_atoms_proportion": 47.826,
+            "alpha_density": 4.39,
+            "com_alpha_max_dist": 10.057,
+            "flexibility": 0.498
+          }
+        }
+      ],
+      "probability_mean": 0.12145273884137471,
+      "probability_max": 0.1578027606010437,
+      "center": [
+        -6.361986511073468,
+        -12.446548466026726,
+        -18.108016406299015
+      ],
+      "residue_union": [
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "23",
+        "24",
+        "83",
+        "108",
+        "192",
+        "194",
+        "225"
+      ],
+      "residue_intersection": [
+        "9",
+        "11",
+        "12",
+        "13",
+        "14",
+        "23",
+        "108",
+        "225"
+      ],
+      "persistence": 0.3333333333333333,
+      "vote_count": 3,
+      "member_count": 3,
+      "id": "cluster_024",
+      "n_conformers": 9,
+      "rank_score": null
+    },
+    {
+      "members": [
+        {
+          "conformer_id": "conformer_00",
+          "pocket_index": 10,
+          "probability": 0.008978765457868576,
+          "centroid": [
+            9.790294117647061,
+            -29.53929411764706,
+            -32.71605882352941
+          ],
+          "size_atoms": 17,
+          "fpocket": {
+            "score": 0.042,
+            "druggability_score": 0.0,
+            "alpha_spheres": 20.0,
+            "sasa_total": 107.063,
+            "sasa_polar": 79.288,
+            "sasa_apolar": 27.775,
+            "volume": 349.208,
+            "hydrophobic_density": 1.0,
+            "alpha_radius_mean": 3.82,
+            "alpha_solvent_access_mean": 0.532,
+            "alpha_apolar_proportion": 0.1,
+            "hydrophobicity_score": -11.5,
+            "volume_score": 3.167,
+            "polarity_score": 4.0,
+            "charge_score": -3.0,
+            "polar_atoms_proportion": 58.824,
+            "alpha_density": 4.496,
+            "com_alpha_max_dist": 10.015,
+            "flexibility": 0.378
+          }
+        },
+        {
+          "conformer_id": "conformer_05",
+          "pocket_index": 10,
+          "probability": 0.010597974993288517,
+          "centroid": [
+            9.835823529411767,
+            -29.533529411764707,
+            -32.68305882352941
+          ],
+          "size_atoms": 17,
+          "fpocket": {
+            "score": 0.058,
+            "druggability_score": 0.0,
+            "alpha_spheres": 19.0,
+            "sasa_total": 106.519,
+            "sasa_polar": 83.574,
+            "sasa_apolar": 22.945,
+            "volume": 359.705,
+            "hydrophobic_density": 1.0,
+            "alpha_radius_mean": 3.888,
+            "alpha_solvent_access_mean": 0.55,
+            "alpha_apolar_proportion": 0.105,
+            "hydrophobicity_score": -11.5,
+            "volume_score": 3.167,
+            "polarity_score": 4.0,
+            "charge_score": -3.0,
+            "polar_atoms_proportion": 58.824,
+            "alpha_density": 4.595,
+            "com_alpha_max_dist": 10.015,
+            "flexibility": 0.359
+          }
+        },
+        {
+          "conformer_id": "conformer_06",
+          "pocket_index": 11,
+          "probability": 0.008958525955677032,
+          "centroid": [
+            9.790529411764707,
+            -29.539117647058823,
+            -32.71594117647059
+          ],
+          "size_atoms": 17,
+          "fpocket": {
+            "score": 0.041,
+            "druggability_score": 0.0,
+            "alpha_spheres": 20.0,
+            "sasa_total": 107.063,
+            "sasa_polar": 79.288,
+            "sasa_apolar": 27.775,
+            "volume": 348.036,
+            "hydrophobic_density": 1.0,
+            "alpha_radius_mean": 3.82,
+            "alpha_solvent_access_mean": 0.532,
+            "alpha_apolar_proportion": 0.1,
+            "hydrophobicity_score": -11.5,
+            "volume_score": 3.167,
+            "polarity_score": 4.0,
+            "charge_score": -3.0,
+            "polar_atoms_proportion": 58.824,
+            "alpha_density": 4.496,
+            "com_alpha_max_dist": 10.015,
+            "flexibility": 0.378
+          }
+        }
+      ],
+      "probability_mean": 0.009511755468944708,
+      "probability_max": 0.010597974993288517,
+      "center": [
+        9.805549019607845,
+        -29.537313725490197,
+        -32.705019607843134
+      ],
+      "residue_union": [
+        "94",
+        "95",
+        "98",
+        "178",
+        "181",
+        "182"
+      ],
+      "residue_intersection": [
+        "94",
+        "95",
+        "98",
+        "178",
+        "181",
+        "182"
+      ],
+      "persistence": 0.3333333333333333,
+      "vote_count": 3,
+      "member_count": 3,
+      "id": "cluster_019",
+      "n_conformers": 9,
+      "rank_score": null
+    },
+    {
+      "members": [
+        {
+          "conformer_id": "conformer_base",
+          "pocket_index": 17,
+          "probability": 0.008464218117296696,
+          "centroid": [
+            24.83108333333333,
+            -3.842333333333333,
+            -26.07675
+          ],
+          "size_atoms": 12,
+          "fpocket": {
+            "score": -0.072,
+            "druggability_score": 0.0,
+            "alpha_spheres": 16.0,
+            "sasa_total": 67.346,
+            "sasa_polar": 41.986,
+            "sasa_apolar": 25.36,
+            "volume": 188.076,
+            "hydrophobic_density": 1.0,
+            "alpha_radius_mean": 3.814,
+            "alpha_solvent_access_mean": 0.435,
+            "alpha_apolar_proportion": 0.125,
+            "hydrophobicity_score": 5.6,
+            "volume_score": 4.2,
+            "polarity_score": 4.0,
+            "charge_score": 0.0,
+            "polar_atoms_proportion": 50.0,
+            "alpha_density": 1.792,
+            "com_alpha_max_dist": 4.439,
+            "flexibility": 0.309
+          }
+        },
+        {
+          "conformer_id": "conformer_02",
+          "pocket_index": 16,
+          "probability": 0.0066601429134607315,
+          "centroid": [
+            24.848166666666668,
+            -3.8351666666666673,
+            -26.086916666666664
+          ],
+          "size_atoms": 12,
+          "fpocket": {
+            "score": -0.082,
+            "druggability_score": 0.0,
+            "alpha_spheres": 15.0,
+            "sasa_total": 69.397,
+            "sasa_polar": 45.245,
+            "sasa_apolar": 24.153,
+            "volume": 194.018,
+            "hydrophobic_density": 2.0,
+            "alpha_radius_mean": 3.723,
+            "alpha_solvent_access_mean": 0.379,
+            "alpha_apolar_proportion": 0.2,
+            "hydrophobicity_score": 5.6,
+            "volume_score": 4.2,
+            "polarity_score": 4.0,
+            "charge_score": 0.0,
+            "polar_atoms_proportion": 50.0,
+            "alpha_density": 1.765,
+            "com_alpha_max_dist": 4.605,
+            "flexibility": 0.309
+          }
+        },
+        {
+          "conformer_id": "conformer_05",
+          "pocket_index": 18,
+          "probability": 0.006534042302519083,
+          "centroid": [
+            24.84091666666667,
+            -3.8392500000000003,
+            -26.069
+          ],
+          "size_atoms": 12,
+          "fpocket": {
+            "score": -0.063,
+            "druggability_score": 0.0,
+            "alpha_spheres": 15.0,
+            "sasa_total": 67.346,
+            "sasa_polar": 41.986,
+            "sasa_apolar": 25.36,
+            "volume": 200.487,
+            "hydrophobic_density": 0.0,
+            "alpha_radius_mean": 3.809,
+            "alpha_solvent_access_mean": 0.406,
+            "alpha_apolar_proportion": 0.067,
+            "hydrophobicity_score": 5.6,
+            "volume_score": 4.2,
+            "polarity_score": 4.0,
+            "charge_score": 0.0,
+            "polar_atoms_proportion": 50.0,
+            "alpha_density": 1.906,
+            "com_alpha_max_dist": 4.479,
+            "flexibility": 0.288
+          }
+        }
+      ],
+      "probability_mean": 0.007219467777758837,
+      "probability_max": 0.008464218117296696,
+      "center": [
+        24.840055555555555,
+        -3.8389166666666665,
+        -26.077555555555552
+      ],
+      "residue_union": [
+        "69",
+        "70",
+        "265",
+        "268",
+        "269"
+      ],
+      "residue_intersection": [
+        "69",
+        "70",
+        "265",
+        "268",
+        "269"
+      ],
+      "persistence": 0.3333333333333333,
+      "vote_count": 3,
+      "member_count": 3,
+      "id": "cluster_013",
+      "n_conformers": 9,
+      "rank_score": null
+    },
+    {
+      "members": [
+        {
+          "conformer_id": "conformer_02",
+          "pocket_index": 15,
+          "probability": 0.004478245973587036,
+          "centroid": [
+            19.29285714285714,
+            11.822714285714284,
+            -19.659857142857142
+          ],
+          "size_atoms": 14,
+          "fpocket": {
+            "score": -0.062,
+            "druggability_score": 0.001,
+            "alpha_spheres": 16.0,
+            "sasa_total": 80.552,
+            "sasa_polar": 23.793,
+            "sasa_apolar": 56.759,
+            "volume": 207.579,
+            "hydrophobic_density": 8.0,
+            "alpha_radius_mean": 3.845,
+            "alpha_solvent_access_mean": 0.614,
+            "alpha_apolar_proportion": 0.562,
+            "hydrophobicity_score": -6.5,
+            "volume_score": 4.5,
+            "polarity_score": 2.0,
+            "charge_score": 0.0,
+            "polar_atoms_proportion": 42.857,
+            "alpha_density": 2.428,
+            "com_alpha_max_dist": 5.497,
+            "flexibility": 0.594
+          }
+        },
+        {
+          "conformer_id": "conformer_04",
+          "pocket_index": 17,
+          "probability": 0.004557372070848942,
+          "centroid": [
+            19.50123076923077,
+            11.89446153846154,
+            -19.838153846153848
+          ],
+          "size_atoms": 13,
+          "fpocket": {
+            "score": -0.104,
+            "druggability_score": 0.0,
+            "alpha_spheres": 15.0,
+            "sasa_total": 79.05,
+            "sasa_polar": 25.914,
+            "sasa_apolar": 53.136,
+            "volume": 223.967,
+            "hydrophobic_density": 6.0,
+            "alpha_radius_mean": 4.077,
+            "alpha_solvent_access_mean": 0.575,
+            "alpha_apolar_proportion": 0.467,
+            "hydrophobicity_score": -6.5,
+            "volume_score": 4.5,
+            "polarity_score": 2.0,
+            "charge_score": 0.0,
+            "polar_atoms_proportion": 46.154,
+            "alpha_density": 2.074,
+            "com_alpha_max_dist": 5.1,
+            "flexibility": 0.599
+          }
+        },
+        {
+          "conformer_id": "conformer_05",
+          "pocket_index": 17,
+          "probability": 0.004713401198387146,
+          "centroid": [
+            19.39942857142857,
+            11.5925,
+            -19.59792857142857
+          ],
+          "size_atoms": 14,
+          "fpocket": {
+            "score": -0.054,
+            "druggability_score": 0.0,
+            "alpha_spheres": 17.0,
+            "sasa_total": 70.619,
+            "sasa_polar": 25.936,
+            "sasa_apolar": 44.682,
+            "volume": 207.737,
+            "hydrophobic_density": 4.0,
+            "alpha_radius_mean": 4.006,
+            "alpha_solvent_access_mean": 0.655,
+            "alpha_apolar_proportion": 0.294,
+            "hydrophobicity_score": 14.2,
+            "volume_score": 4.6,
+            "polarity_score": 2.0,
+            "charge_score": 0.0,
+            "polar_atoms_proportion": 42.857,
+            "alpha_density": 2.039,
+            "com_alpha_max_dist": 5.774,
+            "flexibility": 0.564
+          }
+        }
+      ],
+      "probability_mean": 0.004583006414274375,
+      "probability_max": 0.004713401198387146,
+      "center": [
+        19.397838827838825,
+        11.769891941391942,
+        -19.69864652014652
+      ],
+      "residue_union": [
+        "271",
+        "272",
+        "273",
+        "274",
+        "275"
+      ],
+      "residue_intersection": [
+        "271",
+        "272",
+        "274",
+        "275"
+      ],
+      "persistence": 0.3333333333333333,
+      "vote_count": 3,
+      "member_count": 3,
+      "id": "cluster_023",
+      "n_conformers": 9,
+      "rank_score": null
+    },
+    {
+      "members": [
+        {
+          "conformer_id": "conformer_03",
+          "pocket_index": 11,
+          "probability": 0.03492603451013565,
+          "centroid": [
+            -7.403357142857142,
+            -7.184357142857143,
+            -23.606214285714287
+          ],
+          "size_atoms": 14,
+          "fpocket": {
+            "score": 0.11,
+            "druggability_score": 0.0,
+            "alpha_spheres": 16.0,
+            "sasa_total": 61.517,
+            "sasa_polar": 38.573,
+            "sasa_apolar": 22.945,
+            "volume": 234.99,
+            "hydrophobic_density": 0.0,
+            "alpha_radius_mean": 3.767,
+            "alpha_solvent_access_mean": 0.443,
+            "alpha_apolar_proportion": 0.062,
+            "hydrophobicity_score": 12.2,
+            "volume_score": 3.8,
+            "polarity_score": 8.0,
+            "charge_score": -1.0,
+            "polar_atoms_proportion": 57.143,
+            "alpha_density": 2.996,
+            "com_alpha_max_dist": 7.034,
+            "flexibility": 0.36
+          }
+        },
+        {
+          "conformer_id": "conformer_04",
+          "pocket_index": 9,
+          "probability": 0.011106520891189575,
+          "centroid": [
+            -7.461777777777777,
+            -8.03788888888889,
+            -23.1785
+          ],
+          "size_atoms": 18,
+          "fpocket": {
+            "score": 0.042,
+            "druggability_score": 0.0,
+            "alpha_spheres": 18.0,
+            "sasa_total": 74.783,
+            "sasa_polar": 48.216,
+            "sasa_apolar": 26.568,
+            "volume": 211.809,
+            "hydrophobic_density": 0.0,
+            "alpha_radius_mean": 3.665,
+            "alpha_solvent_access_mean": 0.448,
+            "alpha_apolar_proportion": 0.056,
+            "hydrophobicity_score": 11.091,
+            "volume_score": 3.545,
+            "polarity_score": 8.0,
+            "charge_score": -1.0,
+            "polar_atoms_proportion": 55.556,
+            "alpha_density": 3.256,
+            "com_alpha_max_dist": 6.272,
+            "flexibility": 0.376
+          }
+        }
+      ],
+      "probability_mean": 0.023016277700662613,
+      "probability_max": 0.03492603451013565,
+      "center": [
+        -7.432567460317459,
+        -7.611123015873017,
+        -23.392357142857144
+      ],
+      "residue_union": [
+        "9",
+        "10",
+        "12",
+        "15",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "56",
+        "57"
+      ],
+      "residue_intersection": [
+        "10",
+        "12",
+        "15",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "56",
+        "57"
+      ],
+      "persistence": 0.2222222222222222,
+      "vote_count": 2,
+      "member_count": 2,
+      "id": "cluster_025",
+      "n_conformers": 9,
+      "rank_score": null
+    },
+    {
+      "members": [
+        {
+          "conformer_id": "conformer_00",
+          "pocket_index": 7,
+          "probability": 0.008411348797380924,
+          "centroid": [
+            -1.735727272727273,
+            -35.37450000000001,
+            -21.108363636363638
+          ],
+          "size_atoms": 22,
+          "fpocket": {
+            "score": 0.064,
+            "druggability_score": 0.0,
+            "alpha_spheres": 18.0,
+            "sasa_total": 77.08,
+            "sasa_polar": 39.644,
+            "sasa_apolar": 37.436,
+            "volume": 331.907,
+            "hydrophobic_density": 4.0,
+            "alpha_radius_mean": 3.948,
+            "alpha_solvent_access_mean": 0.74,
+            "alpha_apolar_proportion": 0.278,
+            "hydrophobicity_score": 1.375,
+            "volume_score": 3.5,
+            "polarity_score": 6.0,
+            "charge_score": -1.0,
+            "polar_atoms_proportion": 40.909,
+            "alpha_density": 3.587,
+            "com_alpha_max_dist": 8.315,
+            "flexibility": 0.414
+          }
+        },
+        {
+          "conformer_id": "conformer_06",
+          "pocket_index": 8,
+          "probability": 0.008403276093304157,
+          "centroid": [
+            -1.7360454545454547,
+            -35.37345454545456,
+            -21.108363636363634
+          ],
+          "size_atoms": 22,
+          "fpocket": {
+            "score": 0.063,
+            "druggability_score": 0.0,
+            "alpha_spheres": 18.0,
+            "sasa_total": 77.08,
+            "sasa_polar": 39.644,
+            "sasa_apolar": 37.436,
+            "volume": 335.156,
+            "hydrophobic_density": 4.0,
+            "alpha_radius_mean": 3.946,
+            "alpha_solvent_access_mean": 0.74,
+            "alpha_apolar_proportion": 0.278,
+            "hydrophobicity_score": 1.375,
+            "volume_score": 3.5,
+            "polarity_score": 6.0,
+            "charge_score": -1.0,
+            "polar_atoms_proportion": 40.909,
+            "alpha_density": 3.59,
+            "com_alpha_max_dist": 8.317,
+            "flexibility": 0.414
+          }
+        }
+      ],
+      "probability_mean": 0.00840731244534254,
+      "probability_max": 0.008411348797380924,
+      "center": [
+        -1.735886363636364,
+        -35.37397727272729,
+        -21.108363636363634
+      ],
+      "residue_union": [
+        "186",
+        "187",
+        "188",
+        "190",
+        "199",
+        "202",
+        "203",
+        "206"
+      ],
+      "residue_intersection": [
+        "186",
+        "187",
+        "188",
+        "190",
+        "199",
+        "202",
+        "203",
+        "206"
+      ],
+      "persistence": 0.2222222222222222,
+      "vote_count": 2,
+      "member_count": 2,
+      "id": "cluster_020",
+      "n_conformers": 9,
+      "rank_score": null
+    },
+    {
+      "members": [
+        {
+          "conformer_id": "conformer_00",
+          "pocket_index": 17,
+          "probability": 0.004831364378333092,
+          "centroid": [
+            22.361615384615384,
+            -27.977384615384615,
+            -18.659538461538464
+          ],
+          "size_atoms": 13,
+          "fpocket": {
+            "score": -0.041,
+            "druggability_score": 0.0,
+            "alpha_spheres": 16.0,
+            "sasa_total": 80.849,
+            "sasa_polar": 54.281,
+            "sasa_apolar": 26.568,
+            "volume": 278.462,
+            "hydrophobic_density": 0.0,
+            "alpha_radius_mean": 4.052,
+            "alpha_solvent_access_mean": 0.596,
+            "alpha_apolar_proportion": 0.0,
+            "hydrophobicity_score": 3.667,
+            "volume_score": 4.333,
+            "polarity_score": 4.0,
+            "charge_score": 2.0,
+            "polar_atoms_proportion": 61.538,
+            "alpha_density": 2.76,
+            "com_alpha_max_dist": 6.449,
+            "flexibility": 0.523
+          }
+        },
+        {
+          "conformer_id": "conformer_06",
+          "pocket_index": 18,
+          "probability": 0.004828799981623888,
+          "centroid": [
+            22.361615384615384,
+            -27.977307692307686,
+            -18.659307692307692
+          ],
+          "size_atoms": 13,
+          "fpocket": {
+            "score": -0.042,
+            "druggability_score": 0.0,
+            "alpha_spheres": 16.0,
+            "sasa_total": 80.849,
+            "sasa_polar": 54.281,
+            "sasa_apolar": 26.568,
+            "volume": 275.157,
+            "hydrophobic_density": 0.0,
+            "alpha_radius_mean": 4.052,
+            "alpha_solvent_access_mean": 0.596,
+            "alpha_apolar_proportion": 0.0,
+            "hydrophobicity_score": 3.667,
+            "volume_score": 4.333,
+            "polarity_score": 4.0,
+            "charge_score": 2.0,
+            "polar_atoms_proportion": 61.538,
+            "alpha_density": 2.758,
+            "com_alpha_max_dist": 6.449,
+            "flexibility": 0.523
+          }
+        }
+      ],
+      "probability_mean": 0.00483008217997849,
+      "probability_max": 0.004831364378333092,
+      "center": [
+        22.361615384615384,
+        -27.97734615384615,
+        -18.659423076923076
+      ],
+      "residue_union": [
+        "1",
+        "101",
+        "124",
+        "125",
+        "126",
+        "127"
+      ],
+      "residue_intersection": [
+        "1",
+        "101",
+        "124",
+        "125",
+        "126",
+        "127"
+      ],
+      "persistence": 0.2222222222222222,
+      "vote_count": 2,
+      "member_count": 2,
+      "id": "cluster_021",
+      "n_conformers": 9,
+      "rank_score": null
+    },
+    {
+      "members": [
+        {
+          "conformer_id": "conformer_03",
+          "pocket_index": 17,
+          "probability": 0.030148794874548912,
+          "centroid": [
+            -3.9728148148148144,
+            -18.152925925925924,
+            -5.2895925925925935
+          ],
+          "size_atoms": 27,
+          "fpocket": {
+            "score": -0.127,
+            "druggability_score": 0.088,
+            "alpha_spheres": 33.0,
+            "sasa_total": 182.802,
+            "sasa_polar": 68.077,
+            "sasa_apolar": 114.725,
+            "volume": 614.207,
+            "hydrophobic_density": 20.0,
+            "alpha_radius_mean": 4.293,
+            "alpha_solvent_access_mean": 0.526,
+            "alpha_apolar_proportion": 0.636,
+            "hydrophobicity_score": 13.889,
+            "volume_score": 5.222,
+            "polarity_score": 7.0,
+            "charge_score": 1.0,
+            "polar_atoms_proportion": 33.333,
+            "alpha_density": 4.075,
+            "com_alpha_max_dist": 8.63,
+            "flexibility": 0.604
+          }
+        }
+      ],
+      "probability_mean": 0.030148794874548912,
+      "probability_max": 0.030148794874548912,
+      "center": [
+        -3.9728148148148144,
+        -18.152925925925924,
+        -5.2895925925925935
+      ],
+      "residue_union": [
+        "13",
+        "137",
+        "138",
+        "139",
+        "142",
+        "143",
+        "221",
+        "223",
+        "226"
+      ],
+      "residue_intersection": [
+        "13",
+        "137",
+        "138",
+        "139",
+        "142",
+        "143",
+        "221",
+        "223",
+        "226"
+      ],
+      "persistence": 0.1111111111111111,
+      "vote_count": 1,
+      "member_count": 1,
+      "id": "cluster_026",
+      "n_conformers": 9,
+      "rank_score": null
+    },
+    {
+      "members": [
+        {
+          "conformer_id": "conformer_04",
+          "pocket_index": 12,
+          "probability": 0.01310705579817295,
+          "centroid": [
+            15.331105263157898,
+            -31.069894736842105,
+            -8.07057894736842
+          ],
+          "size_atoms": 19,
+          "fpocket": {
+            "score": 0.01,
+            "druggability_score": 0.0,
+            "alpha_spheres": 18.0,
+            "sasa_total": 92.564,
+            "sasa_polar": 56.335,
+            "sasa_apolar": 36.229,
+            "volume": 353.786,
+            "hydrophobic_density": 1.0,
+            "alpha_radius_mean": 3.926,
+            "alpha_solvent_access_mean": 0.414,
+            "alpha_apolar_proportion": 0.111,
+            "hydrophobicity_score": 3.3,
+            "volume_score": 4.4,
+            "polarity_score": 7.0,
+            "charge_score": 4.0,
+            "polar_atoms_proportion": 52.632,
+            "alpha_density": 3.623,
+            "com_alpha_max_dist": 8.521,
+            "flexibility": 0.561
+          }
+        }
+      ],
+      "probability_mean": 0.01310705579817295,
+      "probability_max": 0.01310705579817295,
+      "center": [
+        15.331105263157898,
+        -31.069894736842105,
+        -8.07057894736842
+      ],
+      "residue_union": [
+        "122",
+        "123",
+        "126",
+        "131",
+        "151",
+        "152",
+        "153",
+        "211",
+        "212",
+        "213"
+      ],
+      "residue_intersection": [
+        "122",
+        "123",
+        "126",
+        "131",
+        "151",
+        "152",
+        "153",
+        "211",
+        "212",
+        "213"
+      ],
+      "persistence": 0.1111111111111111,
+      "vote_count": 1,
+      "member_count": 1,
+      "id": "cluster_027",
+      "n_conformers": 9,
+      "rank_score": null
+    },
+    {
+      "members": [
+        {
+          "conformer_id": "conformer_06",
+          "pocket_index": 20,
+          "probability": 0.004638982936739922,
+          "centroid": [
+            18.071399999999997,
+            5.388999999999999,
+            -10.063
+          ],
+          "size_atoms": 15,
+          "fpocket": {
+            "score": -0.158,
+            "druggability_score": 0.0,
+            "alpha_spheres": 15.0,
+            "sasa_total": 91.495,
+            "sasa_polar": 43.19,
+            "sasa_apolar": 48.305,
+            "volume": 241.166,
+            "hydrophobic_density": 3.0,
+            "alpha_radius_mean": 4.207,
+            "alpha_solvent_access_mean": 0.571,
+            "alpha_apolar_proportion": 0.267,
+            "hydrophobicity_score": -5.667,
+            "volume_score": 4.333,
+            "polarity_score": 6.0,
+            "charge_score": 0.0,
+            "polar_atoms_proportion": 53.333,
+            "alpha_density": 2.014,
+            "com_alpha_max_dist": 5.21,
+            "flexibility": 0.507
+          }
+        }
+      ],
+      "probability_mean": 0.004638982936739922,
+      "probability_max": 0.004638982936739922,
+      "center": [
+        18.071399999999997,
+        5.388999999999999,
+        -10.063
+      ],
+      "residue_union": [
+        "245",
+        "247",
+        "277",
+        "280",
+        "281",
+        "284"
+      ],
+      "residue_intersection": [
+        "245",
+        "247",
+        "277",
+        "280",
+        "281",
+        "284"
+      ],
+      "persistence": 0.1111111111111111,
+      "vote_count": 1,
+      "member_count": 1,
+      "id": "cluster_028",
+      "n_conformers": 9,
+      "rank_score": null
+    }
+  ],
+  "meta": {
+    "pdb_path": "/workspace/AlloFlow/test_results/pdbs/4HO6.pdb",
+    "chain_id": "A",
+    "n_conformers": 8,
+    "include_original": true,
+    "seed": 0,
+    "jaccard_threshold": 0.4,
+    "center_distance_threshold": null,
+    "device": "auto",
+    "local_files_only": false,
+    "per_conformer_meta": {
+      "conformer_base": {
+        "sequence_length": 297,
+        "pocket_count": 17,
+        "device": "cuda:0",
+        "fpocket_bin": "fpocket",
+        "fpocket_version": "***** POCKET HUNTING BEGINS ***** ",
+        "fpocket_dir": "/workspace/AlloFlow/.cache/alloflow_lite/fpocket/conformer_base_out",
+        "mtl_weights": "/workspace/AlloFlow/models/deepallo/prot-bert-deepallo-mtl.bin",
+        "automl_dir": "/workspace/AlloFlow/models/autogluon/cosbi-ku/deepallo-automl/ag-20250921_091540"
+      },
+      "conformer_00": {
+        "sequence_length": 297,
+        "pocket_count": 18,
+        "device": "cuda:0",
+        "fpocket_bin": "fpocket",
+        "fpocket_version": "***** POCKET HUNTING BEGINS ***** ",
+        "fpocket_dir": "/workspace/AlloFlow/.cache/alloflow_lite/fpocket/conformer_00_out",
+        "mtl_weights": "/workspace/AlloFlow/models/deepallo/prot-bert-deepallo-mtl.bin",
+        "automl_dir": "/workspace/AlloFlow/models/autogluon/cosbi-ku/deepallo-automl/ag-20250921_091540"
+      },
+      "conformer_01": {
+        "sequence_length": 297,
+        "pocket_count": 17,
+        "device": "cuda:0",
+        "fpocket_bin": "fpocket",
+        "fpocket_version": "***** POCKET HUNTING BEGINS ***** ",
+        "fpocket_dir": "/workspace/AlloFlow/.cache/alloflow_lite/fpocket/conformer_01_out",
+        "mtl_weights": "/workspace/AlloFlow/models/deepallo/prot-bert-deepallo-mtl.bin",
+        "automl_dir": "/workspace/AlloFlow/models/autogluon/cosbi-ku/deepallo-automl/ag-20250921_091540"
+      },
+      "conformer_02": {
+        "sequence_length": 297,
+        "pocket_count": 16,
+        "device": "cuda:0",
+        "fpocket_bin": "fpocket",
+        "fpocket_version": "***** POCKET HUNTING BEGINS ***** ",
+        "fpocket_dir": "/workspace/AlloFlow/.cache/alloflow_lite/fpocket/conformer_02_out",
+        "mtl_weights": "/workspace/AlloFlow/models/deepallo/prot-bert-deepallo-mtl.bin",
+        "automl_dir": "/workspace/AlloFlow/models/autogluon/cosbi-ku/deepallo-automl/ag-20250921_091540"
+      },
+      "conformer_03": {
+        "sequence_length": 297,
+        "pocket_count": 17,
+        "device": "cuda:0",
+        "fpocket_bin": "fpocket",
+        "fpocket_version": "***** POCKET HUNTING BEGINS ***** ",
+        "fpocket_dir": "/workspace/AlloFlow/.cache/alloflow_lite/fpocket/conformer_03_out",
+        "mtl_weights": "/workspace/AlloFlow/models/deepallo/prot-bert-deepallo-mtl.bin",
+        "automl_dir": "/workspace/AlloFlow/models/autogluon/cosbi-ku/deepallo-automl/ag-20250921_091540"
+      },
+      "conformer_04": {
+        "sequence_length": 297,
+        "pocket_count": 17,
+        "device": "cuda:0",
+        "fpocket_bin": "fpocket",
+        "fpocket_version": "***** POCKET HUNTING BEGINS ***** ",
+        "fpocket_dir": "/workspace/AlloFlow/.cache/alloflow_lite/fpocket/conformer_04_out",
+        "mtl_weights": "/workspace/AlloFlow/models/deepallo/prot-bert-deepallo-mtl.bin",
+        "automl_dir": "/workspace/AlloFlow/models/autogluon/cosbi-ku/deepallo-automl/ag-20250921_091540"
+      },
+      "conformer_05": {
+        "sequence_length": 297,
+        "pocket_count": 20,
+        "device": "cuda:0",
+        "fpocket_bin": "fpocket",
+        "fpocket_version": "***** POCKET HUNTING BEGINS ***** ",
+        "fpocket_dir": "/workspace/AlloFlow/.cache/alloflow_lite/fpocket/conformer_05_out",
+        "mtl_weights": "/workspace/AlloFlow/models/deepallo/prot-bert-deepallo-mtl.bin",
+        "automl_dir": "/workspace/AlloFlow/models/autogluon/cosbi-ku/deepallo-automl/ag-20250921_091540"
+      },
+      "conformer_06": {
+        "sequence_length": 297,
+        "pocket_count": 20,
+        "device": "cuda:0",
+        "fpocket_bin": "fpocket",
+        "fpocket_version": "***** POCKET HUNTING BEGINS ***** ",
+        "fpocket_dir": "/workspace/AlloFlow/.cache/alloflow_lite/fpocket/conformer_06_out",
+        "mtl_weights": "/workspace/AlloFlow/models/deepallo/prot-bert-deepallo-mtl.bin",
+        "automl_dir": "/workspace/AlloFlow/models/autogluon/cosbi-ku/deepallo-automl/ag-20250921_091540"
+      },
+      "conformer_07": {
+        "sequence_length": 297,
+        "pocket_count": 17,
+        "device": "cuda:0",
+        "fpocket_bin": "fpocket",
+        "fpocket_version": "***** POCKET HUNTING BEGINS ***** ",
+        "fpocket_dir": "/workspace/AlloFlow/.cache/alloflow_lite/fpocket/conformer_07_out",
+        "mtl_weights": "/workspace/AlloFlow/models/deepallo/prot-bert-deepallo-mtl.bin",
+        "automl_dir": "/workspace/AlloFlow/models/autogluon/cosbi-ku/deepallo-automl/ag-20250921_091540"
+      }
+    },
+    "duration_sec": 44.743,
+    "failures": {}
+  }
+}

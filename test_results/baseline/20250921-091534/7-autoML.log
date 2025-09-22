@@ -1,0 +1,604 @@
+No path specified. Models will be saved in: "AutogluonModels/ag-20250921_091540"
+Verbosity: 2 (Standard Logging)
+=================== System Info ===================
+AutoGluon Version:  1.4.0
+Python Version:     3.11.13
+Operating System:   Linux
+Platform Machine:   x86_64
+Platform Version:   #236-Ubuntu SMP Fri Apr 11 19:53:21 UTC 2025
+CPU Count:          12
+Memory Avail:       67.90 GB / 82.48 GB (82.3%)
+Disk Space Avail:   50.52 GB / 69.00 GB (73.2%)
+===================================================
+Presets specified: ['best_quality']
+Using hyperparameters preset: hyperparameters='zeroshot'
+Setting dynamic_stacking from 'auto' to True. Reason: Enable dynamic_stacking when use_bag_holdout is disabled. (use_bag_holdout=False)
+Stack configuration (auto_stack=True): num_stack_levels=1, num_bag_folds=8, num_bag_sets=1
+DyStack is enabled (dynamic_stacking=True). AutoGluon will try to determine whether the input data is affected by stacked overfitting and enable or disable stacking as a consequence.
+	This is used to identify the optimal `num_stack_levels` value. Copies of AutoGluon will be fit on subsets of the data. Then holdout validation data is used to detect stacked overfitting.
+	Running DyStack for up to 900s of the 3600s of remaining time (25%).
+	Running DyStack sub-fit in a ray process to avoid memory leakage. Enabling ray logging (enable_ray_logging=True). Specify `ds_args={'enable_ray_logging': False}` if you experience logging issues.
+2025-09-21 09:15:41,217	INFO utils.py:576 -- Detected RAY_USE_MULTIPROCESSING_CPU_COUNT=1: Using multiprocessing.cpu_count() to detect the number of CPUs. This may be inconsistent when used inside docker. To correctly detect CPUs, unset the env var: `RAY_USE_MULTIPROCESSING_CPU_COUNT`.
+2025-09-21 09:15:41,381	INFO worker.py:1843 -- Started a local Ray instance. View the dashboard at [1m[32mhttp://127.0.0.1:8265 [39m[22m
+		Context path: "/workspace/AlloFlow/vendor/deepallo-main/AutogluonModels/ag-20250921_091540/ds_sub_fit/sub_fit_ho"
+[36m(_dystack pid=3356)[0m Running DyStack sub-fit ...
+[36m(_dystack pid=3356)[0m Beginning AutoGluon training ... Time limit = 898s
+[36m(_dystack pid=3356)[0m AutoGluon will save models to "/workspace/AlloFlow/vendor/deepallo-main/AutogluonModels/ag-20250921_091540/ds_sub_fit/sub_fit_ho"
+[36m(_dystack pid=3356)[0m Train Data Rows:    3104
+[36m(_dystack pid=3356)[0m Train Data Columns: 1043
+[36m(_dystack pid=3356)[0m Label Column:       1044
+[36m(_dystack pid=3356)[0m Problem Type:       binary
+[36m(_dystack pid=3356)[0m Preprocessing data ...
+[36m(_dystack pid=3356)[0m Selected class <--> label mapping:  class 1 = 1, class 0 = 0
+[36m(_dystack pid=3356)[0m Using Feature Generators to preprocess the data ...
+[36m(_dystack pid=3356)[0m Fitting AutoMLPipelineFeatureGenerator...
+[36m(_dystack pid=3356)[0m 	Available Memory:                    67996.86 MB
+[36m(_dystack pid=3356)[0m 	Train Data (Original)  Memory Usage: 24.70 MB (0.0% of available memory)
+[36m(_dystack pid=3356)[0m 	Inferring data type of each feature based on column values. Set feature_metadata_in to manually specify special dtypes of the features.
+[36m(_dystack pid=3356)[0m 	Stage 1 Generators:
+[36m(_dystack pid=3356)[0m 		Fitting AsTypeFeatureGenerator...
+[36m(_dystack pid=3356)[0m 	Stage 2 Generators:
+[36m(_dystack pid=3356)[0m 		Fitting FillNaFeatureGenerator...
+[36m(_dystack pid=3356)[0m 	Stage 3 Generators:
+[36m(_dystack pid=3356)[0m 		Fitting IdentityFeatureGenerator...
+[36m(_dystack pid=3356)[0m 	Stage 4 Generators:
+[36m(_dystack pid=3356)[0m 		Fitting DropUniqueFeatureGenerator...
+[36m(_dystack pid=3356)[0m 	Stage 5 Generators:
+[36m(_dystack pid=3356)[0m 		Fitting DropDuplicatesFeatureGenerator...
+[36m(_dystack pid=3356)[0m 	Types of features in original data (raw dtype, special dtypes):
+[36m(_dystack pid=3356)[0m 		('float', []) : 1043 | ['1', '2', '3', '4', '5', ...]
+[36m(_dystack pid=3356)[0m 	Types of features in processed data (raw dtype, special dtypes):
+[36m(_dystack pid=3356)[0m 		('float', []) : 1043 | ['1', '2', '3', '4', '5', ...]
+[36m(_dystack pid=3356)[0m 	1.9s = Fit runtime
+[36m(_dystack pid=3356)[0m 	1043 features in original data used to generate 1043 features in processed data.
+[36m(_dystack pid=3356)[0m 	Train Data (Processed) Memory Usage: 24.70 MB (0.0% of available memory)
+[36m(_dystack pid=3356)[0m Data preprocessing and feature engineering runtime = 1.98s ...
+[36m(_dystack pid=3356)[0m AutoGluon will gauge predictive performance using evaluation metric: 'f1'
+[36m(_dystack pid=3356)[0m 	To change this, specify the eval_metric parameter of Predictor()
+[36m(_dystack pid=3356)[0m Large model count detected (110 configs) ... Only displaying the first 3 models of each family. To see all, set `verbosity=3`.
+[36m(_dystack pid=3356)[0m User-specified model hyperparameters to be fit:
+[36m(_dystack pid=3356)[0m {
+[36m(_dystack pid=3356)[0m 	'NN_TORCH': [{}, {'activation': 'elu', 'dropout_prob': 0.10077639529843717, 'hidden_size': 108, 'learning_rate': 0.002735937344002146, 'num_layers': 4, 'use_batchnorm': True, 'weight_decay': 1.356433327634438e-12, 'ag_args': {'name_suffix': '_r79', 'priority': -2}}, {'activation': 'elu', 'dropout_prob': 0.11897478034205347, 'hidden_size': 213, 'learning_rate': 0.0010474382260641949, 'num_layers': 4, 'use_batchnorm': False, 'weight_decay': 5.594471067786272e-10, 'ag_args': {'name_suffix': '_r22', 'priority': -7}}],
+[36m(_dystack pid=3356)[0m 	'GBM': [{'extra_trees': True, 'ag_args': {'name_suffix': 'XT'}}, {}, {'learning_rate': 0.03, 'num_leaves': 128, 'feature_fraction': 0.9, 'min_data_in_leaf': 3, 'ag_args': {'name_suffix': 'Large', 'priority': 0, 'hyperparameter_tune_kwargs': None}}],
+[36m(_dystack pid=3356)[0m 	'CAT': [{}, {'depth': 6, 'grow_policy': 'SymmetricTree', 'l2_leaf_reg': 2.1542798306067823, 'learning_rate': 0.06864209415792857, 'max_ctr_complexity': 4, 'one_hot_max_size': 10, 'ag_args': {'name_suffix': '_r177', 'priority': -1}}, {'depth': 8, 'grow_policy': 'Depthwise', 'l2_leaf_reg': 2.7997999596449104, 'learning_rate': 0.031375015734637225, 'max_ctr_complexity': 2, 'one_hot_max_size': 3, 'ag_args': {'name_suffix': '_r9', 'priority': -5}}],
+[36m(_dystack pid=3356)[0m 	'XGB': [{}, {'colsample_bytree': 0.6917311125174739, 'enable_categorical': False, 'learning_rate': 0.018063876087523967, 'max_depth': 10, 'min_child_weight': 0.6028633586934382, 'ag_args': {'name_suffix': '_r33', 'priority': -8}}, {'colsample_bytree': 0.6628423832084077, 'enable_categorical': False, 'learning_rate': 0.08775715546881824, 'max_depth': 5, 'min_child_weight': 0.6294123374222513, 'ag_args': {'name_suffix': '_r89', 'priority': -16}}],
+[36m(_dystack pid=3356)[0m 	'FASTAI': [{}, {'bs': 256, 'emb_drop': 0.5411770367537934, 'epochs': 43, 'layers': [800, 400], 'lr': 0.01519848858318159, 'ps': 0.23782946566604385, 'ag_args': {'name_suffix': '_r191', 'priority': -4}}, {'bs': 2048, 'emb_drop': 0.05070411322605811, 'epochs': 29, 'layers': [200, 100], 'lr': 0.08974235041576624, 'ps': 0.10393466140748028, 'ag_args': {'name_suffix': '_r102', 'priority': -11}}],
+[36m(_dystack pid=3356)[0m 	'RF': [{'criterion': 'gini', 'ag_args': {'name_suffix': 'Gini', 'problem_types': ['binary', 'multiclass']}}, {'criterion': 'entropy', 'ag_args': {'name_suffix': 'Entr', 'problem_types': ['binary', 'multiclass']}}, {'criterion': 'squared_error', 'ag_args': {'name_suffix': 'MSE', 'problem_types': ['regression', 'quantile']}}],
+[36m(_dystack pid=3356)[0m 	'XT': [{'criterion': 'gini', 'ag_args': {'name_suffix': 'Gini', 'problem_types': ['binary', 'multiclass']}}, {'criterion': 'entropy', 'ag_args': {'name_suffix': 'Entr', 'problem_types': ['binary', 'multiclass']}}, {'criterion': 'squared_error', 'ag_args': {'name_suffix': 'MSE', 'problem_types': ['regression', 'quantile']}}],
+[36m(_dystack pid=3356)[0m }
+[36m(_dystack pid=3356)[0m AutoGluon will fit 2 stack levels (L1 to L2) ...
+[36m(_dystack pid=3356)[0m Fitting 108 L1 models, fit_strategy="sequential" ...
+[36m(_dystack pid=3356)[0m Fitting model: LightGBMXT_BAG_L1 ... Training model for up to 597.03s of the 895.76s of remaining time.
+[36m(_dystack pid=3356)[0m 	Fitting 8 child models (S1F1 - S1F8) | Fitting with ParallelLocalFoldFittingStrategy (1.0 workers, per: cpus=1, gpus=1, memory=0.52%)
+[36m(_ray_fit pid=3354)[0m 	Training S1F1 with GPU, note that this may negatively impact model quality compared to CPU training.
+[36m(_ray_fit pid=3354)[0m 1 warning generated.
+[36m(_ray_fit pid=3354)[0m 1 warning generated.
+[36m(_ray_fit pid=3354)[0m 1 warning generated.
+[36m(_ray_fit pid=3354)[0m 1 warning generated.
+[36m(_ray_fit pid=3354)[0m 1 warning generated.
+[36m(_ray_fit pid=3354)[0m 1 warning generated.
+[36m(_ray_fit pid=3354)[0m 1 warning generated.
+[36m(_ray_fit pid=3354)[0m 1 warning generated.
+[36m(_ray_fit pid=3354)[0m 1 warning generated.
+[36m(_ray_fit pid=3354)[0m 1 warning generated.
+[36m(_ray_fit pid=3354)[0m 1 warning generated.
+[36m(_ray_fit pid=3354)[0m 1 warning generated.
+[36m(_ray_fit pid=3354)[0m 1 warning generated.
+[36m(_ray_fit pid=3354)[0m 1 warning generated.
+[36m(_ray_fit pid=3354)[0m 1 warning generated.
+[36m(_ray_fit pid=3354)[0m 1 warning generated.
+[36m(_ray_fit pid=3354)[0m 1 warning generated.
+[36m(_ray_fit pid=3354)[0m 1 warning generated.
+[36m(_ray_fit pid=3354)[0m 1 warning generated.
+[36m(_ray_fit pid=3354)[0m 1 warning generated.
+[36m(_ray_fit pid=3354)[0m 1 warning generated.
+[36m(_ray_fit pid=3354)[0m 1 warning generated.
+[36m(_ray_fit pid=3354)[0m 1 warning generated.
+[36m(_ray_fit pid=3354)[0m 1 warning generated.
+[36m(_ray_fit pid=3354)[0m 1 warning generated.
+[36m(_ray_fit pid=3354)[0m 1 warning generated.
+[36m(_ray_fit pid=3354)[0m 1 warning generated.
+[36m(_ray_fit pid=3354)[0m 1 warning generated.
+[36m(_ray_fit pid=3354)[0m 1 warning generated.
+[36m(_ray_fit pid=3354)[0m 1 warning generated.
+[36m(_ray_fit pid=3354)[0m 1 warning generated.
+[36m(_ray_fit pid=3354)[0m 1 warning generated.
+[36m(_ray_fit pid=3354)[0m 1 warning generated.
+[36m(_ray_fit pid=3357)[0m 	Training S1F2 with GPU, note that this may negatively impact model quality compared to CPU training.
+[36m(_ray_fit pid=3367)[0m 	Training S1F3 with GPU, note that this may negatively impact model quality compared to CPU training.
+[36m(_ray_fit pid=3351)[0m 	Training S1F4 with GPU, note that this may negatively impact model quality compared to CPU training.
+[36m(_ray_fit pid=3353)[0m 	Training S1F5 with GPU, note that this may negatively impact model quality compared to CPU training.
+[36m(_ray_fit pid=3350)[0m 	Training S1F6 with GPU, note that this may negatively impact model quality compared to CPU training.
+[36m(_ray_fit pid=3348)[0m 	Training S1F7 with GPU, note that this may negatively impact model quality compared to CPU training.
+[36m(_ray_fit pid=3352)[0m 	Training S1F8 with GPU, note that this may negatively impact model quality compared to CPU training.
+[36m(_dystack pid=3356)[0m 	0.8784	 = Validation score   (f1)
+[36m(_dystack pid=3356)[0m 	109.66s	 = Training   runtime
+[36m(_dystack pid=3356)[0m 	0.04s	 = Validation runtime
+[36m(_dystack pid=3356)[0m Fitting model: LightGBM_BAG_L1 ... Training model for up to 486.00s of the 784.73s of remaining time.
+[36m(_dystack pid=3356)[0m 	Fitting 8 child models (S1F1 - S1F8) | Fitting with ParallelLocalFoldFittingStrategy (1.0 workers, per: cpus=1, gpus=1, memory=0.52%)
+[36m(_ray_fit pid=3355)[0m 	Training S1F1 with GPU, note that this may negatively impact model quality compared to CPU training.
+[36m(_ray_fit pid=3349)[0m 	Training S1F2 with GPU, note that this may negatively impact model quality compared to CPU training.
+[36m(_ray_fit pid=3359)[0m 	Training S1F3 with GPU, note that this may negatively impact model quality compared to CPU training.
+[36m(_ray_fit pid=3362)[0m 	Training S1F4 with GPU, note that this may negatively impact model quality compared to CPU training.
+[36m(_ray_fit pid=5383)[0m 	Training S1F5 with GPU, note that this may negatively impact model quality compared to CPU training.
+[36m(_ray_fit pid=5483)[0m 	Training S1F6 with GPU, note that this may negatively impact model quality compared to CPU training.
+[36m(_ray_fit pid=5580)[0m 	Training S1F7 with GPU, note that this may negatively impact model quality compared to CPU training.
+[36m(_ray_fit pid=5681)[0m 	Training S1F8 with GPU, note that this may negatively impact model quality compared to CPU training.
+[36m(_dystack pid=3356)[0m 	0.8812	 = Validation score   (f1)
+[36m(_dystack pid=3356)[0m 	196.0s	 = Training   runtime
+[36m(_dystack pid=3356)[0m 	0.04s	 = Validation runtime
+[36m(_dystack pid=3356)[0m Fitting model: RandomForestGini_BAG_L1 ... Training model for up to 288.79s of the 587.52s of remaining time.
+[36m(_dystack pid=3356)[0m 	0.8529	 = Validation score   (f1)
+[36m(_dystack pid=3356)[0m 	2.38s	 = Training   runtime
+[36m(_dystack pid=3356)[0m 	0.38s	 = Validation runtime
+[36m(_dystack pid=3356)[0m Fitting model: RandomForestEntr_BAG_L1 ... Training model for up to 285.82s of the 584.55s of remaining time.
+[36m(_dystack pid=3356)[0m 	0.8515	 = Validation score   (f1)
+[36m(_dystack pid=3356)[0m 	1.54s	 = Training   runtime
+[36m(_dystack pid=3356)[0m 	0.36s	 = Validation runtime
+[36m(_dystack pid=3356)[0m Fitting model: CatBoost_BAG_L1 ... Training model for up to 283.73s of the 582.46s of remaining time.
+[36m(_dystack pid=3356)[0m 	Fitting 8 child models (S1F1 - S1F8) | Fitting with ParallelLocalFoldFittingStrategy (1.0 workers, per: cpus=1, gpus=1, memory=2.15%)
+[36m(_ray_fit pid=5816)[0m 	Training S1F1 with GPU, note that this may negatively impact model quality compared to CPU training.
+[36m(_ray_fit pid=5816)[0m 	Warning: CatBoost on GPU is experimental. If you encounter issues, use CPU for training CatBoost instead.
+[36m(_ray_fit pid=5817)[0m 	Training S1F2 with GPU, note that this may negatively impact model quality compared to CPU training.
+[36m(_ray_fit pid=5817)[0m 	Warning: CatBoost on GPU is experimental. If you encounter issues, use CPU for training CatBoost instead.
+[36m(_ray_fit pid=6016)[0m 	Training S1F3 with GPU, note that this may negatively impact model quality compared to CPU training.
+[36m(_ray_fit pid=6016)[0m 	Warning: CatBoost on GPU is experimental. If you encounter issues, use CPU for training CatBoost instead.
+[36m(_ray_fit pid=6117)[0m 	Training S1F4 with GPU, note that this may negatively impact model quality compared to CPU training.
+[36m(_ray_fit pid=6117)[0m 	Warning: CatBoost on GPU is experimental. If you encounter issues, use CPU for training CatBoost instead.
+[36m(_ray_fit pid=6217)[0m 	Training S1F5 with GPU, note that this may negatively impact model quality compared to CPU training.
+[36m(_ray_fit pid=6217)[0m 	Warning: CatBoost on GPU is experimental. If you encounter issues, use CPU for training CatBoost instead.
+[36m(_ray_fit pid=6316)[0m 	Training S1F6 with GPU, note that this may negatively impact model quality compared to CPU training.
+[36m(_ray_fit pid=6316)[0m 	Warning: CatBoost on GPU is experimental. If you encounter issues, use CPU for training CatBoost instead.
+[36m(_ray_fit pid=6414)[0m 	Training S1F7 with GPU, note that this may negatively impact model quality compared to CPU training.
+[36m(_ray_fit pid=6414)[0m 	Warning: CatBoost on GPU is experimental. If you encounter issues, use CPU for training CatBoost instead.
+[36m(_ray_fit pid=6513)[0m 	Training S1F8 with GPU, note that this may negatively impact model quality compared to CPU training.
+[36m(_ray_fit pid=6513)[0m 	Warning: CatBoost on GPU is experimental. If you encounter issues, use CPU for training CatBoost instead.
+[36m(_dystack pid=3356)[0m 	0.8655	 = Validation score   (f1)
+[36m(_dystack pid=3356)[0m 	89.07s	 = Training   runtime
+[36m(_dystack pid=3356)[0m 	0.08s	 = Validation runtime
+[36m(_dystack pid=3356)[0m Fitting model: ExtraTreesGini_BAG_L1 ... Training model for up to 193.17s of the 491.90s of remaining time.
+[36m(_dystack pid=3356)[0m 	0.8522	 = Validation score   (f1)
+[36m(_dystack pid=3356)[0m 	0.78s	 = Training   runtime
+[36m(_dystack pid=3356)[0m 	0.36s	 = Validation runtime
+[36m(_dystack pid=3356)[0m Fitting model: ExtraTreesEntr_BAG_L1 ... Training model for up to 191.83s of the 490.56s of remaining time.
+[36m(_dystack pid=3356)[0m 	0.855	 = Validation score   (f1)
+[36m(_dystack pid=3356)[0m 	0.86s	 = Training   runtime
+[36m(_dystack pid=3356)[0m 	0.4s	 = Validation runtime
+[36m(_dystack pid=3356)[0m Fitting model: NeuralNetFastAI_BAG_L1 ... Training model for up to 190.38s of the 489.11s of remaining time.
+[36m(_dystack pid=3356)[0m 	Fitting 8 child models (S1F1 - S1F8) | Fitting with ParallelLocalFoldFittingStrategy (1.0 workers, per: cpus=1, gpus=1, memory=0.40%)
+[36m(_ray_fit pid=6653)[0m No improvement since epoch 6: early stopping
+[36m(_dystack pid=3356)[0m 	0.8966	 = Validation score   (f1)
+[36m(_dystack pid=3356)[0m 	46.02s	 = Training   runtime
+[36m(_dystack pid=3356)[0m 	0.09s	 = Validation runtime
+[36m(_dystack pid=3356)[0m Fitting model: XGBoost_BAG_L1 ... Training model for up to 142.85s of the 441.58s of remaining time.
+[36m(_dystack pid=3356)[0m 	Fitting 8 child models (S1F1 - S1F8) | Fitting with ParallelLocalFoldFittingStrategy (1.0 workers, per: cpus=1, gpus=1, memory=0.90%)
+[36m(_ray_fit pid=7183)[0m /venv/alloflow/lib/python3.11/site-packages/xgboost/core.py:160: UserWarning: [09:23:23] WARNING: /workspace/src/common/error_msg.cc:58: Falling back to prediction using DMatrix due to mismatched devices. This might lead to higher memory usage and slower performance. XGBoost is running on: cuda:0, while the input data is on: cpu.
+[36m(_ray_fit pid=7183)[0m Potential solutions:
+[36m(_ray_fit pid=7183)[0m - Use a data structure that matches the device ordinal in the booster.
+[36m(_ray_fit pid=7183)[0m - Set the device for booster before call to inplace_predict.
+[36m(_ray_fit pid=7183)[0m 
+[36m(_ray_fit pid=7183)[0m This warning will only be shown once.
+[36m(_ray_fit pid=7183)[0m 
+[36m(_ray_fit pid=7183)[0m   warnings.warn(smsg, UserWarning)
+[36m(_ray_fit pid=7184)[0m 
+[36m(_ray_fit pid=7184)[0m 
+[36m(_ray_fit pid=7309)[0m 
+[36m(_ray_fit pid=7309)[0m 
+[36m(_ray_fit pid=7309)[0m /venv/alloflow/lib/python3.11/site-packages/xgboost/core.py:160: UserWarning: [09:23:30] WARNING: /workspace/src/common/error_msg.cc:58: Falling back to prediction using DMatrix due to mismatched devices. This might lead to higher memory usage and slower performance. XGBoost is running on: cuda:0, while the input data is on: cpu.[32m [repeated 2x across cluster] (Ray deduplicates logs by default. Set RAY_DEDUP_LOGS=0 to disable log deduplication, or see https://docs.ray.io/en/master/ray-observability/user-guides/configure-logging.html#log-deduplication for more options.)[0m
+[36m(_ray_fit pid=7309)[0m Potential solutions:[32m [repeated 2x across cluster][0m
+[36m(_ray_fit pid=7309)[0m - Use a data structure that matches the device ordinal in the booster.[32m [repeated 2x across cluster][0m
+[36m(_ray_fit pid=7309)[0m - Set the device for booster before call to inplace_predict.[32m [repeated 2x across cluster][0m
+[36m(_ray_fit pid=7309)[0m This warning will only be shown once.[32m [repeated 2x across cluster][0m
+[36m(_ray_fit pid=7309)[0m   warnings.warn(smsg, UserWarning)[32m [repeated 2x across cluster][0m
+[36m(_ray_fit pid=7370)[0m 
+[36m(_ray_fit pid=7370)[0m 
+[36m(_ray_fit pid=7432)[0m 
+[36m(_ray_fit pid=7432)[0m 
+[36m(_ray_fit pid=7432)[0m /venv/alloflow/lib/python3.11/site-packages/xgboost/core.py:160: UserWarning: [09:23:37] WARNING: /workspace/src/common/error_msg.cc:58: Falling back to prediction using DMatrix due to mismatched devices. This might lead to higher memory usage and slower performance. XGBoost is running on: cuda:0, while the input data is on: cpu.[32m [repeated 2x across cluster][0m
+[36m(_ray_fit pid=7432)[0m Potential solutions:[32m [repeated 2x across cluster][0m
+[36m(_ray_fit pid=7432)[0m - Use a data structure that matches the device ordinal in the booster.[32m [repeated 2x across cluster][0m
+[36m(_ray_fit pid=7432)[0m - Set the device for booster before call to inplace_predict.[32m [repeated 2x across cluster][0m
+[36m(_ray_fit pid=7432)[0m This warning will only be shown once.[32m [repeated 2x across cluster][0m
+[36m(_ray_fit pid=7432)[0m   warnings.warn(smsg, UserWarning)[32m [repeated 2x across cluster][0m
+[36m(_ray_fit pid=7495)[0m 
+[36m(_ray_fit pid=7495)[0m 
+[36m(_ray_fit pid=7556)[0m 
+[36m(_ray_fit pid=7556)[0m 
+[36m(_ray_fit pid=7556)[0m /venv/alloflow/lib/python3.11/site-packages/xgboost/core.py:160: UserWarning: [09:23:44] WARNING: /workspace/src/common/error_msg.cc:58: Falling back to prediction using DMatrix due to mismatched devices. This might lead to higher memory usage and slower performance. XGBoost is running on: cuda:0, while the input data is on: cpu.[32m [repeated 2x across cluster][0m
+[36m(_ray_fit pid=7556)[0m Potential solutions:[32m [repeated 2x across cluster][0m
+[36m(_ray_fit pid=7556)[0m - Use a data structure that matches the device ordinal in the booster.[32m [repeated 2x across cluster][0m
+[36m(_ray_fit pid=7556)[0m - Set the device for booster before call to inplace_predict.[32m [repeated 2x across cluster][0m
+[36m(_ray_fit pid=7556)[0m This warning will only be shown once.[32m [repeated 2x across cluster][0m
+[36m(_ray_fit pid=7556)[0m   warnings.warn(smsg, UserWarning)[32m [repeated 2x across cluster][0m
+[36m(_dystack pid=3356)[0m 	0.8778	 = Validation score   (f1)
+[36m(_dystack pid=3356)[0m 	27.02s	 = Training   runtime
+[36m(_dystack pid=3356)[0m 	0.16s	 = Validation runtime
+[36m(_dystack pid=3356)[0m Fitting model: NeuralNetTorch_BAG_L1 ... Training model for up to 114.33s of the 413.06s of remaining time.
+[36m(_ray_fit pid=7618)[0m 
+[36m(_ray_fit pid=7618)[0m 
+[36m(_dystack pid=3356)[0m 	Fitting 8 child models (S1F1 - S1F8) | Fitting with ParallelLocalFoldFittingStrategy (1.0 workers, per: cpus=1, gpus=1, memory=0.22%)
+[36m(_ray_fit pid=7889)[0m 	Ran out of time, stopping training early. (Stopping on epoch 76)
+[36m(_ray_fit pid=7618)[0m /venv/alloflow/lib/python3.11/site-packages/xgboost/core.py:160: UserWarning: [09:23:48] WARNING: /workspace/src/common/error_msg.cc:58: Falling back to prediction using DMatrix due to mismatched devices. This might lead to higher memory usage and slower performance. XGBoost is running on: cuda:0, while the input data is on: cpu.
+[36m(_ray_fit pid=7618)[0m Potential solutions:
+[36m(_ray_fit pid=7618)[0m - Use a data structure that matches the device ordinal in the booster.
+[36m(_ray_fit pid=7618)[0m - Set the device for booster before call to inplace_predict.
+[36m(_ray_fit pid=7618)[0m This warning will only be shown once.
+[36m(_ray_fit pid=7618)[0m   warnings.warn(smsg, UserWarning)
+[36m(_dystack pid=3356)[0m 	0.89	 = Validation score   (f1)
+[36m(_dystack pid=3356)[0m 	90.66s	 = Training   runtime
+[36m(_dystack pid=3356)[0m 	0.79s	 = Validation runtime
+[36m(_dystack pid=3356)[0m Fitting model: LightGBMLarge_BAG_L1 ... Training model for up to 22.06s of the 320.79s of remaining time.
+[36m(_dystack pid=3356)[0m 	Fitting 8 child models (S1F1 - S1F8) | Fitting with ParallelLocalFoldFittingStrategy (1.0 workers, per: cpus=1, gpus=1, memory=1.41%)
+[36m(_ray_fit pid=8230)[0m 	Training S1F1 with GPU, note that this may negatively impact model quality compared to CPU training.
+[36m(_ray_fit pid=8230)[0m 	Ran out of time, early stopping on iteration 3. Best iteration is:
+[36m(_ray_fit pid=8230)[0m 	[1]	valid_set's binary_logloss: 0.233682	valid_set's f1: 0
+[36m(_ray_fit pid=8229)[0m 	Training S1F2 with GPU, note that this may negatively impact model quality compared to CPU training.
+[36m(_ray_fit pid=8411)[0m 	Training S1F3 with GPU, note that this may negatively impact model quality compared to CPU training.
+[36m(_ray_fit pid=8229)[0m 	Ran out of time, early stopping on iteration 3. Best iteration is:
+[36m(_ray_fit pid=8229)[0m 	[1]	valid_set's binary_logloss: 0.236716	valid_set's f1: 0
+[36m(_ray_fit pid=8411)[0m 	Ran out of time, early stopping on iteration 3. Best iteration is:
+[36m(_ray_fit pid=8411)[0m 	[1]	valid_set's binary_logloss: 0.232859	valid_set's f1: 0
+[36m(_ray_fit pid=8501)[0m 	Training S1F4 with GPU, note that this may negatively impact model quality compared to CPU training.
+[36m(_ray_fit pid=8591)[0m 	Training S1F5 with GPU, note that this may negatively impact model quality compared to CPU training.
+[36m(_ray_fit pid=8501)[0m 	Ran out of time, early stopping on iteration 3. Best iteration is:
+[36m(_ray_fit pid=8501)[0m 	[1]	valid_set's binary_logloss: 0.225489	valid_set's f1: 0
+[36m(_ray_fit pid=8591)[0m 	Ran out of time, early stopping on iteration 3. Best iteration is:
+[36m(_ray_fit pid=8591)[0m 	[1]	valid_set's binary_logloss: 0.230278	valid_set's f1: 0
+[36m(_ray_fit pid=8681)[0m 	Training S1F6 with GPU, note that this may negatively impact model quality compared to CPU training.
+[36m(_ray_fit pid=8771)[0m 	Training S1F7 with GPU, note that this may negatively impact model quality compared to CPU training.
+[36m(_ray_fit pid=8681)[0m 	Ran out of time, early stopping on iteration 3. Best iteration is:
+[36m(_ray_fit pid=8681)[0m 	[1]	valid_set's binary_logloss: 0.23498	valid_set's f1: 0
+[36m(_ray_fit pid=8771)[0m 	Ran out of time, early stopping on iteration 3. Best iteration is:
+[36m(_ray_fit pid=8771)[0m 	[1]	valid_set's binary_logloss: 0.235223	valid_set's f1: 0
+[36m(_ray_fit pid=8862)[0m 	Training S1F8 with GPU, note that this may negatively impact model quality compared to CPU training.
+[36m(_dystack pid=3356)[0m 	0.0	 = Validation score   (f1)
+[36m(_dystack pid=3356)[0m 	28.38s	 = Training   runtime
+[36m(_dystack pid=3356)[0m 	0.03s	 = Validation runtime
+[36m(_dystack pid=3356)[0m Fitting model: WeightedEnsemble_L2 ... Training model for up to 360.00s of the 290.86s of remaining time.
+[36m(_dystack pid=3356)[0m 	Ensemble Weights: {'NeuralNetFastAI_BAG_L1': 0.857, 'NeuralNetTorch_BAG_L1': 0.143}
+[36m(_dystack pid=3356)[0m 	0.8988	 = Validation score   (f1)
+[36m(_dystack pid=3356)[0m 	0.37s	 = Training   runtime
+[36m(_dystack pid=3356)[0m 	0.0s	 = Validation runtime
+[36m(_dystack pid=3356)[0m Fitting 108 L2 models, fit_strategy="sequential" ...
+[36m(_dystack pid=3356)[0m Fitting model: LightGBMXT_BAG_L2 ... Training model for up to 290.48s of the 290.46s of remaining time.
+[36m(_dystack pid=3356)[0m 	Fitting 8 child models (S1F1 - S1F8) | Fitting with ParallelLocalFoldFittingStrategy (1.0 workers, per: cpus=1, gpus=1, memory=0.52%)
+[36m(_ray_fit pid=8958)[0m 	Training S1F1 with GPU, note that this may negatively impact model quality compared to CPU training.
+[36m(_ray_fit pid=8862)[0m 	Ran out of time, early stopping on iteration 3. Best iteration is:
+[36m(_ray_fit pid=8862)[0m 	[1]	valid_set's binary_logloss: 0.227666	valid_set's f1: 0
+[36m(_ray_fit pid=8957)[0m 	Training S1F2 with GPU, note that this may negatively impact model quality compared to CPU training.
+[36m(_ray_fit pid=9149)[0m 	Training S1F3 with GPU, note that this may negatively impact model quality compared to CPU training.
+[36m(_ray_fit pid=9243)[0m 	Training S1F4 with GPU, note that this may negatively impact model quality compared to CPU training.
+[36m(_ray_fit pid=9336)[0m 	Training S1F5 with GPU, note that this may negatively impact model quality compared to CPU training.
+[36m(_ray_fit pid=9430)[0m 	Training S1F6 with GPU, note that this may negatively impact model quality compared to CPU training.
+[36m(_ray_fit pid=9525)[0m 	Training S1F7 with GPU, note that this may negatively impact model quality compared to CPU training.
+[36m(_ray_fit pid=9622)[0m 	Training S1F8 with GPU, note that this may negatively impact model quality compared to CPU training.
+[36m(_dystack pid=3356)[0m 	0.8873	 = Validation score   (f1)
+[36m(_dystack pid=3356)[0m 	107.89s	 = Training   runtime
+[36m(_dystack pid=3356)[0m 	0.04s	 = Validation runtime
+[36m(_dystack pid=3356)[0m Fitting model: LightGBM_BAG_L2 ... Training model for up to 181.05s of the 181.02s of remaining time.
+[36m(_dystack pid=3356)[0m 	Fitting 8 child models (S1F1 - S1F8) | Fitting with ParallelLocalFoldFittingStrategy (1.0 workers, per: cpus=1, gpus=1, memory=0.52%)
+[36m(_ray_fit pid=9720)[0m 	Training S1F1 with GPU, note that this may negatively impact model quality compared to CPU training.
+[36m(_ray_fit pid=9720)[0m 	Ran out of time, early stopping on iteration 195. Best iteration is:
+[36m(_ray_fit pid=9720)[0m 	[81]	valid_set's binary_logloss: 0.0500503	valid_set's f1: 0.884615
+[36m(_ray_fit pid=9721)[0m 	Training S1F3 with GPU, note that this may negatively impact model quality compared to CPU training.
+[36m(_ray_fit pid=9721)[0m 	Ran out of time, early stopping on iteration 199. Best iteration is:
+[36m(_ray_fit pid=9721)[0m 	[112]	valid_set's binary_logloss: 0.0575684	valid_set's f1: 0.90566
+[36m(_ray_fit pid=9909)[0m 	Training S1F2 with GPU, note that this may negatively impact model quality compared to CPU training.
+[36m(_ray_fit pid=9909)[0m 	Ran out of time, early stopping on iteration 205. Best iteration is:
+[36m(_ray_fit pid=9909)[0m 	[25]	valid_set's binary_logloss: 0.090415	valid_set's f1: 0.862745
+[36m(_ray_fit pid=10005)[0m 	Training S1F4 with GPU, note that this may negatively impact model quality compared to CPU training.
+[36m(_ray_fit pid=10005)[0m 	Ran out of time, early stopping on iteration 204. Best iteration is:
+[36m(_ray_fit pid=10005)[0m 	[18]	valid_set's binary_logloss: 0.0894677	valid_set's f1: 0.92
+[36m(_ray_fit pid=10104)[0m 	Training S1F5 with GPU, note that this may negatively impact model quality compared to CPU training.
+[36m(_ray_fit pid=10104)[0m 	Ran out of time, early stopping on iteration 201. Best iteration is:
+[36m(_ray_fit pid=10104)[0m 	[24]	valid_set's binary_logloss: 0.0825951	valid_set's f1: 0.901961
+[36m(_ray_fit pid=10200)[0m 	Training S1F6 with GPU, note that this may negatively impact model quality compared to CPU training.
+[36m(_ray_fit pid=10200)[0m 	Ran out of time, early stopping on iteration 203. Best iteration is:
+[36m(_ray_fit pid=10200)[0m 	[22]	valid_set's binary_logloss: 0.0905058	valid_set's f1: 0.875
+[36m(_ray_fit pid=10296)[0m 	Training S1F7 with GPU, note that this may negatively impact model quality compared to CPU training.
+[36m(_ray_fit pid=10296)[0m 	Ran out of time, early stopping on iteration 201. Best iteration is:
+[36m(_ray_fit pid=10296)[0m 	[14]	valid_set's binary_logloss: 0.104003	valid_set's f1: 0.875
+[36m(_ray_fit pid=10394)[0m 	Training S1F8 with GPU, note that this may negatively impact model quality compared to CPU training.
+[36m(_ray_fit pid=10394)[0m 	Ran out of time, early stopping on iteration 201. Best iteration is:
+[36m(_ray_fit pid=10394)[0m 	[18]	valid_set's binary_logloss: 0.0840306	valid_set's f1: 0.923077
+[36m(_dystack pid=3356)[0m 	0.8938	 = Validation score   (f1)
+[36m(_dystack pid=3356)[0m 	154.21s	 = Training   runtime
+[36m(_dystack pid=3356)[0m 	0.05s	 = Validation runtime
+[36m(_dystack pid=3356)[0m Fitting model: RandomForestGini_BAG_L2 ... Training model for up to 25.30s of the 25.28s of remaining time.
+[36m(_dystack pid=3356)[0m 	0.86	 = Validation score   (f1)
+[36m(_dystack pid=3356)[0m 	2.35s	 = Training   runtime
+[36m(_dystack pid=3356)[0m 	0.38s	 = Validation runtime
+[36m(_dystack pid=3356)[0m Fitting model: RandomForestEntr_BAG_L2 ... Training model for up to 22.39s of the 22.37s of remaining time.
+[36m(_dystack pid=3356)[0m 	0.86	 = Validation score   (f1)
+[36m(_dystack pid=3356)[0m 	1.5s	 = Training   runtime
+[36m(_dystack pid=3356)[0m 	0.38s	 = Validation runtime
+[36m(_dystack pid=3356)[0m Fitting model: CatBoost_BAG_L2 ... Training model for up to 20.31s of the 20.29s of remaining time.
+[36m(_dystack pid=3356)[0m 	Fitting 8 child models (S1F1 - S1F8) | Fitting with ParallelLocalFoldFittingStrategy (1.0 workers, per: cpus=1, gpus=1, memory=2.16%)
+[36m(_ray_fit pid=10557)[0m 	Training S1F1 with GPU, note that this may negatively impact model quality compared to CPU training.
+[36m(_ray_fit pid=10557)[0m 	Warning: CatBoost on GPU is experimental. If you encounter issues, use CPU for training CatBoost instead.
+[36m(_ray_fit pid=10751)[0m 	Training S1F3 with GPU, note that this may negatively impact model quality compared to CPU training.[32m [repeated 2x across cluster][0m
+[36m(_ray_fit pid=10751)[0m 	Warning: CatBoost on GPU is experimental. If you encounter issues, use CPU for training CatBoost instead.[32m [repeated 2x across cluster][0m
+[36m(_ray_fit pid=10943)[0m 	Training S1F5 with GPU, note that this may negatively impact model quality compared to CPU training.[32m [repeated 2x across cluster][0m
+[36m(_ray_fit pid=10943)[0m 	Warning: CatBoost on GPU is experimental. If you encounter issues, use CPU for training CatBoost instead.[32m [repeated 2x across cluster][0m
+[36m(_ray_fit pid=11135)[0m 	Training S1F7 with GPU, note that this may negatively impact model quality compared to CPU training.[32m [repeated 2x across cluster][0m
+[36m(_ray_fit pid=11135)[0m 	Warning: CatBoost on GPU is experimental. If you encounter issues, use CPU for training CatBoost instead.[32m [repeated 2x across cluster][0m
+[36m(_dystack pid=3356)[0m 	0.8713	 = Validation score   (f1)
+[36m(_dystack pid=3356)[0m 	29.86s	 = Training   runtime
+[36m(_dystack pid=3356)[0m 	0.78s	 = Validation runtime
+[36m(_ray_fit pid=11232)[0m 	Training S1F8 with GPU, note that this may negatively impact model quality compared to CPU training.
+[36m(_ray_fit pid=11232)[0m 	Warning: CatBoost on GPU is experimental. If you encounter issues, use CPU for training CatBoost instead.
+[36m(_dystack pid=3356)[0m Fitting model: WeightedEnsemble_L3 ... Training model for up to 360.00s of the -11.20s of remaining time.
+[36m(_dystack pid=3356)[0m 	Ensemble Weights: {'NeuralNetFastAI_BAG_L1': 0.857, 'NeuralNetTorch_BAG_L1': 0.143}
+[36m(_dystack pid=3356)[0m 	0.8988	 = Validation score   (f1)
+[36m(_dystack pid=3356)[0m 	0.43s	 = Training   runtime
+[36m(_dystack pid=3356)[0m 	0.0s	 = Validation runtime
+[36m(_dystack pid=3356)[0m AutoGluon training complete, total runtime = 909.4s ... Best model: WeightedEnsemble_L2 | Estimated inference throughput: 440.3 rows/s (388 batch size)
+[36m(_dystack pid=3356)[0m Enabling decision threshold calibration (calibrate_decision_threshold='auto', metric is valid, problem_type is 'binary')
+[36m(_dystack pid=3356)[0m Calibrating decision threshold to optimize metric f1 | Checking 51 thresholds...
+[36m(_dystack pid=3356)[0m Calibrating decision threshold via fine-grained search | Checking 38 thresholds...
+[36m(_dystack pid=3356)[0m 	Base Threshold: 0.500	| val: 0.8988
+[36m(_dystack pid=3356)[0m 	Best Threshold: 0.500	| val: 0.8988
+[36m(_dystack pid=3356)[0m TabularPredictor saved. To load, use: predictor = TabularPredictor.load("/workspace/AlloFlow/vendor/deepallo-main/AutogluonModels/ag-20250921_091540/ds_sub_fit/sub_fit_ho")
+[36m(_dystack pid=3356)[0m Deleting DyStack predictor artifacts (clean_up_fits=True) ...
+Leaderboard on holdout data (DyStack):
+                      model  score_holdout  score_val eval_metric  pred_time_test  pred_time_val    fit_time  pred_time_test_marginal  pred_time_val_marginal  fit_time_marginal  stack_level  can_infer  fit_order
+0    NeuralNetFastAI_BAG_L1       0.923077   0.896552          f1        1.579496       0.094772   46.017931                 1.579496                0.094772          46.017931            1       True          8
+1       WeightedEnsemble_L2       0.923077   0.898765          f1        2.424031       0.882726  137.050985                 0.001365                0.001823           0.368138            2       True         12
+2       WeightedEnsemble_L3       0.923077   0.898765          f1        2.424103       0.882759  137.108148                 0.001437                0.001856           0.425301            3       True         18
+3     NeuralNetTorch_BAG_L1       0.884615   0.889952          f1        0.843169       0.786131   90.664916                 0.843169                0.786131          90.664916            1       True         10
+4           LightGBM_BAG_L2       0.880000   0.893827          f1        3.261952       2.743263  718.204295                 0.022709                0.046379         154.213439            2       True         14
+5         LightGBMXT_BAG_L1       0.840000   0.878412          f1        0.023843       0.037439  109.661915                 0.023843                0.037439         109.661915            1       True          1
+6   RandomForestGini_BAG_L1       0.840000   0.852941          f1        0.062494       0.380123    2.384952                 0.062494                0.380123           2.384952            1       True          3
+7   RandomForestEntr_BAG_L1       0.840000   0.851485          f1        0.062565       0.360450    1.537503                 0.062565                0.360450           1.537503            1       True          4
+8     ExtraTreesGini_BAG_L1       0.840000   0.852217          f1        0.063179       0.360561    0.776898                 0.063179                0.360561           0.776898            1       True          6
+9     ExtraTreesEntr_BAG_L1       0.840000   0.855037          f1        0.066360       0.400959    0.860266                 0.066360                0.400959           0.860266            1       True          7
+10          CatBoost_BAG_L1       0.840000   0.865526          f1        0.379915       0.081895   89.066551                 0.379915                0.081895          89.066551            1       True          5
+11        LightGBMXT_BAG_L2       0.840000   0.887255          f1        3.265484       2.741098  671.883177                 0.026241                0.044214         107.892321            2       True         13
+12  RandomForestEntr_BAG_L2       0.840000   0.859951          f1        3.302463       3.081219  565.494958                 0.063220                0.384335           1.504102            2       True         16
+13  RandomForestGini_BAG_L2       0.840000   0.859951          f1        3.302929       3.072851  566.338556                 0.063686                0.375967           2.347700            2       True         15
+14          CatBoost_BAG_L2       0.840000   0.871287          f1        3.497950       3.477078  593.851309                 0.258707                0.780194          29.860453            2       True         17
+15          LightGBM_BAG_L1       0.816327   0.881188          f1        0.022346       0.035779  195.995775                 0.022346                0.035779         195.995775            1       True          2
+16           XGBoost_BAG_L1       0.816327   0.877805          f1        0.135876       0.158774   27.024148                 0.135876                0.158774          27.024148            1       True          9
+17     LightGBMLarge_BAG_L1       0.000000   0.000000          f1        0.023745       0.025210   28.382323                 0.023745                0.025210          28.382323            1       True         11
+	1	 = Optimal   num_stack_levels (Stacked Overfitting Occurred: False)
+	917s	 = DyStack   runtime |	2683s	 = Remaining runtime
+Starting main fit with num_stack_levels=1.
+	For future fit calls on this dataset, you can skip DyStack to save time: `predictor.fit(..., dynamic_stacking=False, num_stack_levels=1)`
+Beginning AutoGluon training ... Time limit = 2683s
+AutoGluon will save models to "/workspace/AlloFlow/vendor/deepallo-main/AutogluonModels/ag-20250921_091540"
+Train Data Rows:    3492
+Train Data Columns: 1043
+Label Column:       1044
+Problem Type:       binary
+Preprocessing data ...
+Selected class <--> label mapping:  class 1 = 1, class 0 = 0
+Using Feature Generators to preprocess the data ...
+Fitting AutoMLPipelineFeatureGenerator...
+	Available Memory:                    68390.96 MB
+	Train Data (Original)  Memory Usage: 27.79 MB (0.0% of available memory)
+	Inferring data type of each feature based on column values. Set feature_metadata_in to manually specify special dtypes of the features.
+	Stage 1 Generators:
+		Fitting AsTypeFeatureGenerator...
+	Stage 2 Generators:
+		Fitting FillNaFeatureGenerator...
+	Stage 3 Generators:
+		Fitting IdentityFeatureGenerator...
+	Stage 4 Generators:
+		Fitting DropUniqueFeatureGenerator...
+	Stage 5 Generators:
+		Fitting DropDuplicatesFeatureGenerator...
+	Types of features in original data (raw dtype, special dtypes):
+		('float', []) : 1043 | ['1', '2', '3', '4', '5', ...]
+	Types of features in processed data (raw dtype, special dtypes):
+		('float', []) : 1043 | ['1', '2', '3', '4', '5', ...]
+	1.8s = Fit runtime
+	1043 features in original data used to generate 1043 features in processed data.
+	Train Data (Processed) Memory Usage: 27.79 MB (0.0% of available memory)
+Data preprocessing and feature engineering runtime = 1.83s ...
+AutoGluon will gauge predictive performance using evaluation metric: 'f1'
+	To change this, specify the eval_metric parameter of Predictor()
+Large model count detected (110 configs) ... Only displaying the first 3 models of each family. To see all, set `verbosity=3`.
+User-specified model hyperparameters to be fit:
+{
+	'NN_TORCH': [{}, {'activation': 'elu', 'dropout_prob': 0.10077639529843717, 'hidden_size': 108, 'learning_rate': 0.002735937344002146, 'num_layers': 4, 'use_batchnorm': True, 'weight_decay': 1.356433327634438e-12, 'ag_args': {'name_suffix': '_r79', 'priority': -2}}, {'activation': 'elu', 'dropout_prob': 0.11897478034205347, 'hidden_size': 213, 'learning_rate': 0.0010474382260641949, 'num_layers': 4, 'use_batchnorm': False, 'weight_decay': 5.594471067786272e-10, 'ag_args': {'name_suffix': '_r22', 'priority': -7}}],
+	'GBM': [{'extra_trees': True, 'ag_args': {'name_suffix': 'XT'}}, {}, {'learning_rate': 0.03, 'num_leaves': 128, 'feature_fraction': 0.9, 'min_data_in_leaf': 3, 'ag_args': {'name_suffix': 'Large', 'priority': 0, 'hyperparameter_tune_kwargs': None}}],
+	'CAT': [{}, {'depth': 6, 'grow_policy': 'SymmetricTree', 'l2_leaf_reg': 2.1542798306067823, 'learning_rate': 0.06864209415792857, 'max_ctr_complexity': 4, 'one_hot_max_size': 10, 'ag_args': {'name_suffix': '_r177', 'priority': -1}}, {'depth': 8, 'grow_policy': 'Depthwise', 'l2_leaf_reg': 2.7997999596449104, 'learning_rate': 0.031375015734637225, 'max_ctr_complexity': 2, 'one_hot_max_size': 3, 'ag_args': {'name_suffix': '_r9', 'priority': -5}}],
+	'XGB': [{}, {'colsample_bytree': 0.6917311125174739, 'enable_categorical': False, 'learning_rate': 0.018063876087523967, 'max_depth': 10, 'min_child_weight': 0.6028633586934382, 'ag_args': {'name_suffix': '_r33', 'priority': -8}}, {'colsample_bytree': 0.6628423832084077, 'enable_categorical': False, 'learning_rate': 0.08775715546881824, 'max_depth': 5, 'min_child_weight': 0.6294123374222513, 'ag_args': {'name_suffix': '_r89', 'priority': -16}}],
+	'FASTAI': [{}, {'bs': 256, 'emb_drop': 0.5411770367537934, 'epochs': 43, 'layers': [800, 400], 'lr': 0.01519848858318159, 'ps': 0.23782946566604385, 'ag_args': {'name_suffix': '_r191', 'priority': -4}}, {'bs': 2048, 'emb_drop': 0.05070411322605811, 'epochs': 29, 'layers': [200, 100], 'lr': 0.08974235041576624, 'ps': 0.10393466140748028, 'ag_args': {'name_suffix': '_r102', 'priority': -11}}],
+	'RF': [{'criterion': 'gini', 'ag_args': {'name_suffix': 'Gini', 'problem_types': ['binary', 'multiclass']}}, {'criterion': 'entropy', 'ag_args': {'name_suffix': 'Entr', 'problem_types': ['binary', 'multiclass']}}, {'criterion': 'squared_error', 'ag_args': {'name_suffix': 'MSE', 'problem_types': ['regression', 'quantile']}}],
+	'XT': [{'criterion': 'gini', 'ag_args': {'name_suffix': 'Gini', 'problem_types': ['binary', 'multiclass']}}, {'criterion': 'entropy', 'ag_args': {'name_suffix': 'Entr', 'problem_types': ['binary', 'multiclass']}}, {'criterion': 'squared_error', 'ag_args': {'name_suffix': 'MSE', 'problem_types': ['regression', 'quantile']}}],
+}
+AutoGluon will fit 2 stack levels (L1 to L2) ...
+Fitting 108 L1 models, fit_strategy="sequential" ...
+Fitting model: LightGBMXT_BAG_L1 ... Training model for up to 1786.91s of the 2681.03s of remaining time.
+	Fitting 8 child models (S1F1 - S1F8) | Fitting with ParallelLocalFoldFittingStrategy (1.0 workers, per: cpus=1, gpus=1, memory=0.54%)
+	0.8761	 = Validation score   (f1)
+	112.26s	 = Training   runtime
+	0.04s	 = Validation runtime
+Fitting model: LightGBM_BAG_L1 ... Training model for up to 1672.95s of the 2567.07s of remaining time.
+	Fitting 8 child models (S1F1 - S1F8) | Fitting with ParallelLocalFoldFittingStrategy (1.0 workers, per: cpus=1, gpus=1, memory=0.54%)
+	0.8865	 = Validation score   (f1)
+	199.35s	 = Training   runtime
+	0.04s	 = Validation runtime
+Fitting model: RandomForestGini_BAG_L1 ... Training model for up to 1472.11s of the 2366.23s of remaining time.
+	0.8515	 = Validation score   (f1)
+	2.66s	 = Training   runtime
+	0.48s	 = Validation runtime
+Fitting model: RandomForestEntr_BAG_L1 ... Training model for up to 1468.79s of the 2362.91s of remaining time.
+	0.8477	 = Validation score   (f1)
+	1.7s	 = Training   runtime
+	0.47s	 = Validation runtime
+Fitting model: CatBoost_BAG_L1 ... Training model for up to 1466.44s of the 2360.56s of remaining time.
+	Fitting 8 child models (S1F1 - S1F8) | Fitting with ParallelLocalFoldFittingStrategy (1.0 workers, per: cpus=1, gpus=1, memory=2.17%)
+	0.8565	 = Validation score   (f1)
+	86.19s	 = Training   runtime
+	0.08s	 = Validation runtime
+Fitting model: ExtraTreesGini_BAG_L1 ... Training model for up to 1378.80s of the 2272.92s of remaining time.
+	0.8477	 = Validation score   (f1)
+	0.92s	 = Training   runtime
+	0.47s	 = Validation runtime
+Fitting model: ExtraTreesEntr_BAG_L1 ... Training model for up to 1377.23s of the 2271.35s of remaining time.
+	0.8484	 = Validation score   (f1)
+	0.81s	 = Training   runtime
+	0.45s	 = Validation runtime
+Fitting model: NeuralNetFastAI_BAG_L1 ... Training model for up to 1375.79s of the 2269.91s of remaining time.
+	Fitting 8 child models (S1F1 - S1F8) | Fitting with ParallelLocalFoldFittingStrategy (1.0 workers, per: cpus=1, gpus=1, memory=0.44%)
+	0.8961	 = Validation score   (f1)
+	49.25s	 = Training   runtime
+	0.11s	 = Validation runtime
+Fitting model: XGBoost_BAG_L1 ... Training model for up to 1325.07s of the 2219.18s of remaining time.
+	Fitting 8 child models (S1F1 - S1F8) | Fitting with ParallelLocalFoldFittingStrategy (1.0 workers, per: cpus=1, gpus=1, memory=0.93%)
+	0.8826	 = Validation score   (f1)
+	28.98s	 = Training   runtime
+	0.18s	 = Validation runtime
+Fitting model: NeuralNetTorch_BAG_L1 ... Training model for up to 1294.60s of the 2188.72s of remaining time.
+	Fitting 8 child models (S1F1 - S1F8) | Fitting with ParallelLocalFoldFittingStrategy (1.0 workers, per: cpus=1, gpus=1, memory=0.24%)
+	0.8983	 = Validation score   (f1)
+	108.22s	 = Training   runtime
+	0.84s	 = Validation runtime
+Fitting model: LightGBMLarge_BAG_L1 ... Training model for up to 1184.84s of the 2078.96s of remaining time.
+	Fitting 8 child models (S1F1 - S1F8) | Fitting with ParallelLocalFoldFittingStrategy (1.0 workers, per: cpus=1, gpus=1, memory=1.43%)
+	0.8627	 = Validation score   (f1)
+	785.57s	 = Training   runtime
+	0.14s	 = Validation runtime
+Fitting model: CatBoost_r177_BAG_L1 ... Training model for up to 397.67s of the 1291.79s of remaining time.
+	Fitting 8 child models (S1F1 - S1F8) | Fitting with ParallelLocalFoldFittingStrategy (1.0 workers, per: cpus=1, gpus=1, memory=2.19%)
+	0.8503	 = Validation score   (f1)
+	80.05s	 = Training   runtime
+	0.08s	 = Validation runtime
+Fitting model: NeuralNetTorch_r79_BAG_L1 ... Training model for up to 316.13s of the 1210.24s of remaining time.
+	Fitting 8 child models (S1F1 - S1F8) | Fitting with ParallelLocalFoldFittingStrategy (1.0 workers, per: cpus=1, gpus=1, memory=0.24%)
+	0.913	 = Validation score   (f1)
+	108.69s	 = Training   runtime
+	0.79s	 = Validation runtime
+Fitting model: LightGBM_r131_BAG_L1 ... Training model for up to 205.87s of the 1099.99s of remaining time.
+	Fitting 8 child models (S1F1 - S1F8) | Fitting with ParallelLocalFoldFittingStrategy (1.0 workers, per: cpus=1, gpus=1, memory=0.75%)
+	0.8655	 = Validation score   (f1)
+	174.44s	 = Training   runtime
+	0.05s	 = Validation runtime
+Fitting model: NeuralNetFastAI_r191_BAG_L1 ... Training model for up to 29.93s of the 924.05s of remaining time.
+	Fitting 8 child models (S1F1 - S1F8) | Fitting with ParallelLocalFoldFittingStrategy (1.0 workers, per: cpus=1, gpus=1, memory=0.45%)
+	0.8846	 = Validation score   (f1)
+	44.99s	 = Training   runtime
+	0.09s	 = Validation runtime
+Fitting model: WeightedEnsemble_L2 ... Training model for up to 360.00s of the 877.54s of remaining time.
+	Ensemble Weights: {'NeuralNetTorch_r79_BAG_L1': 0.545, 'XGBoost_BAG_L1': 0.136, 'NeuralNetFastAI_r191_BAG_L1': 0.136, 'LightGBMXT_BAG_L1': 0.045, 'LightGBM_BAG_L1': 0.045, 'NeuralNetFastAI_BAG_L1': 0.045, 'NeuralNetTorch_BAG_L1': 0.045}
+	0.9168	 = Validation score   (f1)
+	0.52s	 = Training   runtime
+	0.0s	 = Validation runtime
+Fitting 108 L2 models, fit_strategy="sequential" ...
+Fitting model: LightGBMXT_BAG_L2 ... Training model for up to 877.01s of the 876.98s of remaining time.
+	Fitting 8 child models (S1F1 - S1F8) | Fitting with ParallelLocalFoldFittingStrategy (1.0 workers, per: cpus=1, gpus=1, memory=0.55%)
+	0.8874	 = Validation score   (f1)
+	106.76s	 = Training   runtime
+	0.04s	 = Validation runtime
+Fitting model: LightGBM_BAG_L2 ... Training model for up to 768.80s of the 768.77s of remaining time.
+	Fitting 8 child models (S1F1 - S1F8) | Fitting with ParallelLocalFoldFittingStrategy (1.0 workers, per: cpus=1, gpus=1, memory=0.55%)
+	0.913	 = Validation score   (f1)
+	192.86s	 = Training   runtime
+	0.04s	 = Validation runtime
+Fitting model: RandomForestGini_BAG_L2 ... Training model for up to 574.46s of the 574.43s of remaining time.
+	0.8707	 = Validation score   (f1)
+	2.66s	 = Training   runtime
+	0.43s	 = Validation runtime
+Fitting model: RandomForestEntr_BAG_L2 ... Training model for up to 571.18s of the 571.15s of remaining time.
+	0.8671	 = Validation score   (f1)
+	1.64s	 = Training   runtime
+	0.44s	 = Validation runtime
+Fitting model: CatBoost_BAG_L2 ... Training model for up to 568.92s of the 568.89s of remaining time.
+	Fitting 8 child models (S1F1 - S1F8) | Fitting with ParallelLocalFoldFittingStrategy (1.0 workers, per: cpus=1, gpus=1, memory=2.19%)
+	0.897	 = Validation score   (f1)
+	76.37s	 = Training   runtime
+	0.72s	 = Validation runtime
+Fitting model: ExtraTreesGini_BAG_L2 ... Training model for up to 490.98s of the 490.95s of remaining time.
+	0.8665	 = Validation score   (f1)
+	0.82s	 = Training   runtime
+	0.45s	 = Validation runtime
+Fitting model: ExtraTreesEntr_BAG_L2 ... Training model for up to 489.53s of the 489.50s of remaining time.
+	0.8596	 = Validation score   (f1)
+	0.71s	 = Training   runtime
+	0.41s	 = Validation runtime
+Fitting model: NeuralNetFastAI_BAG_L2 ... Training model for up to 488.22s of the 488.20s of remaining time.
+	Fitting 8 child models (S1F1 - S1F8) | Fitting with ParallelLocalFoldFittingStrategy (1.0 workers, per: cpus=1, gpus=1, memory=0.45%)
+	0.9091	 = Validation score   (f1)
+	48.62s	 = Training   runtime
+	0.1s	 = Validation runtime
+Fitting model: XGBoost_BAG_L2 ... Training model for up to 438.13s of the 438.10s of remaining time.
+	Fitting 8 child models (S1F1 - S1F8) | Fitting with ParallelLocalFoldFittingStrategy (1.0 workers, per: cpus=1, gpus=1, memory=0.94%)
+	0.9114	 = Validation score   (f1)
+	27.05s	 = Training   runtime
+	0.18s	 = Validation runtime
+Fitting model: NeuralNetTorch_BAG_L2 ... Training model for up to 409.56s of the 409.53s of remaining time.
+	Fitting 8 child models (S1F1 - S1F8) | Fitting with ParallelLocalFoldFittingStrategy (1.0 workers, per: cpus=1, gpus=1, memory=0.24%)
+	0.8861	 = Validation score   (f1)
+	98.87s	 = Training   runtime
+	0.83s	 = Validation runtime
+Fitting model: LightGBMLarge_BAG_L2 ... Training model for up to 309.16s of the 309.13s of remaining time.
+	Fitting 8 child models (S1F1 - S1F8) | Fitting with ParallelLocalFoldFittingStrategy (1.0 workers, per: cpus=1, gpus=1, memory=1.45%)
+	0.8947	 = Validation score   (f1)
+	258.01s	 = Training   runtime
+	0.06s	 = Validation runtime
+Fitting model: CatBoost_r177_BAG_L2 ... Training model for up to 49.71s of the 49.68s of remaining time.
+	Fitting 8 child models (S1F1 - S1F8) | Fitting with ParallelLocalFoldFittingStrategy (1.0 workers, per: cpus=1, gpus=1, memory=2.19%)
+	0.897	 = Validation score   (f1)
+	35.47s	 = Training   runtime
+	0.7s	 = Validation runtime
+Fitting model: NeuralNetTorch_r79_BAG_L2 ... Training model for up to 12.73s of the 12.70s of remaining time.
+	Fitting 8 child models (S1F1 - S1F8) | Fitting with ParallelLocalFoldFittingStrategy (1.0 workers, per: cpus=1, gpus=1, memory=0.25%)
+	Time limit exceeded... Skipping NeuralNetTorch_r79_BAG_L2.
+Fitting model: WeightedEnsemble_L3 ... Training model for up to 360.00s of the 4.04s of remaining time.
+	Ensemble Weights: {'LightGBM_BAG_L2': 1.0}
+	0.913	 = Validation score   (f1)
+	0.55s	 = Training   runtime
+	0.0s	 = Validation runtime
+AutoGluon training complete, total runtime = 2679.41s ... Best model: WeightedEnsemble_L2 | Estimated inference throughput: 209.6 rows/s (437 batch size)
+Enabling decision threshold calibration (calibrate_decision_threshold='auto', metric is valid, problem_type is 'binary')
+Calibrating decision threshold to optimize metric f1 | Checking 51 thresholds...
+Calibrating decision threshold via fine-grained search | Checking 38 thresholds...
+	Base Threshold: 0.500	| val: 0.9168
+	Best Threshold: 0.500	| val: 0.9168
+TabularPredictor saved. To load, use: predictor = TabularPredictor.load("/workspace/AlloFlow/vendor/deepallo-main/AutogluonModels/ag-20250921_091540")
+*** Summary of fit() ***
+Estimated performance of each model:
+                          model  score_val eval_metric  pred_time_val     fit_time  pred_time_val_marginal  fit_time_marginal  stack_level  can_infer  fit_order
+0           WeightedEnsemble_L2   0.916844          f1       2.087228   652.263658                0.002673           0.523577            2       True         16
+1               LightGBM_BAG_L2   0.913043          f1       4.156586  1016.916712                0.044414         192.855524            2       True         18
+2           WeightedEnsemble_L3   0.913043          f1       4.158576  1017.466427                0.001989           0.549715            3       True         29
+3     NeuralNetTorch_r79_BAG_L1   0.912951          f1       0.788219   108.690927                0.788219         108.690927            1       True         13
+4                XGBoost_BAG_L2   0.911447          f1       4.287413   851.107338                0.175241          27.046149            2       True         25
+5        NeuralNetFastAI_BAG_L2   0.909091          f1       4.215339   872.684401                0.103167          48.623213            2       True         24
+6         NeuralNetTorch_BAG_L1   0.898305          f1       0.836883   108.219514                0.836883         108.219514            1       True         10
+7          CatBoost_r177_BAG_L2   0.896996          f1       4.812211   859.535843                0.700038          35.474654            2       True         28
+8               CatBoost_BAG_L2   0.896996          f1       4.837057   900.429387                0.724885          76.368198            2       True         21
+9        NeuralNetFastAI_BAG_L1   0.896104          f1       0.106055    49.247354                0.106055          49.247354            1       True          8
+10         LightGBMLarge_BAG_L2   0.894737          f1       4.173131  1082.073491                0.060958         258.012303            2       True         27
+11            LightGBMXT_BAG_L2   0.887417          f1       4.155163   930.818271                0.042990         106.757083            2       True         17
+12              LightGBM_BAG_L1   0.886463          f1       0.037137   199.350648                0.037137         199.350648            1       True          2
+13        NeuralNetTorch_BAG_L2   0.886076          f1       4.945398   922.934405                0.833225          98.873216            2       True         26
+14  NeuralNetFastAI_r191_BAG_L1   0.884615          f1       0.094552    44.989179                0.094552          44.989179            1       True         15
+15               XGBoost_BAG_L1   0.882609          f1       0.182696    28.979582                0.182696          28.979582            1       True          9
+16            LightGBMXT_BAG_L1   0.876106          f1       0.039014   112.262878                0.039014         112.262878            1       True          1
+17      RandomForestGini_BAG_L2   0.870690          f1       4.546295   826.722006                0.434123           2.660818            2       True         19
+18      RandomForestEntr_BAG_L2   0.867102          f1       4.547565   825.705393                0.435392           1.644204            2       True         20
+19        ExtraTreesGini_BAG_L2   0.866521          f1       4.558271   824.883811                0.446098           0.822622            2       True         22
+20         LightGBM_r131_BAG_L1   0.865471          f1       0.049685   174.436239                0.049685         174.436239            1       True         14
+21         LightGBMLarge_BAG_L1   0.862745          f1       0.143322   785.568030                0.143322         785.568030            1       True         11
+22        ExtraTreesEntr_BAG_L2   0.859649          f1       4.525002   824.775150                0.412829           0.713961            2       True         23
+23              CatBoost_BAG_L1   0.856522          f1       0.082130    86.192316                0.082130          86.192316            1       True          5
+24      RandomForestGini_BAG_L1   0.851528          f1       0.478298     2.655318                0.478298           2.655318            1       True          3
+25         CatBoost_r177_BAG_L1   0.850325          f1       0.076607    80.046099                0.076607          80.046099            1       True         12
+26        ExtraTreesEntr_BAG_L1   0.848352          f1       0.454059     0.805885                0.454059           0.805885            1       True          7
+27        ExtraTreesGini_BAG_L1   0.847682          f1       0.467173     0.922207                0.467173           0.922207            1       True          6
+28      RandomForestEntr_BAG_L1   0.847682          f1       0.469351     1.699282                0.469351           1.699282            1       True          4
+Number of models trained: 29
+Types of models trained:
+{'WeightedEnsembleModel', 'StackerEnsembleModel_NNFastAiTabular', 'StackerEnsembleModel_CatBoost', 'StackerEnsembleModel_RF', 'StackerEnsembleModel_XGBoost', 'StackerEnsembleModel_XT', 'StackerEnsembleModel_TabularNeuralNetTorch', 'StackerEnsembleModel_LGB'}
+Bagging used: True  (with 8 folds)
+Multi-layer stack-ensembling used: True  (with 3 levels)
+Feature Metadata (Processed):
+(raw dtype, special dtypes):
+('float', []) : 1043 | ['1', '2', '3', '4', '5', ...]
+*** End of fit() summary ***
+{'f1': 0.896551724137931, 'accuracy': 0.9858657243816255, 'balanced_accuracy': 0.9375134091396695, 'mcc': 0.8891210586556538, 'precision': 0.9122807017543859, 'recall': 0.8813559322033898, 'confusion_matrix':      0   1
+0  785   5
+1    7  52, 'classification_report': {'0.0': {'precision': 0.9911616161616161, 'recall': 0.9936708860759493, 'f1-score': 0.9924146649810367, 'support': 790.0}, '1.0': {'precision': 0.9122807017543859, 'recall': 0.8813559322033898, 'f1-score': 0.896551724137931, 'support': 59.0}, 'accuracy': 0.9858657243816255, 'macro avg': {'precision': 0.951721158958001, 'recall': 0.9375134091396695, 'f1-score': 0.9444831945594838, 'support': 849.0}, 'weighted avg': {'precision': 0.9856799036174152, 'recall': 0.9858657243816255, 'f1-score': 0.9857528116126701, 'support': 849.0}}}

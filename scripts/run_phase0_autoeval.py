@@ -18,11 +18,11 @@ import argparse
 import json
 from dataclasses import dataclass
 from pathlib import Path
-from statistics import fmean, pstdev
 from typing import Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
-from alloflow_lite.eval import evaluate
 from alloflow_lite.deepallo_api import FPOCKET_FEATURE_NAMES
+from alloflow_lite.eval import evaluate
+from alloflow_lite.features import CLUSTER_FEATURE_NAMES, cluster_feature_dict
 from scripts.run_phase0_benchmark import (
     Target as BenchmarkTarget,
     download_pdb,
@@ -96,40 +96,6 @@ def _best_overlap_metrics(pred: Set[str], truths: Sequence[Set[str]]) -> Tuple[f
     return best_j, best_inter, best_truth_size
 
 
-def _safe_mean(values: Sequence[float]) -> Optional[float]:
-    return fmean(values) if values else None
-
-
-def _safe_pstdev(values: Sequence[float]) -> Optional[float]:
-    if len(values) <= 1:
-        return 0.0 if values else None
-    try:
-        return pstdev(values, mu=fmean(values))
-    except Exception:
-        return None
-
-
-def _summarize_fpocket_members(members: Sequence[dict]) -> Dict[str, float]:
-    accum: Dict[str, List[float]] = {name: [] for name in FPOCKET_FEATURE_NAMES}
-    for member in members:
-        feats = member.get("fpocket")
-        if not isinstance(feats, dict):
-            continue
-        for name, value in feats.items():
-            try:
-                accum[name].append(float(value))
-            except (TypeError, ValueError):
-                continue
-    summary: Dict[str, float] = {}
-    for name, values in accum.items():
-        if not values:
-            continue
-        summary[f"fpocket_{name}_mean"] = fmean(values)
-        summary[f"fpocket_{name}_max"] = max(values)
-        summary[f"fpocket_{name}_min"] = min(values)
-    return summary
-
-
 def _collect_cluster_rows(
     target_name: str,
     clusters: Sequence[dict],
@@ -146,11 +112,19 @@ def _collect_cluster_rows(
         recall = (best_inter / best_truth_size) if best_truth_size else 0.0
         f1 = (2 * precision * recall / (precision + recall)) if precision and recall else 0.0
         members: List[dict] = list(cluster.get("members", []))
-        probs = [float(m.get("probability", 0.0)) for m in members if m.get("probability") is not None]
-        prob_std = _safe_pstdev(probs)
-        size_atoms = [int(m.get("size_atoms")) for m in members if m.get("size_atoms") is not None]
-        fpocket_summary = _summarize_fpocket_members(members)
+        probs = [
+            float(m.get("probability", 0.0))
+            for m in members
+            if m.get("probability") is not None
+        ]
+        size_atoms = [
+            float(m.get("size_atoms"))
+            for m in members
+            if m.get("size_atoms") is not None
+        ]
         conformers = sorted({str(m.get("conformer_id")) for m in members if m.get("conformer_id")})
+
+        feature_values = cluster_feature_dict(cluster)
 
         row: Dict[str, object] = {
             "target": target_name,
@@ -166,22 +140,12 @@ def _collect_cluster_rows(
             "best_precision": precision,
             "best_recall": recall,
             "best_f1": f1,
-            "persistence": cluster.get("persistence"),
-            "vote_count": cluster.get("vote_count"),
-            "member_count": cluster.get("member_count"),
-            "n_conformers": cluster.get("n_conformers"),
-            "probability_mean": cluster.get("probability_mean"),
-            "probability_max": cluster.get("probability_max"),
-            "probability_std": prob_std,
-            "probability_min": min(probs) if probs else None,
             "probability_max_member": max(probs) if probs else None,
-            "size_atoms_mean": _safe_mean(size_atoms),
-            "size_atoms_max": max(size_atoms) if size_atoms else None,
-            "size_atoms_min": min(size_atoms) if size_atoms else None,
             "conformers": ";".join(conformers),
             "member_probabilities": ";".join(f"{p:.4f}" for p in probs) if probs else "",
         }
-        row.update(fpocket_summary)
+        for key in CLUSTER_FEATURE_NAMES:
+            row[key] = feature_values.get(key)
         rows.append(row)
     return rows
 

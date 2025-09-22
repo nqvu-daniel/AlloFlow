@@ -11,8 +11,13 @@ from __future__ import annotations
 import math
 import os
 from dataclasses import dataclass
+from pathlib import Path
 from statistics import fmean
 from typing import Dict, List, Optional, Set, Tuple
+
+import numpy as np
+
+from .features import CLUSTER_FEATURE_NAMES, cluster_feature_vector
 
 
 @dataclass
@@ -200,6 +205,11 @@ def cluster_pockets(
 
 _BLEND_WEIGHT_KEYS = ("persistence", "prob_mean", "prob_max", "vote", "fpocket_score")
 
+_REPO_ROOT = Path(__file__).resolve().parent.parent
+_DEFAULT_LGBM_MODEL = _REPO_ROOT / "models" / "rankers" / "lgbm_phase0.txt"
+
+_LGBM_CACHE: Dict[str, object] = {"path": None, "model": None, "feature_order": ()}
+
 
 def _cluster_fpocket_mean(cluster: dict, feature: str) -> float:
     members = cluster.get("members", [])
@@ -261,6 +271,52 @@ def _blend_score(cluster: dict, weights: Dict[str, float]) -> float:
     )
 
 
+def _load_lightgbm_model(model_path: Path):
+    path_str = str(model_path.resolve())
+    cached_path = _LGBM_CACHE["path"]
+    if cached_path == path_str:
+        return _LGBM_CACHE["model"], _LGBM_CACHE["feature_order"]
+
+    if not model_path.exists():
+        raise FileNotFoundError(
+            f"LightGBM ranker file not found at {model_path}. "
+            "Train it via scripts/tune_lgbm_ranker.py."
+        )
+
+    try:
+        import lightgbm as lgb  # type: ignore
+    except ImportError as exc:  # pragma: no cover - optional dependency
+        raise RuntimeError(
+            "LightGBM is required for ALLOFLOW_LITE_RANKER=lightgbm. "
+            "Install lightgbm alongside the Lite environment."
+        ) from exc
+
+    model = lgb.Booster(model_file=path_str)
+    feature_order = tuple(model.feature_name())
+    if not feature_order or feature_order == (None,):
+        feature_order = tuple(CLUSTER_FEATURE_NAMES)
+
+    _LGBM_CACHE["path"] = path_str
+    _LGBM_CACHE["model"] = model
+    _LGBM_CACHE["feature_order"] = feature_order
+    return model, feature_order
+
+
+def _score_clusters_lightgbm(clusters: List[dict]) -> List[dict]:
+    model_path = os.environ.get("ALLOFLOW_LITE_LGBM_PATH")
+    path = Path(model_path) if model_path else _DEFAULT_LGBM_MODEL
+    model, feature_order = _load_lightgbm_model(path)
+
+    if not clusters:
+        return clusters
+
+    matrix = np.array([cluster_feature_vector(cl, feature_order) for cl in clusters])
+    preds = model.predict(matrix)
+    for cluster, score in zip(clusters, preds):
+        cluster["rank_score"] = float(score)
+    return sorted(clusters, key=lambda c: c.get("rank_score", 0.0), reverse=True)
+
+
 def rank_clusters(clusters: List[dict]) -> List[dict]:
     """Rank clusters using either the default tuple sort or a blend heuristic."""
 
@@ -270,6 +326,8 @@ def rank_clusters(clusters: List[dict]) -> List[dict]:
         for cluster in clusters:
             cluster["rank_score"] = _blend_score(cluster, weights)
         return sorted(clusters, key=lambda c: c.get("rank_score", 0.0), reverse=True)
+    if strategy in {"lightgbm", "lgbm", "lambdarank"}:
+        return _score_clusters_lightgbm(clusters)
 
     for cluster in clusters:
         cluster["rank_score"] = None
