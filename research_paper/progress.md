@@ -81,3 +81,11 @@
    - Data-driven ranker: run `scripts/tune_lgbm_ranker.py` on the nine ASD targets (leave-one-target-out CV), archive the metadata JSON alongside the saved booster at `models/rankers/lgbm_phase0.txt`, and flip `ALLOFLOW_LITE_RANKER=lightgbm` (or point `ALLOFLOW_LITE_LGBM_PATH`) once evaluation clears Gate-0.
 3. Extend evaluator diagnostics so top‑k reports list contributing conformers and score breakdowns, helping spot systematic gaps before enlarging the dataset.
 4. Once a ranking variant beats DeepAllo on Phase‑0 (top‑3 hit rate), lock it in code, log the change here, and then expand the benchmark set (≥5 additional ASD proteins) ahead of the Gate‑0 decision.
+
+### 2025-09-22 Update — Phase-0 artefact inventory
+- Catalogued the current unoptimised Phase-0 outputs under `test_results/` so the upcoming Base (optimised PoC) run starts from a clean baseline.
+- `test_results/baseline/20250921-091534/` holds the refreshed DeepAllo baseline logs and metrics from the Torch 2.7.0 stack replay; preserve as the vendor control point.
+- `test_results/vendor_deepallo/*.json` mirrors the vendor pocket rankings for the nine ASD targets, and `test_results/ground_truth/*.json` stores the matching residue labels used for evaluation.
+- `test_results/POC_alloflow/<target>/` contains our Lite (NMA) cluster aggregates, conformer dumps, and per-target metadata for the same cohort; these are the reference artefacts for the unoptimised scorer.
+- `test_results/features/*.parquet` plus the summary `test_results/phase0_eval.json` are the inputs for blend/LGBM ranker sweeps and should remain versioned until the Base tuning locks in a winning configuration.
+- Structural downloads live at `test_results/pdbs/` so reruns stay offline; prune only after archiving any Base-level reruns.
