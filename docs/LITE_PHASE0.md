@@ -190,6 +190,7 @@ After the run, record the top-k lift, best trial parameters, and command lines a
 
 Key notes:
 
+- **Training scope**: By default, the tuner uses whatever features are available in `test_results/features/`. Start with the **9 Phase-0 targets** (already generated) to validate the ranker works, then scale to the full 165-protein training set later.
 - The tuner optimises top-k hit rate at the default Jaccard ≥0.4 threshold. Use
   `--jaccard` to explore alternate cutoffs or `--metric top1_jaccard` if you
   prefer maximising the mean best overlap of the top-ranked cluster.
@@ -204,6 +205,44 @@ Key notes:
   claiming Gate-0 progress.
 - The metadata JSON captures per-target CV metrics and trial history; drop it
   into `research_paper/progress.md` when claiming a Gate-0 improvement.
+
+### Scaling Strategy: 9 Targets → 165 Proteins
+
+**Recommendation for Phase-0 (Gate-0 validation):**
+
+Start with the **9 targets you already have** to validate the LightGBM ranker works:
+
+```bash
+PYTHONPATH=$PWD python scripts/tune_lgbm_ranker.py \
+    --trials 75 --metric top3 --topk 1,3 \
+    --out-model models/rankers/lgbm_phase0.txt
+```
+
+This will:
+- Train on 8, test on 1 (9-fold leave-one-target-out CV)
+- Lock hyperparameters that generalize across your current benchmark
+- Close Gate-0 if top-3 beats baseline
+
+**Later: Scale to 165 Proteins**
+
+Once the Phase-0 ranker proves the concept, **then** run the full pipeline on all 165 train targets:
+
+```bash
+# Generate features for full training set (takes hours)
+python scripts/run_phase0_autoeval.py \
+    --targets $(cat data/deepallo_train_ids.txt | tr '\n' ' ') \
+    --cpu --local
+
+# Retrain ranker on expanded dataset
+PYTHONPATH=$PWD python scripts/tune_lgbm_ranker.py \
+    --trials 100 --metric top3 --topk 1,3 \
+    --out-model models/rankers/lgbm_train165.txt \
+    --out-metadata test_results/lgbm_tuning_train165.json
+```
+
+That will populate features for the full training set, and you can retrain with more data.
+
+---
 
 Deployment checklist:
 

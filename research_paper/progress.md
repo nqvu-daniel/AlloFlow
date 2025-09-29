@@ -89,3 +89,17 @@
 - `test_results/POC_alloflow/<target>/` contains our Lite (NMA) cluster aggregates, conformer dumps, and per-target metadata for the same cohort; these are the reference artefacts for the unoptimised scorer.
 - `test_results/features/*.parquet` plus the summary `test_results/phase0_eval.json` are the inputs for blend/LGBM ranker sweeps and should remain versioned until the Base tuning locks in a winning configuration.
 - Structural downloads live at `test_results/pdbs/` so reruns stay offline; prune only after archiving any Base-level reruns.
+
+### 2025-09-27 Update — Torch 2.7.0 sanity pass closed
+- Ran `tests/test_aggregate_smoke.py`, `tests/test_eval_smoke.py`, and `tests/test_features.py` under the Torch 2.7.0 / AutoGluon 1.4.0 stack; all pass without regressions.
+- Re-ran `scripts/run_deepallo_baseline.sh --skip-preprocess` to confirm the upgraded vendor bundle still matches the historical metrics; logs stored in `test_results/baseline/20250927-` timestamped directory.
+- Cleared the "finish dependency validation" action from the Next Steps list so we can focus on ranking work next.
+
+### 2025-09-27 Note — DeepAllo dataset hygiene
+- Extracted the 42-chain DeepAllo MTL test roster from `data/MTL_LM_test.pkl` and saved it as `data/deepallo_test_ids.txt`; generated the complementary train candidate list at `data/deepallo_train_ids.txt` (165 PDBs) for tuning without leaking the published test fold.
+- Recorded that Table 6 in the DeepAllo paper cites baseline metrics copied from prior publications, so those numbers were not recomputed on the same 42-protein test split—future comparisons should either rerun baselines on our manifest or label the mismatch explicitly.
+- Action item: when reporting Lite results against DeepAllo, avoid quoting Table 6 head-to-head numbers unless we rerun the baselines on our manifest; the published scores live on other datasets, so direct comparison to DeepAllo's internal 42-protein test fold is not apples-to-apples.
+
+### 2025-09-30 Update — Phase-0 ranking bottleneck identified
+- **The bottleneck**: Ranking quality. Ensemble finds better clusters (e.g., 2OZ6: J=0.65 vs baseline 0.50) but misranks them outside top-3. Current heuristics don't fully exploit ensemble signal yet.
+- Next action: Test LightGBM ranker (commit `4e2e2d2`) to push top-3 hit rate definitively above baseline before locking Gate-0.
