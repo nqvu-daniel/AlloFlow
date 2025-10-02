@@ -126,6 +126,33 @@ class LGBMRankerTuner:
         self.jaccard_threshold = jaccard_threshold
         self.rng_seed = seed
         self.logo = LeaveOneGroupOut()
+        self._label_column = "_lgbm_label_index"
+        self.label_gain = self._prepare_label_encoding()
+
+    def _prepare_label_encoding(self, *, max_unique: int = 512, initial_decimals: int = 3) -> List[float]:
+        """Map continuous Jaccard scores to discrete relevance labels.
+
+        LightGBM's LambdaRank needs integer labels. We quantise the
+        ``best_jaccard`` scores, preserve their ordering via ``label_gain``, and
+        reuse the mapping throughout tuning and final training.
+        """
+
+        values = self.dataset.frame["best_jaccard"].to_numpy(dtype=np.float32)
+        if values.size == 0:
+            raise SystemExit("Dataset contains no rows after preprocessing.")
+
+        decimals = initial_decimals
+        rounded = np.round(values, decimals=decimals)
+        unique = np.unique(rounded)
+        while unique.size > max_unique and decimals > 0:
+            decimals -= 1
+            rounded = np.round(values, decimals=decimals)
+            unique = np.unique(rounded)
+
+        mapping = {value: idx for idx, value in enumerate(unique)}
+        encoded = np.array([mapping[val] for val in rounded], dtype=np.int32)
+        self.dataset.frame[self._label_column] = encoded
+        return [float(v) for v in unique.tolist()]
 
     def _candidate_params(self, trial: optuna.Trial) -> Tuple[Dict[str, object], int, int]:
         params: Dict[str, object] = {
@@ -137,6 +164,7 @@ class LGBMRankerTuner:
             "force_row_wise": True,
             "seed": self.rng_seed,
             "feature_pre_filter": False,
+            "label_gain": self.label_gain,
         }
 
         params["learning_rate"] = trial.suggest_float("learning_rate", 0.01, 0.2, log=True)
@@ -214,14 +242,14 @@ class LGBMRankerTuner:
 
             train_dataset = lgb.Dataset(
                 train_df[feature_names].to_numpy(dtype=np.float32),
-                label=train_df["best_jaccard"].to_numpy(dtype=np.float32),
+                label=train_df[self._label_column].to_numpy(dtype=np.int32),
                 group=_group_counts(train_df["target"].to_numpy()),
                 feature_name=feature_names,
                 free_raw_data=False,
             )
             valid_dataset = lgb.Dataset(
                 valid_df[feature_names].to_numpy(dtype=np.float32),
-                label=valid_df["best_jaccard"].to_numpy(dtype=np.float32),
+                label=valid_df[self._label_column].to_numpy(dtype=np.int32),
                 group=_group_counts(valid_df["target"].to_numpy()),
                 feature_name=feature_names,
                 free_raw_data=False,
@@ -270,7 +298,7 @@ class LGBMRankerTuner:
 
         train_dataset = lgb.Dataset(
             frame[feature_names].to_numpy(dtype=np.float32),
-            label=frame["best_jaccard"].to_numpy(dtype=np.float32),
+            label=frame[self._label_column].to_numpy(dtype=np.int32),
             group=_group_counts(frame["target"].to_numpy()),
             feature_name=feature_names,
             free_raw_data=False,
@@ -311,6 +339,10 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Tune LightGBM LambdaRank hyperparameters")
     parser.add_argument("--features-dir", default="test_results/features", help="Directory containing per-target parquet features")
     parser.add_argument("--targets", nargs="*", help="Optional subset of targets (PDB:CHAIN)")
+    parser.add_argument(
+        "--targets-file",
+        help="Path to a manifest of PDB:CHAIN entries (one per line) to extend --targets",
+    )
     parser.add_argument("--trials", type=int, default=40, help="Number of Optuna trials (default: 40)")
     parser.add_argument("--timeout", type=int, help="Optional time budget in seconds")
     parser.add_argument("--metric", default="top3", choices=["top1", "top3", "top1_jaccard"], help="Metric to optimise (default: top3)")
@@ -331,7 +363,20 @@ def main() -> int:
         if desired not in topk:
             topk.append(desired)
 
-    selected = _parse_targets(args.targets)
+    manifest_targets: List[str] = []
+    if args.targets_file:
+        manifest_path = Path(args.targets_file)
+        if not manifest_path.exists():
+            raise SystemExit(f"Targets file '{manifest_path}' does not exist")
+        manifest_targets = [
+            line.strip()
+            for line in manifest_path.read_text(encoding="utf-8").splitlines()
+            if line.strip() and not line.strip().startswith("#")
+        ]
+
+    combined_targets = list(args.targets or []) + manifest_targets
+
+    selected = _parse_targets(combined_targets)
     dataset = _load_dataset(Path(args.features_dir), selected)
 
     tuner = LGBMRankerTuner(
@@ -373,6 +418,7 @@ def main() -> int:
             "force_row_wise": True,
             "seed": args.seed,
             "feature_pre_filter": False,
+            "label_gain": tuner.label_gain,
         }
     )
 

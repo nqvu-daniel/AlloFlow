@@ -48,17 +48,32 @@ class Target:
         return BenchmarkTarget(self.pdb_id, self.chain, self.n_conformers)
 
 
-DEFAULT_TARGETS: tuple[Target, ...] = (
-    Target("2FPL", "A"),
-    Target("2R1R", "A"),
-    Target("3BCR", "A"),
-    Target("4PFK", "A"),
-    Target("1Q5O", "A"),
-    Target("3PEE", "A"),
-    Target("4HO6", "A"),
-    Target("1XMV", "A"),
-    Target("2OZ6", "A"),
-)
+def _load_default_targets() -> tuple[Target, ...]:
+    """Load the Phase-0 evaluation cohort from the tracked manifest."""
+
+    manifest = Path(__file__).resolve().parents[1] / "data" / "phase0_eval_ids_2025-09-30.txt"
+    if not manifest.exists():
+        raise SystemExit(
+            "Missing phase0_eval_ids_2025-09-30.txt manifest. Regenerate it or update the path."
+        )
+
+    targets: list[Target] = []
+    with manifest.open("r", encoding="utf-8") as handle:
+        for raw in handle:
+            line = raw.strip()
+            if not line or line.startswith("#"):
+                continue
+            try:
+                pdb_id, chain = line.split(":", 1)
+            except ValueError as exc:
+                raise SystemExit(f"Malformed target entry '{line}' in {manifest}") from exc
+            targets.append(Target(pdb_id.upper(), chain.upper()))
+    if not targets:
+        raise SystemExit(f"No targets found in {manifest}")
+    return tuple(targets)
+
+
+DEFAULT_TARGETS: tuple[Target, ...] = _load_default_targets()
 
 
 def _to_residue_set(residue_indices: Iterable[str]) -> Set[str]:
@@ -463,7 +478,11 @@ def parse_targets(specs: Sequence[str] | None) -> Sequence[Target]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Automate Phase-0 truth generation, benchmark, and evaluation")
-    parser.add_argument("--targets", nargs="*", help="Optional list of PDB:CHAIN specs; defaults to vendor set")
+    parser.add_argument("--targets", nargs="*", help="Optional list of PDB:CHAIN specs; defaults to manifest")
+    parser.add_argument(
+        "--targets-file",
+        help="Path to a manifest of PDB:CHAIN entries (one per line) to extend --targets",
+    )
     parser.add_argument("--cpu", action="store_true", help="Force CPU execution for DeepAllo")
     parser.add_argument("--local", action="store_true", help="Require local Hugging Face weights (no downloads)")
     parser.add_argument("--redownload", action="store_true", help="Force fresh PDB/mmCIF download")
@@ -484,13 +503,25 @@ def main() -> int:
     )
     parser.add_argument(
         "--asd-path",
-        default="vendor/deepallo-main/source_data/ASD_Release_201909_AS.txt",
+        default="vendor/deepallo-main/source_data/ASD_Release_202309_AS.txt",
         help="Path to ASD tab-separated annotations",
     )
     args = parser.parse_args()
 
     repo_root = Path(__file__).resolve().parents[1]
-    targets = parse_targets(args.targets)
+    file_targets: List[str] = []
+    if args.targets_file:
+        manifest_path = Path(args.targets_file)
+        if not manifest_path.exists():
+            raise SystemExit(f"Targets file '{manifest_path}' does not exist")
+        file_targets = [
+            line.strip()
+            for line in manifest_path.read_text(encoding="utf-8").splitlines()
+            if line.strip() and not line.strip().startswith("#")
+        ]
+
+    combined_targets = list(args.targets or []) + file_targets
+    targets = parse_targets(combined_targets)
     topk = tuple(int(x) for x in args.topk.split(",") if x.strip())
 
     truth_root = (repo_root / args.truth_root).resolve()

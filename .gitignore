@@ -1,3 +1,4 @@
 # ASD benchmark data
 data/ASD_Release_*
 test_results/*
+vendor/deepallo-main/source_data/ASD_Release_*

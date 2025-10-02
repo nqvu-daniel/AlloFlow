@@ -89,8 +89,8 @@ def ensure_vendor_layout(project_root: Path) -> None:
     (deepallo_dir.parent / "plots").mkdir(parents=True, exist_ok=True)
 
     # Stage the ASD residue list so vendor scripts find it under data/source_data/.
-    src_asd = deepallo_dir / "source_data" / "ASD_Release_201909_AS.txt"
-    dst_asd = data_root / "source_data" / "ASD_Release_201909_AS.txt"
+    src_asd = deepallo_dir / "source_data" / "ASD_Release_202309_AS.txt"
+    dst_asd = data_root / "source_data" / "ASD_Release_202309_AS.txt"
     if src_asd.exists():
         if not dst_asd.exists() or src_asd.stat().st_mtime > dst_asd.stat().st_mtime:
             shutil.copy2(src_asd, dst_asd)

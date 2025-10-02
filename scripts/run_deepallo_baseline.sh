@@ -69,7 +69,7 @@ require_file() {
 # sanity checks
 require_dir "${DEEPALLO_DIR}"
 require_dir "${DEEPALLO_DIR}/source_data"
-require_file "${DEEPALLO_DIR}/source_data/ASD_Release_201909_AS.txt"
+require_file "${DEEPALLO_DIR}/source_data/ASD_Release_202309_AS.txt"
 require_dir "${DEEPALLO_DIR}/prot_bert_mtl"
 require_dir "${DEEPALLO_DIR}/prot_bert_base"
 require_dir "${DEEPALLO_DIR}/data"
