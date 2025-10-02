@@ -1,0 +1,12 @@
+# Phase-0 evaluation targets (10) sampled from data/deepallo_test_ids.txt on 2025-09-30
+# Selection seeded with 20250930; forced inclusion: 2FPL:A, 2OZ6:A, 4PFK:A
+1M8P:A
+1UWH:A
+1VM1:A
+1WPU:A
+1ZDS:A
+2FPL:A
+2OZ6:A
+3KF0:A
+3OTU:A
+4PFK:A

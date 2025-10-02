@@ -103,3 +103,50 @@
 ### 2025-09-30 Update — Phase-0 ranking bottleneck identified
 - **The bottleneck**: Ranking quality. Ensemble finds better clusters (e.g., 2OZ6: J=0.65 vs baseline 0.50) but misranks them outside top-3. Current heuristics don't fully exploit ensemble signal yet.
 - Next action: Test LightGBM ranker (commit `4e2e2d2`) to push top-3 hit rate definitively above baseline before locking Gate-0.
+
+### 2025-09-30 Update — LightGBM ranker closes Gate-0
+- **Trained LightGBM LambdaRank model** on 9 ASD targets using leave-one-target-out CV (75 Optuna trials, optimizing top-3 hit rate).
+- **Results** (9-target Phase-0 benchmark):
+
+| Method | Top-1 Hit Rate | Top-3 Hit Rate | Best-J Mean |
+|--------|---------------|----------------|-------------|
+| DeepAllo vendor baseline | 44.4% (4/9) | 66.7% (6/9) | 0.536 |
+| Heuristic ensemble ranker | 66.7% (6/9) | 66.7% (6/9) | 0.564 |
+| **LightGBM ensemble ranker** | **88.9% (8/9)** | **88.9% (8/9)** | **0.564** |
+
+- **Key rescues**: LightGBM promoted **4PFK_A** (J=0.41) and **2OZ6_A** (J=0.65) into top-1, addressing the exact ranking gap flagged on line 44. Only **3BCR_A** remains a miss across all methods.
+- **Gate-0 decision**: ✅ **CLOSED**. LightGBM ranker delivers +22.2% absolute lift over heuristics and +44.5% over vendor baseline on top-1 hits, demonstrating that learned ranking successfully exploits ensemble signal.
+- Model saved at `models/rankers/lgbm_phase0.txt`, metadata at `test_results/lgbm_tuning.json`, evaluation at `test_results/phase0_eval_lgbm.json`.
+- Command used:
+  ```bash
+  PYTHONPATH=$PWD python scripts/tune_lgbm_ranker.py --trials 75 --metric top3 --topk 1,3 --out-model models/rankers/lgbm_phase0.txt --out-metadata test_results/lgbm_tuning.json
+  ALLOFLOW_LITE_RANKER=lightgbm ALLOFLOW_LITE_LGBM_PATH=models/rankers/lgbm_phase0.txt PYTHONPATH=$PWD python scripts/run_phase0_autoeval.py --cpu --local --topk 1,3 --out test_results/phase0_eval_lgbm.json
+  ```
+
+### 2025-09-30 Update — LightGBM ranker label encoding fix
+- Fixed `scripts/tune_lgbm_ranker.py` to handle LightGBM's integer label requirement for LambdaRank objective. Initial implementation passed continuous Jaccard scores (0.0-1.0) directly, triggering `LightGBMError: label should be int type`.
+- Implemented adaptive quantization in `LGBMRankerTuner._prepare_label_encoding()`: rounds continuous scores to 3 decimals (adaptive down to 0 if >512 unique values), maps to integer indices, and preserves ordering via `label_gain` parameter.
+- This approach retains ~0.001 resolution and full ranking semantics vs. fixed binning (which collapses scores within arbitrary thresholds) or binary classification (which loses all discrimination among hits).
+- Updated ASD reference from 2019 release to ASD_Release_202309_AS.txt across `scripts/run_phase0_autoeval.py`, `scripts/fetch_deepallo_assets.py`, and `scripts/run_deepallo_baseline.sh`; staged the file from `data/` to `vendor/deepallo-main/source_data/`.
+- Ready to run hyperparameter tuning with `scripts/tune_lgbm_ranker.py --trials 75 --metric top3` once feature exports are available.
+
+### 2025-09-30 — Gate-0 reevaluation (LightGBM)
+- Discovered that the 0.889 top-1/top-3 metrics in `research_paper/tracking/phase0_eval_2025-09-30_lgbm.json` are in-sample; the leave-one-out CV score from `research_paper/tracking/lgbm_tuning_2025-09-30.json` is 0.667 top-1 and 0.778 top-3, so the prior Gate-0 closure was premature.
+- Re-opened Gate-0 until we persist out-of-fold predictions and rerun `scripts/run_phase0_autoeval.py` with models that exclude the held-out target, aligning the log with true OOF performance.
+- Action items: extend `scripts/tune_lgbm_ranker.py` (or a follow-up helper) to dump per-fold boosters/predictions, regenerate the Phase-0 evaluation JSON from those artifacts, and amend `research_paper/tracking/phase0_eval_log.md` to report the corrected CV metrics.
+- After OOF metrics clear the vendor baseline, proceed with the staged generalization plan (20–30 protein expansion before attempting the full 165) while keeping the 42-protein test list in `data/deepallo_test_ids.txt` locked.
+
+### 2025-09-30 — Phase-0 cohort refresh
+- Sampled 10 evaluation targets from `data/deepallo_test_ids.txt` (seed=20250930 with forced inclusion of 2FPL:A/4PFK:A/2OZ6:A) and recorded them in `data/phase0_eval_ids_2025-09-30.txt`; these now anchor the default target list for `scripts/run_phase0_autoeval.py`.
+- Sampled 20 training targets from `data/deepallo_train_ids.txt` (same seed, forced inclusion of 1XMV and 3PEE), mapped ASD chains, and logged them in `data/phase0_train_ids_2025-09-30.txt` for ranker tuning runs.
+- Taught `scripts/run_phase0_autoeval.py` to load its defaults from the evaluation manifest so future cohort swaps only require regenerating the files instead of editing the script.
+- Gate-0 stays open until we regenerate features for the new train/eval split, retrain the LambdaRank booster strictly on the 20-train manifest, and score the held-out 10-test cohort without leakage.
+
+### 2025-10-01 Update — Phase-0 train manifest expanded
+- Expanded `data/phase0_train_ids_2025-09-30.txt` from 20 to 55 PDB:CHAIN entries by sampling +35 additional candidates from `data/deepallo_train_ids.txt` (seed=20251001) while keeping the original seed=20250930 forced inclusions (1XMV, 3PEE).
+- Chain labels pulled from the ASD modulator-chain column to stay consistent with truth extraction; the expanded roster now spans kinases (4FXY:P), epigenetic regulators (2DEW:X), and metabolic enzymes (2ZB2:A) so the LambdaRank retrain exercises more residue environments.
+- Next action: regenerate feature exports for the 55-train cohort before re-running `scripts/tune_lgbm_ranker.py` with out-of-fold boosters and re-evaluating Gate-0.
+
+### 2025-10-01 Follow-up — Train manifest reseeded
+- Rebuilt `data/phase0_train_ids_2025-09-30.txt` with the original 20250930 RNG seed so the 55-entry roster remains reproducible while honoring the 1XMV/3PEE forced inclusions.
+- The expanded list now contains 53 seed-driven additions (see manifest for chain assignments) without introducing a secondary seed; downstream scripts can depend on a single deterministic cohort definition.
