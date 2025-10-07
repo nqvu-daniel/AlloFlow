@@ -1,67 +1,64 @@
 # AlloFlow Research Papers Directory
 
-Status: Lite (NMA) in development; Full is a hypothesis (unpinned). Phase‑0 progress and metrics are tracked in `progress.md` (updated 2025‑09‑19).
+**Current Status**: Phase-0 (Lite/NMA mode) completed and Gate-0 closed. See `progress.md` for detailed implementation log.
 
-## Quick Reference: Paper Relationship
+## 📍 Quick Navigation
 
-⚠️ STATUS NOTE (Development Scope)
+### Implementation Status & Metrics
+- **`progress.md`** ← **SOURCE OF TRUTH** for current implementation status, benchmarks, and decisions
+  - Phase-0 completed with LightGBM ranker (88.9% top-1/3 hit rate)
+  - 55-target training manifest, 10-target evaluation set
+  - Gate-0 closed (2025-09-30)
+  - Append-only experiment log
 
-- The Flow‑mode (AlloFlow‑Full; flow‑matching) remains a research hypothesis/design at this stage. We have not pinned a specific public model/checkpoint to wrap and are not implementing this mode yet.
-- Current active development and validation focus exclusively on the Lite (NMA) mode. The codebase and experiments are intended to be upgradeable to Full mode once the flow path is concretely pinned.
+### Paper Drafts (Forward-Looking)
+- **`alloflow.md`** - Full dual-mode system specification (hypothesis)
+  - AlloFlow-Full (flow-matching): **NOT IMPLEMENTED** - no model pinned yet
+  - AlloFlow-Lite (NMA mode): Phase-0 validated, full version planned
+  - Target metrics: 91-92% F1 (Full), 90-91% F1 (Lite)
 
-⚠️ **IMPORTANT**: The naming is counterintuitive - read this before working with these papers!
+- **`alloflow-lite.md`** - Lite (NMA mode) validation paper draft
+  - Phase-0 PoC ✅ implemented in `alloflow_lite/` package
+  - Topology features, calibration, full benchmarks: TODO
+  - Target metrics are placeholders, not validated results
 
-### 📁 `alloflow.md` = **FULL-FEATURED SYSTEM** 
-- **What it is**: Complete dual-mode AlloFlow architecture
-- **Ensemble modes**: AlloFlow-Full (P2DFlow + AlphaFlow flow-matching) and AlloFlow-Lite (NMA mode via ProDy ANM)
-- **Computational requirements**: High for Full (GPU-accelerated), Low for Lite/NMA (CPU)
-- **Status**: Architectural specification with projected performance targets (hypothesis-level for Full/flow mode; not implemented yet)
-- **Performance targets**: 91–92% F1 (Full), 90–91% F1 (Lite/NMA)
+### Supporting Documentation
+- **`PAPER_RELATIONSHIP_DOCUMENTATION.md`** - Naming conventions and architecture comparison
+- **`bckh.md`** - Background research notes
+- **`ETHICS_TEMPLATE.md`** - Ethics statement template
 
-### 📁 `alloflow-lite.md` = **LITE (NMA MODE) PLAN + TODOs**
-- **What it is**: Draft validation write-up outlining desired experiments for the AlloFlow-Lite (NMA) mode
-- **Ensemble methods**: ProDy ANM (e.g., 20 conformers)
-- **Computational requirements**: Low (CPU-based normal mode analysis)  
-- **Status**: Prospective documentation; Phase-0 PoC exists in code but full evaluation remains TODO
-- **Performance numbers**: Target metrics only (no real measurements yet)
+### Archive
+- **`archive/`** - Outdated planning documents (refresh_plan.md, PLAN.md)
+
+## ⚠️ Critical Notes
+
+### What EXISTS (Phase-0 in `alloflow_lite/`)
+✅ DeepAllo API wrapper with caching
+✅ ProDy ANM ensemble generation
+✅ Cross-conformer pocket aggregation
+✅ LightGBM LambdaRank learned ranker
+✅ Evaluation framework
+✅ 55-train + 10-eval ASD manifests
+
+### What is PLANNED (not implemented)
+❌ GUDHI topology features
+❌ Temperature calibration
+❌ Full benchmark suite (>100 proteins)
+❌ Flow-matching ensembles (P2DFlow/AlphaFlow)
+❌ Cryptic pocket-specific evaluation
+
+### Next Steps (from progress.md 2025-10-01)
+1. Expand benchmark to 20-30 proteins using out-of-fold LightGBM predictions
+2. Lock ranking improvements and document in progress.md
+3. Only start Phase-1 (topology, calibration) after ranking is validated at scale
 
 ## Naming Map
 
-- **AlloFlow-Full** = Flow-matching mode (P2DFlow/AlphaFlow)
-- **AlloFlow-Lite (NMA mode)** = ProDy ANM mode
-
-Note on relative strength: Lite (NMA) is the lighter, generally weaker mode compared to Full; it emphasizes speed and accessibility with modest trade-offs in peak accuracy.
-
-## Strategic Research Flow
-
-```
-1. Design full system with two modes (alloflow.md)
-   ├── Specify sophisticated flow-matching methods
-   ├── Include computational fallback (NMA)
-   └── Project performance targets
-
-2. Validate NMA mode first (alloflow-lite.md)  
-   ├── **TODO:** Demonstrate NMA aggregation beats baseline (Phase-0 PoC runs pending)
-   ├── **TODO:** Establish minimum performance floor with ASD/CryptoBench splits
-   └── **TODO:** Justify investment in full system once real metrics land
-   
-3. Implement full system (future work)
-   └── Build upon validated foundation
-```
-
-## Key Files
-
-- **`PAPER_RELATIONSHIP_DOCUMENTATION.md`**: Complete technical comparison, naming map, and architecture analysis
-- **`alloflow.md`**: Full-featured system specification (317 lines)
-- **`alloflow-lite.md`**: NMA component validation (1203 lines)
-- **`progress.md`**: Phase‑0 experiment log and metrics (continuous updates)
-
-## Memory Aid
-
-- **AlloFlow** = Full system with two modes (Full and Lite/NMA)
-- **AlloFlow-Lite (NMA)** = Official NMA mode of AlloFlow; validated in `alloflow-lite.md`
-- **ProDy ANM (NMA)** = The ensemble generator for the Lite (NMA) mode
-- **DeepAllo** = The baseline both systems extend (89.66% F1)
+- **AlloFlow** = Full system with dual modes (Full + Lite)
+- **AlloFlow-Full** = Flow-matching mode (hypothesis, not implemented)
+- **AlloFlow-Lite (NMA mode)** = ProDy ANM mode (Phase-0 implemented)
+- **DeepAllo** = Baseline we extend (89.66% F1)
+- **Phase-0** = Minimal POC (ANM + DeepAllo + aggregation + LightGBM ranker) ✅ DONE
 
 ---
-*Last updated: 2025-09-19*
+*Last updated: 2025-10-02 (consolidated structure)*

@@ -150,3 +150,20 @@
 ### 2025-10-01 Follow-up — Train manifest reseeded
 - Rebuilt `data/phase0_train_ids_2025-09-30.txt` with the original 20250930 RNG seed so the 55-entry roster remains reproducible while honoring the 1XMV/3PEE forced inclusions.
 - The expanded list now contains 53 seed-driven additions (see manifest for chain assignments) without introducing a secondary seed; downstream scripts can depend on a single deterministic cohort definition.
+
+### 2025-10-07 Note — Blend ranker sunset
+- Revisited the archived `scripts/tune_blend.py` sweeps: historical Optuna runs plateaued at top-3 ≈ 0.56–0.58, matching the tuple-sort heuristic and still missing the 2OZ6_A rescue.
+- The blend hook (`ALLOFLOW_LITE_RANKER=blend`) remains available for archival reproduction, but we are shelving further tuning unless new features warrant it.
+- Rolling forward with the LightGBM path for rank-1 promotion; future optimisation work will focus on locking tuned LambdaRank params (no repeated Optuna searches) instead of reviving the blend heuristic.
+
+### 2025-10-07 Update — LightGBM status check
+- Generated Phase-0 features for the 55-train cohort and re-ran `scripts/tune_lgbm_ranker.py` (75 trials); best leave-one-target-out CV score lands at **0.606 top-3** and **0.549 top-1**, so Gate-0 remains open until we lift OOF performance above the 0.667 target.
+- Using the resulting booster (`models/rankers/lgbm_phase0_oof.txt`), re-scored the 10-target evaluation manifest: vendor DeepAllo = 0.6/0.7 top-1/top-3, heuristic Lite = 0.7/0.7, LightGBM Lite = **0.8/0.8**, with 2OZ6_A the key rescue.
+- Confirmed AlloBench focuses on the Jaccard of the top-ranked site; the booster is what promotes the higher-J clusters to rank 1, so we will keep LightGBM in the loop even while the CV score lags.
+- Action items: (1) dump per-fold predictions to diagnose the persistent misses, (2) freeze the current best params into a reusable JSON so day-to-day runs can skip Optuna, and (3) explore feature/aggregation improvements that raise the OOF hit ceiling.
+
+### 2025-10-07 Delta — Pipeline gap vs vendor DeepAllo
+- Documented the structural differences: Lite (Phase-0) currently runs ANM ensembles -> per-conformer DeepAllo -> residue clustering -> LambdaRank reordering, whereas vendor DeepAllo ingests a single structure, fuses fpocket (19-D) + ProtBERT (1024-D) features, and hands them to an AutoML classifier.
+- Target architecture: inherit the vendor pipeline wholesale so Lite mirrors the two-lane design. The fpocket lane becomes multi-conformer (one fpocket run per ANM structure), the ProtBERT lane remains single-sequence.
+- Plan: develop a persistent-homology-driven reducer that merges the per-conformer fpocket descriptors into a single geometric feature vector, reinstating the “one fpocket lane + one PLM lane” layout before the classifier.
+- Once the two lanes are condensed, swap out the temporary LambdaRank step with an AutoML head trained on the combined feature tensor (our version of the DeepAllo MTL + AutoGluon stage), leaving the sole architectural delta as the ensemble generation upstream.

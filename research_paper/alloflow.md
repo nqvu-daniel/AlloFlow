@@ -1,6 +1,6 @@
 # AlloFlow: Dual-mode ensemble-based prediction of allosteric sites through integration of flow-matched conformational sampling and multi-scale structural analysis
 
-Status: Lite (NMA) in development; Full is a hypothesis (unpinned)
+ Status: Lite (NMA) in development; Full is a hypothesis (unpinned)
 
 Implementation caveat (2025-02): Only the Lite Phase-0 PoC (ANM sampling +
 DeepAllo aggregation) exists in code today. Flow-mode, topology features,
@@ -19,9 +19,19 @@ and remain unimplemented.
 
 ## Abstract
 
-Allosteric regulation represents a fundamental mechanism of protein function control, yet computational identification of allosteric sites remains challenging due to the inherent conformational dynamics involved. We present AlloFlow, a dual-mode computational framework that enhances allosteric site prediction by building upon the proven DeepAllo baseline architecture and extending it with state-of-the-art ensemble generation and topological analysis. **AlloFlow inherits DeepAllo's successful ProtBERT-based feature extraction and XGBoost classification pipeline as its foundational architecture**, while adding two key innovations: (1) conformational ensemble generation to capture protein dynamics, and (2) persistent homology features to characterize pocket topology. AlloFlow operates through two complementary modes: AlloFlow-Full leverages flow-matched conformational sampling using P2DFlow and AlphaFlow to generate Boltzmann-weighted ensembles, while AlloFlow-Lite (NMA mode) employs ProDy's normal mode analysis for rapid perturbation response screening. Both modes feed ensemble-derived features into the enhanced prediction pipeline that extends DeepAllo's proven foundation with topological descriptors and ensemble-aware feature aggregation. Mathematical formulations include SE(3)-equivariant flow matching (P2DFlow only) with conditional probability paths ψₜ(x) = (1-t)x₀ + tx₁ + σₜε and perturbation response matrices χᵢⱼ = |⟨Δrᵢ⟩|/|Fⱼ| for allosteric coupling analysis. Unlike previous MSA-dependent approaches including our earlier AlloFold system, AlloFlow directly samples from thermodynamic ensembles, enabling detection of rare conformational states critical for allosteric function. Building incrementally upon DeepAllo's 89.66% F1 baseline, AlloFlow achieves improved performance with target F1 scores of 91-92% for AlloFlow-Full and 90-91% for AlloFlow-Lite (NMA) through ensemble dynamics and topological enhancements. The dual-mode architecture balances computational efficiency with prediction accuracy, making AlloFlow suitable for both high-throughput screening and detailed mechanistic studies.
+Allosteric regulation represents a fundamental mechanism of protein function control, yet computational identification of allosteric sites remains challenging due to the inherent conformational dynamics involved. We present AlloFlow, a dual‑mode computational framework that builds upon the DeepAllo baseline architecture and extends it with ensemble generation and topological analysis. **AlloFlow preserves DeepAllo’s ProtBERT‑based features and XGBoost/AutoML head as the foundation**, while adding two key innovations: (1) conformational ensemble generation to capture protein dynamics, and (2) persistent‑homology descriptors to characterize pocket topology. AlloFlow operates through two complementary modes: AlloFlow‑Full (future) targets flow‑matched conformational sampling (e.g., P2DFlow/AlphaFlow) to approximate Boltzmann‑weighted ensembles, whereas AlloFlow‑Lite (NMA) employs ProDy’s normal mode analysis for rapid perturbation response screening. Both modes feed ensemble‑derived features into an enhanced prediction pipeline that extends DeepAllo’s foundation with ensemble‑aware aggregation. Mathematical formulations include SE(3)‑equivariant flow matching (Full mode only) with conditional probability paths ψₜ(x) = (1−t)x₀ + tx₁ + σₜε and perturbation‑response matrices χᵢⱼ = |⟨Δrᵢ⟩|/|Fⱼ| for allosteric coupling analysis. Unlike MSA‑dependent approaches including our earlier AlloFold system, AlloFlow directly samples from conformational ensembles to enable detection of rare states. Performance evaluation will be reported following out‑of‑fold validation on ASD/CryptoBench; the Full/flow mode remains a hypothesis at this time without a pinned public checkpoint.
 
 **Keywords**: allostery, protein ensembles, flow matching, normal mode analysis, machine learning, conformational dynamics, drug discovery, structural biology
+
+---
+## STATUS, WONT BE INCLUDED IN THE ACTUAL PUBLICATION
+
+- Implemented (Lite, Phase‑0): NMA‑based ensemble generation, DeepAllo‑derived pocket scoring per conformer, cross‑conformer clustering of residue‑sets, and ensemble‑aware learning‑to‑rank (LambdaRank prototype).
+- Not implemented (Full): flow‑matched ensembles remain conceptual; no pinned public model/checkpoint integrated yet.
+- Internal artifacts: per‑pocket feature exports (`test_results/features/<target>.parquet`), prototype booster (`models/rankers/lgbm_phase0.txt`), evaluator top‑k tables with conformer contributions and score components.
+- Pending: persistent‑homology topology descriptors, probability calibration, and comprehensive ASD2023/CryptoBench evaluations with ablations.
+- Gate‑0: advance beyond Phase‑0 only after Lite (NMA) exceeds the vendor baseline on top‑3 and the ranking pipeline is documented in `research_paper/progress.md`.
+- Note: this section is for internal tracking; remove before submission.
 
 ## Introduction
 
@@ -278,7 +288,7 @@ As the field continues to advance, we anticipate that the principles embodied in
 - Human/animal subjects and data: This work uses only publicly available protein structures and computational simulations. No human participants, personal data, or animal experiments were involved; IRB/IACUC approval and informed consent were not required.
 - Biosafety and dual‑use: The methods predict potential allosteric binding sites for basic research and therapeutic discovery and do not design molecules or optimize harmful traits. We avoid analyses on select agents or other sensitive targets and encourage responsible downstream use consistent with applicable biosafety laws and guidelines.
 - Data governance and licensing: We use publicly released datasets (e.g., PDB, ASD, CryptoBench) under their respective terms. Derived data contain no personally identifiable information.
-- Reproducibility and transparency: We provide configuration files, pinned dependencies (see `requirements-lite-gpu.txt`), and instructions to reproduce results. Caches are created at runtime under `.cache/`. A separate “Data and Code Availability” section can be added for venue‑specific requirements.
+- Reproducibility and transparency: We provide configuration files, pinned dependencies, and instructions to reproduce results. A separate “Data and Code Availability” section can be added for venue‑specific requirements.
 - Third‑party software and licensing: We interface with the upstream DeepAllo project (GPLv3) via wrappers without modifying vendor code, consistent with the repository’s licensing policy.
 
 ## References

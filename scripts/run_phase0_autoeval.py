@@ -18,6 +18,7 @@ import argparse
 import json
 import pickle
 from dataclasses import dataclass
+import re
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
@@ -321,13 +322,53 @@ def _extract_truth(chunks: Iterable[str], target_chain: str) -> List[Dict[str, I
     return truth_sites
 
 
+def _fallback_candidates(primary: Path) -> list[Path]:
+    """Return ordered fallback ASD paths to try for 2019 data.
+
+    1) Same directory as primary, swapping 202309→201909 when applicable.
+    2) Same directory as primary, explicit ASD_Release_201909_AS.txt.
+    3) Repo-root data/ASD_Release_201909_AS.txt.
+    """
+    candidates: list[Path] = []
+    # 1) Same directory, token swap when present
+    name = primary.name
+    if "202309" in name:
+        candidates.append(primary.with_name(name.replace("202309", "201909")))
+    # 2) Same directory, explicit filename
+    candidates.append(primary.with_name("ASD_Release_201909_AS.txt"))
+    # 3) Repo-root data directory
+    repo_root = Path(__file__).resolve().parents[1]
+    candidates.append(repo_root / "data" / "ASD_Release_201909_AS.txt")
+    return candidates
+
+
 def ensure_truth_files(
     targets: Sequence[Target],
     asd_path: Path,
     truth_root: Path,
+    allow_missing: bool = False,
 ) -> Dict[str, Path]:
+    """Materialize ASD truth JSONs, with a fallback to a 2019 file.
+
+    If the primary ASD file (e.g., 202309) lacks residue listings for a
+    particular PDB:CHAIN, fall back to a sibling file named
+    ``ASD_Release_201909_AS.txt`` in the same directory, when present.
+    """
     truth_root.mkdir(parents=True, exist_ok=True)
-    table = _load_asd_table(asd_path)
+
+    # use module-level _fallback_candidates
+
+    def _truth_from_asd_file(asd_file: Path, pdb_id: str, chain: str) -> List[Dict[str, Iterable[str]]]:
+        if not asd_file.exists():
+            return []
+        table = _load_asd_table(asd_file)
+        rows = [row for row in table if row[4].upper() == pdb_id.upper()]
+        if not rows:
+            return []
+        residue_field = rows[0][-1]
+        chunks = residue_field.split(";")
+        return _extract_truth(chunks, chain)
+
     written: Dict[str, Path] = {}
 
     for target in targets:
@@ -336,24 +377,165 @@ def ensure_truth_files(
             written[target.name] = truth_path
             continue
 
-        rows = [row for row in table if row[4].upper() == target.pdb_id.upper()]
-        if not rows:
-            raise RuntimeError(f"No ASD entry found for PDB {target.pdb_id} (target {target.name}).")
+        used_source = asd_path
+        truth_sites = _truth_from_asd_file(asd_path, target.pdb_id, target.chain)
 
-        residue_field = rows[0][-1]
-        chunks = residue_field.split(";")
-        truth_sites = _extract_truth(chunks, target.chain)
         if not truth_sites:
-            raise RuntimeError(
-                f"ASD entry for {target.name} does not list residues for chain {target.chain}."
-            )
+            for fb_path in _fallback_candidates(asd_path):
+                truth_sites = _truth_from_asd_file(fb_path, target.pdb_id, target.chain)
+                if truth_sites:
+                    used_source = fb_path
+                    print(f"[Phase0] Falling back to ASD 2019 for {target.name} -> {fb_path}")
+                    break
 
-        payload = {"sites": truth_sites}
+        if not truth_sites:
+            msg = (
+                f"ASD entries for {target.name} do not list residues for chain {target.chain} "
+                f"in primary {asd_path} and 2019 fallbacks (same dir and repo data/)."
+            )
+            if allow_missing:
+                print(f"[Phase0][warn] {msg} Skipping truth for this target.")
+                # Do not write a file; leave it missing so downstream summary records it.
+                continue
+            raise RuntimeError(msg)
+
+        payload = {"sites": truth_sites, "source": str(used_source.resolve())}
         truth_path.write_text(json.dumps(payload, indent=2))
         written[target.name] = truth_path
         print(f"[Phase0] Wrote truth file {truth_path.relative_to(truth_root.parent)}")
 
     return written
+
+
+def _collect_truth_chains(pdb_id: str, asd_paths: Sequence[Path]) -> set[str]:
+    """Return set of chain IDs that appear in the ASD residue list for a PDB.
+
+    Scans the last column for patterns like "Chain X:..." across provided ASD files.
+    """
+    chains: set[str] = set()
+    for path in asd_paths:
+        if not path.exists():
+            continue
+        try:
+            for line in path.read_text().splitlines()[1:]:
+                cols = line.split("\t")
+                if len(cols) < 5 or cols[4].upper() != pdb_id.upper():
+                    continue
+                tail = (cols[-1] or "").replace("\r", "")
+                for m in re.finditer(r"Chain\s+([A-Za-z0-9])\s*:", tail):
+                    chains.add(m.group(1))
+        except Exception:
+            continue
+    return chains
+
+
+def _modulator_chain(pdb_id: str, asd_paths: Sequence[Path]) -> str | None:
+    """Return the modulator_chain (column 8) if present for the PDB."""
+    for path in asd_paths:
+        if not path.exists():
+            continue
+        try:
+            for line in path.read_text().splitlines()[1:]:
+                cols = line.split("\t")
+                if len(cols) < 8 or cols[4].upper() != pdb_id.upper():
+                    continue
+                val = (cols[7] or "").strip()
+                if val:
+                    return val
+        except Exception:
+            continue
+    return None
+
+
+def adjust_targets_to_asd_chains(
+    targets: Sequence[Target],
+    asd_primary: Path,
+    *,
+    prefer_modulator: bool = True,
+) -> Sequence[Target]:
+    """Adjust target chains to those that actually have ASD residues.
+
+    - If target.chain already has residues → keep as is.
+    - Else, if any chains exist: choose `modulator_chain` if available and in set,
+      else choose the only available chain, else pick lexicographically smallest.
+    Logs each adjustment.
+    """
+    fallbacks = _fallback_candidates(asd_primary)
+    asd_pool = [asd_primary, *fallbacks]
+    updated: list[Target] = []
+    for t in targets:
+        available = _collect_truth_chains(t.pdb_id, asd_pool)
+        if t.chain in available or not available:
+            updated.append(t)
+            continue
+        chosen = None
+        if prefer_modulator:
+            mod = _modulator_chain(t.pdb_id, asd_pool)
+            if mod in available:
+                chosen = mod
+        if chosen is None:
+            if len(available) == 1:
+                chosen = next(iter(available))
+            else:
+                chosen = sorted(available)[0]
+        if chosen and chosen != t.chain:
+            print(f"[Phase0] Adjusting chain for {t.pdb_id}: {t.chain} -> {chosen} (from ASD)")
+            updated.append(Target(t.pdb_id, chosen, t.n_conformers))
+        else:
+            updated.append(t)
+    return tuple(updated)
+
+
+def expand_targets_to_all_asd_chains(
+    targets: Sequence[Target],
+    asd_primary: Path,
+) -> Sequence[Target]:
+    """Expand each PDB to all chains that have ASD residue lists.
+
+    - For each unique PDB in `targets`, collect the set of chains that appear
+      in the ASD residue column across the primary file and 2019 fallbacks.
+    - If no chains are found for a PDB, keep its original target entries.
+    - Otherwise, replace its entries with one target per available chain.
+    """
+    fallbacks = _fallback_candidates(asd_primary)
+    asd_pool = [asd_primary, *fallbacks]
+
+    # Preserve one n_conformers per PDB (use the first occurrence).
+    nconf_by_pdb: dict[str, int] = {}
+    order: list[str] = []  # preserve input PDB order for stable logging
+    for t in targets:
+        if t.pdb_id not in nconf_by_pdb:
+            nconf_by_pdb[t.pdb_id] = t.n_conformers
+            order.append(t.pdb_id)
+
+    out: list[Target] = []
+    seen: set[str] = set()
+    for pdb_id in order:
+        available = _collect_truth_chains(pdb_id, asd_pool)
+        if not available:
+            # Keep originals for this PDB (could include multiple chains already)
+            for t in targets:
+                if t.pdb_id != pdb_id:
+                    continue
+                key = f"{t.pdb_id}_{t.chain}"
+                if key in seen:
+                    continue
+                out.append(t)
+                seen.add(key)
+            continue
+
+        chosen = sorted(available)
+        print(
+            f"[Phase0] Expanding {pdb_id} to chains: {','.join(chosen)} (from ASD)"
+        )
+        for ch in chosen:
+            key = f"{pdb_id}_{ch}"
+            if key in seen:
+                continue
+            out.append(Target(pdb_id, ch, nconf_by_pdb[pdb_id]))
+            seen.add(key)
+
+    return tuple(out)
 
 
 def run_benchmark(
@@ -497,6 +679,24 @@ def main() -> int:
         help="Directory to place/read truth JSON files",
     )
     parser.add_argument(
+        "--allow-missing-truth",
+        action="store_true",
+        help="Skip targets whose ASD entries lack residue lists instead of failing",
+    )
+    parser.add_argument(
+        "--auto-chain",
+        action="store_true",
+        help="Auto-adjust target chain to one that has ASD residues (prefers modulator chain)",
+    )
+    parser.add_argument(
+        "--expand-all-chains",
+        action="store_true",
+        help=(
+            "For each PDB listed, expand to ALL chains that have ASD residue "
+            "lists across the primary and fallback ASD files."
+        ),
+    )
+    parser.add_argument(
         "--out",
         default="test_results/phase0_eval.json",
         help="Write evaluation report to this JSON file",
@@ -532,13 +732,20 @@ def main() -> int:
 
     truth_map: Dict[str, Path] = {}
 
+    # Optional: expand to all ASD chains. If set, this supersedes auto-chain.
+    if args.expand_all_chains:
+        targets = expand_targets_to_all_asd_chains(targets, asd_path)
+    elif args.auto_chain:
+        # Optional: auto-adjust chains to those that actually have ASD residue lists
+        targets = adjust_targets_to_asd_chains(targets, asd_path)
+
     if args.skip_truth:
         print("[Phase0] Skipping truth generation (assuming files already exist).")
         for target in targets:
             truth_map[target.name] = truth_root / f"{target.name}_truth.json"
     else:
         print("[Phase0] Generating ASD truth files...")
-        truth_map = ensure_truth_files(targets, asd_path, truth_root)
+        truth_map = ensure_truth_files(targets, asd_path, truth_root, allow_missing=args.allow_missing_truth)
 
     if not args.skip_benchmark:
         print("[Phase0] Running Phase-0 benchmark pipeline...")

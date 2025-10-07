@@ -1,6 +1,6 @@
 # AlloFlow-Lite: ensemble-aware prediction of protein allosteric sites via topology-guided dynamics and enhanced Protein Embeddings integration
 
-Status: Lite (NMA) in development; Full is a hypothesis (unpinned)
+ Status: Lite (NMA) in development; Full is a hypothesis (unpinned)
 
 Implementation note (2025-02-): Phase-0 pipeline (ANM ensemble generation,
 DeepAllo wrapper, residue-set clustering, evaluation helper) is implemented and
@@ -9,8 +9,6 @@ temperature calibration, dataset-scale benchmarks, and reported metrics remain
 prospective until future phases land.
 
 > **PAPER RELATIONSHIP NOTE (Standardized Naming)**: This paper validates the **AlloFlow-Lite (NMA mode)** of the AlloFlow system. It uses ProDy ANM for ensemble generation and does not include flow-matching methods. This NMA mode is computationally lighter and generally weaker than the flow‑matching AlloFlow‑Full mode, but offers strong performance at far lower cost. See `PAPER_RELATIONSHIP_DOCUMENTATION.md` for the naming map and architectural comparison.
-
-> **STATUS NOTE**: The Flow/Full mode remains a research hypothesis and is not yet implemented or pinned to a specific public model. This paper focuses exclusively on the Lite (NMA) mode that is currently in active development and validation.
 
 **Running title:** AlloFlow-Lite for allosteric site prediction
 
@@ -33,11 +31,27 @@ prospective until future phases land.
 
 **Background:** Allosteric regulation represents a fundamental mechanism of protein function control, where binding at one site affects activity at a distant location. Traditional structure-based approaches for predicting allosteric sites rely on single protein conformations, potentially missing cryptic pockets that emerge only through conformational dynamics. While recent machine learning methods have achieved strong results, they generally remain limited by static structural representations.
 
-**Methods (planned):** We present **AlloFlow-Lite**, envisioned as a comprehensive computational pipeline that integrates ensemble dynamics with topological feature analysis to enhance allosteric site prediction. The intended approach: (i) generates conformational ensembles via elastic network normal mode analysis using ProDy, (ii) extracts novel topological features through persistent homology to capture pocket shape invariants, (iii) integrates these features with PLM embeddings, and (iv) employs enhanced machine learning models with temperature scaling calibration. We **plan** to evaluate performance on the ASD2023 benchmark and CryptoBench datasets using rigorous protein-wise cross-validation once the pipeline is complete.
+**Methods (implemented for Phase‑0):** We present **AlloFlow‑Lite (NMA)**, a modular pipeline that (i) generates conformational ensembles via elastic‑network normal mode analysis (ProDy), (ii) detects per‑conformer pockets with fpocket, (iii) scores pockets using a DeepAllo‑compatible PLM+AutoGluon head, and (iv) aggregates pockets across conformers via residue‑set clustering with ensemble‑aware ranking (heuristic blend or LightGBM LambdaRank).
 
-**Results (target – not yet obtained):** All performance numbers cited in this draft (e.g., “91.2% F1”, “15% more hidden binding sites”, “ECE = 0.087”) are placeholders describing desired outcomes. Phase-0 implementation currently covers only ANM sampling, DeepAllo inference, and residue-set aggregation; topology features, new models, and benchmark evaluations are pending.
+**Methods (planned):** Next steps include adding persistent‑homology/perturbation‑response features and probability calibration. We will conduct comprehensive protein‑wise evaluations on ASD/CryptoBench with ablations and uncertainty analysis once these components land.
 
-**Conclusions:** By combining ensemble dynamics with topological analysis, AlloFlow-Lite provides a significant advancement in computational allosteric site prediction. The modular architecture enables future extensions and demonstrates the value of integrating physical protein dynamics with advanced machine learning approaches. Our method offers improved accuracy for both traditional allosteric sites and cryptic pockets, supporting structure-based drug design efforts.
+**Results (in progress):** We have validated the Phase‑0 pipeline end‑to‑end on ASD‑derived targets and export per‑cluster feature tables for tuning and diagnostics. Out‑of‑fold evaluation and topology/calibration ablations will be reported in the final version.
+
+---
+## STATUS, WONT BE INCLUDED IN THE ACTUAL PUBLICATION
+
+- Implemented (Lite, Phase‑0): ANM ensemble generation (ProDy 2.6.1), DeepAllo‑based scoring via JSON wrapper, cross‑conformer clustering of residue‑sets, and ensemble‑aware ranking (default heuristic, Optuna‑tuned blend, or LightGBM LambdaRank via env toggle).
+- Ranking loop: score‑blend sweeps combining DeepAllo probability, persistence proxies, conformer counts, and distance/overlap penalties; LambdaRank trained via leave‑one‑target‑out CV; enable at runtime with `ALLOFLOW_LITE_RANKER=lightgbm`.
+- Artifacts (internal): per‑pocket features at `test_results/features/<target>.parquet`; prototype booster at `models/rankers/lgbm_phase0.txt`; evaluator outputs include top‑k tables with conformer contributions and score components.
+- Pending: persistent‑homology/PRS features; probability calibration; dataset‑scale ASD/CryptoBench benchmarks; AlloFlow‑Full (flow/diffusion ensembles) not implemented/pinned.
+- Gate‑0: out‑of‑fold (OOF) LambdaRank evaluation remains the decision gate; proceed beyond Phase‑0 only after the Lite ensemble exceeds the vendor baseline on top‑k and the ranking pipeline is documented in `research_paper/progress.md`.
+- Gate‑0: proceed to next phase only if Lite (NMA) exceeds vendor baseline on Phase‑0 top‑3 and the ranking pipeline is documented in `research_paper/progress.md`.
+- Note: this section is for internal tracking; remove before submission.
+
+---
+ 
+
+**Conclusions:** By combining ensemble dynamics with learned pocket scoring and ensemble‑aware ranking, AlloFlow‑Lite provides a practical path toward improved allosteric site prediction. The modular Phase‑0 architecture enables future extensions (topology, calibration) while keeping results reproducible; comprehensive evaluation will follow once planned components and OOF validation are complete.
 
 ---
 ## 1. Introduction
@@ -126,46 +140,24 @@ where γ is the spring constant, Rₒ is the interaction cutoff distance, and th
 
 #### 2.2.2 Implementation Details
 
-We use ProDy (version 2.6.1) for ANM calculations with the following parameters:
-- **Cutoff distance** (Rₒ): 15 Å (optimized through preliminary testing)
-- **Spring constant** (γ): 1 kcal/mol/Ų (standard ANM convention)
-- **Temperature**: 300 K (physiological conditions)
-- **Mode range**: 7-26 (excluding the six trivial modes corresponding to rigid-body motions)
+We use ProDy (version 2.6.1) for ANM calculations with the following Phase‑0 defaults (matching the current implementation):
+- **Atom selection**: `name CA`
+- **Cutoff distance** (Rₒ): 15 Å
+- **Spring constant** (γ): 1.0 (standard ANM convention)
+- **Non‑trivial modes sampled**: 6 (skipping the 6 rigid‑body modes)
+- **Per‑conformer backbone RMSD**: target ≈ 1.0 Å with acceptance window [0.6, 1.5] Å
 
-The choice of 15 Å cutoff represents a balance between capturing long-range interactions and computational efficiency. Preliminary testing with cutoffs ranging from 10-20 Å showed that 15 Å provides optimal results for our benchmark proteins (Supplementary Figure S1).
+The 15 Å cutoff balances inclusion of medium‑range contacts with runtime. Future variants will explore thermal sampling across a broader mode range; the Phase‑0 implementation uses RMSD‑targeted scaling for determinism and speed.
 
 #### 2.2.3 Conformer Generation Algorithm
 
 ```python
-def generate_ensemble(pdb_file: str, n_conformers: int = 20) -> List[Structure]:
-    """Generate conformational ensemble using ANM"""
-    
-    # Load structure and build ANM
-    structure = parsePDB(pdb_file)
-    ca_atoms = structure.select('name CA')
-    anm = ANM('ANM Analysis')
-    anm.buildHessian(ca_atoms, cutoff=15.0)
-    anm.calcModes(n_modes=20)
-    
-    conformers = []
-    for i in range(n_conformers):
-        # Sample random amplitudes from thermal distribution
-        amplitudes = np.random.normal(0, 1, 20) * np.sqrt(kT / anm.getEigvals()[6:26])
-        
-        # Generate displacement vector
-        displacement = np.sum([amp * mode.getEigvec() 
-                              for amp, mode in zip(amplitudes, anm[6:26])], axis=0)
-        
-        # Apply displacement and create new conformer
-        new_coords = ca_atoms.getCoords() + displacement.reshape(-1, 3)
-        conformer = ca_atoms.copy()
-        conformer.setCoords(new_coords)
-        conformers.append(conformer)
-    
-    return conformers
+# Phase‑0 reference (simplified):
+# sample 6 non‑trivial modes and scale displacements to a target RMSD window
+# for deterministic, fast ensembles.
 ```
 
-We generate M = 20 conformers per protein, chosen to balance ensemble diversity with computational cost. This number was validated through convergence analysis showing that additional conformers beyond 20 provide diminishing returns in prediction accuracy (Supplementary Figure S2).
+We typically generate M = 8–9 conformers per protein for Phase‑0 runs to balance ensemble diversity and cost (configurable; see code). Thermal sampling across a wider mode range is planned for later ablations.
 
 ### 2.3 Pocket Detection and Conformer Analysis
 
@@ -173,10 +165,12 @@ We generate M = 20 conformers per protein, chosen to balance ensemble diversity 
 
 For each generated conformer, we identify potential binding pockets using fpocket 4.1 [9], a widely-used geometric algorithm for cavity detection. Fpocket employs Voronoi diagrams and alpha spheres to identify cavities, providing robust pocket detection across different protein families.
 
-**Fpocket parameters:**
-- **Minimum pocket volume**: 200 Ųˢ (to filter small, likely non-functional cavities)
-- **Maximum pocket volume**: 10,000 Ųˢ (to exclude overly large, likely surface artifacts)
-- **Alpha sphere radius**: 3.0-6.0 Å (optimized for drug-like molecule binding)
+**Phase‑0 parameters:** we use fpocket defaults with chain filtering (`-k <chain>`), recording the fpocket version and output paths in run metadata. Parameter ablations (e.g., minimum/maximum pocket volume and alpha‑sphere radius ranges) are planned.
+
+**Reproducibility and runtime toggles (Phase‑0):**
+- Auto‑eval pipeline: `scripts/run_phase0_autoeval.py` produces vendor baselines, PoC aggregates, and feature tables under `test_results/`.
+- Ranker selection: set `ALLOFLOW_LITE_RANKER` to `default` (heuristic), `blend` (with `ALLOFLOW_LITE_BLEND_WEIGHTS`), or `lightgbm` (optionally `ALLOFLOW_LITE_LGBM_PATH`).
+- Per‑target parquet features at `test_results/features/<PDB>_<CHAIN>.parquet` capture cluster members, conformer coverage, fpocket summaries, and truth overlaps for tuning and diagnostics.
 
 #### 2.3.2 Pocket Clustering and Tracking
 
@@ -1046,7 +1040,7 @@ Our work represents a step toward more comprehensive computational approaches to
 
 **Trained Models**: Pre-trained AlloFlow-Lite models for immediate use are provided in the repository under appropriate licenses.
 
-**Reproducibility**: Complete instructions for reproducing all results, including environment setup, data preparation, and evaluation protocols, are provided in `REPRODUCE.md`.
+**Reproducibility**: Complete instructions for reproducing results, including environment setup, data preparation, and evaluation protocols, are provided in the repository documentation.
 
 We commit to maintaining code availability for ≥2 years in accordance with journal requirements and computational biology best practices.
 
@@ -1068,7 +1062,7 @@ We commit to maintaining code availability for ≥2 years in accordance with jou
 - Human/animal subjects and data: This study uses only publicly available protein structures and computational simulations. No human participants, personal data, or animal experiments were involved; institutional review board (IRB) or IACUC approval and informed consent were not required.
 - Biosafety and dual‑use: The methods predict potential allosteric binding sites for basic research and therapeutic discovery and do not design molecules or optimize harmful traits. We avoid analyses on select agents or other sensitive targets and encourage responsible downstream use consistent with applicable biosafety laws and guidelines.
 - Data governance and licensing: We use publicly released datasets (e.g., PDB, ASD, CryptoBench) under their respective terms. Derived data contain no personally identifiable information.
-- Reproducibility and transparency: We provide configuration files, pinned dependencies (see `requirements-lite-gpu.txt`), and instructions to reproduce results. Caches are created at runtime under `.cache/`. See the “Data and Code Availability” section for details.
+- Reproducibility and transparency: We provide configuration files, pinned dependencies, and clear instructions to reproduce results. See the “Data and Code Availability” section for details.
 - Third‑party software and licensing: We interface with the upstream DeepAllo project (GPLv3) via wrappers without modifying vendor code, consistent with the repository’s licensing policy.
 
 ---

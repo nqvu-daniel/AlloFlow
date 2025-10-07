@@ -44,22 +44,71 @@ def run_poc(
     """
     t0 = time.time()
     out_root = Path(out_dir).resolve()
-    conf_dir = out_root / "conformers"
     res_dir = out_root / "results"
     agg_path = out_root / "aggregate.json"
     meta_path = out_root / "meta.json"
     out_root.mkdir(parents=True, exist_ok=True)
 
-    # 1) Generate conformers via ANM
+    # 1) Generate or reuse conformers via ANM, with a shared per‑PDB cache.
     anm_cfg = ANMConfig(n_conformers=n_conformers, seed=seed)
+    from pathlib import PurePath
+    import hashlib
+    import os
+
+    def _cache_dir_for(pdb: str, cfg: ANMConfig) -> Path:
+        # Place cache under test_results/conformer_cache/<PDB>/<cfg-hash>/
+        # Infer test_results root from out_root (…/test_results/POC_alloflow/<target>)
+        try:
+            test_results_root = out_root.parents[2]
+        except Exception:
+            # Fallback: use sibling of out_root
+            test_results_root = out_root.parent
+
+        key = (
+            f"n{cfg.n_conformers}_m{cfg.n_modes}_r{cfg.rmsd_min}-{cfg.rmsd_target}-{cfg.rmsd_max}"
+            f"_sel{cfg.selection}_cut{cfg.cutoff}_g{cfg.gamma}_seed{cfg.seed}"
+        )
+        cfg_hash = hashlib.sha1(key.encode("utf-8")).hexdigest()[:10]
+        pdb_id = PurePath(pdb).stem
+        return test_results_root / "conformer_cache" / pdb_id / cfg_hash
+
+    cache_dir = _cache_dir_for(pdb_path, anm_cfg)
+    cache_dir.mkdir(parents=True, exist_ok=True)
+
+    expected = [cache_dir / f"conformer_{i:02d}.pdb" for i in range(anm_cfg.n_conformers)]
+    base_path = cache_dir / "conformer_base.pdb"
+    need_generate = any(not p.exists() for p in expected) or (include_original and not base_path.exists())
+
+    if need_generate:
+        # Ensure base copy exists when requested
+        if include_original and not base_path.exists():
+            shutil.copy2(pdb_path, base_path)
+        # Generate conformers into the shared cache dir
+        generate_conformers(pdb_path, str(cache_dir), cfg=anm_cfg)
+
+    # Use cached/generated conformers directly
     conformer_paths: List[Path] = []
     if include_original:
-        base_copy = conf_dir / "conformer_base.pdb"
-        base_copy.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(pdb_path, base_copy)
-        conformer_paths.append(base_copy)
+        conformer_paths.append(base_path)
+    conformer_paths.extend(expected)
 
-    conformer_paths.extend(generate_conformers(pdb_path, str(conf_dir), cfg=anm_cfg))
+    # Optional: materialize a convenient view under the run directory via symlinks
+    # (best-effort; skip on failure)
+    conf_view = out_root / "conformers"
+    try:
+        conf_view.mkdir(parents=True, exist_ok=True)
+        # Link base and generated conformers for easy browsing within run dir
+        for src in conformer_paths:
+            dst = conf_view / src.name
+            if dst.exists():
+                continue
+            try:
+                os.symlink(os.path.relpath(src, start=conf_view), dst)
+            except Exception:
+                # Fallback to copy if symlink not permitted
+                shutil.copy2(src, dst)
+    except Exception:
+        pass
 
     # 2) DeepAllo per conformer
     orig_id = Path(pdb_path).stem
