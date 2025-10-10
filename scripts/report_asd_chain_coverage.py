@@ -3,13 +3,13 @@
 Usage examples:
 
   PYTHONPATH=$PWD python scripts/report_asd_chain_coverage.py \
-    --manifest data/phase0_eval_ids_2025-09-30.txt \
-    --out-fixed data/phase0_eval_ids_2025-09-30.corrected.txt
+    --manifest data/deepallo_test_ids.txt \
+    --out-fixed data/deepallo_test_ids.corrected.txt
 
   # Pre-expand a manifest to enumerate all ASD-supported chains per PDB
   PYTHONPATH=$PWD python scripts/report_asd_chain_coverage.py \
-    --manifest data/phase0_eval_ids_2025-09-30.txt \
-    --out-expanded data/phase0_eval_ids_2025-09-30.expanded.txt
+    --manifest data/deepallo_test_ids.txt \
+    --out-expanded data/deepallo_test_ids.expanded.txt
 
 This checks both the 2023-09 ASD file under vendor/deepallo-main/source_data/
 and the 2019 fallback under data/ASD_Release_201909_AS.txt.

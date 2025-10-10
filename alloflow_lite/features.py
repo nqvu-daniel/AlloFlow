@@ -1,9 +1,9 @@
 """Feature engineering helpers for AlloFlow-Lite (NMA).
 
 Cluster-level features derived from DeepAllo pocket aggregates are central to
-both the data export pipeline (Phase-0 autotune) and any data-driven ranking
-models such as the LightGBM LambdaRank scorer. This module centralises the
-feature computation so training and inference share the exact same logic.
+the data export pipeline and the vendor-aligned AutoML head. This module
+centralises the feature computation so training and inference share the exact
+same logic.
 """
 
 from __future__ import annotations

@@ -41,11 +41,11 @@ alloflow_lite/
 ### Strengths
 - **DeepAllo fidelity** with added caching/mmCIF fallback keeps results aligned with the vendor baseline.
 - **ANM ensembles** are reproducible and ProDy‑2.4 compatible.
-- **Automation** via `scripts/run_phase0_autoeval.py` covers download → vendor → PoC → evaluation for the ASD nine-target batch.
+- **Automation** via `scripts/run_phase0_autoeval.py` covers download → vendor → PoC → evaluation for the full DeepAllo test set (42 targets).
 
 ### Active Limitations
-- Ranking heuristics underperform top‑k recall; feature exports + LambdaRank experiments are in progress.
-- Scores lack calibration—outputs are relative orderings only.
+- AutoML head needs retraining for multi‑conformer fused features.
+- Scores may lack calibration across targets.
 - Benchmark coverage remains narrow (a handful of ASD proteins); broader validation is pending.
 - Testing is minimal (smoke tests only); no CI/regression safety net.
 
@@ -65,14 +65,14 @@ Gaps to track:
 
 ## Final Research Assessment
 
-**Status (2025‑09‑19): Phase‑0 pipeline online, ranking still the bottleneck.**
+**Status (2025‑09‑19): Phase‑0 pipeline online, scoring via AutoML head.**
 
-We can generate ANM ensembles, wrap DeepAllo, and auto-run the nine-target ASD batch with evaluation summaries. However, the current ranking heuristics rarely beat the vendor on top‑k metrics, so Gate‑0 remains open.
+We can generate ANM ensembles, wrap DeepAllo, and auto-run the full 42-target DeepAllo test set with evaluation summaries. However, the current ranking heuristics rarely beat the vendor on top‑k metrics, so Gate‑0 remains open.
 
 **Immediate priorities**
-1. Ship per-pocket feature exports and iterate on blended heuristics / LambdaRank models until top‑3 hit rate surpasses DeepAllo.
+1. Retrain the AutoML head on fused multi‑conformer features and validate Phase‑0 top‑k vs vendor.
 2. Extend evaluator diagnostics (conformer attribution, score breakdowns) for faster failure analysis.
-3. Only expand benchmarks or start Phase 1 once the ranking improvements are locked and documented in `research_paper/progress.md`.
+3. Only expand benchmarks or start Phase 1 once the AutoML results are locked and documented in `research_paper/progress.md`.
 4. When editing `research_paper/progress.md`, append new dated updates—never rewrite earlier entries.
 
 ## Common Development Commands
@@ -136,6 +136,28 @@ PYTHONPATH=$PWD python scripts/run_phase0_eval.py --topk 1,3 --out test_results/
 
 # End-to-end autoeval (download → benchmark → eval)
 PYTHONPATH=$PWD python scripts/run_phase0_autoeval.py --cpu --local --topk 1,3 --out test_results/phase0_eval.json
+```
+
+### AutoML Head Training
+```bash
+# CPU training with 5-fold CV (prevents overfitting)
+PYTHONPATH=$PWD python scripts/train_automl_head.py \
+  --poc-root test_results/POC_alloflow \
+  --truth-root test_results/ground_truth \
+  --out-dir models/autogluon/alloflow_mode \
+  --jaccard 0.4 --num-bag-folds 5 --exclude-nn
+
+# GPU training (accelerates LightGBM, XGBoost, CatBoost)
+PYTHONPATH=$PWD python scripts/train_automl_head.py \
+  --poc-root test_results/POC_alloflow \
+  --truth-root test_results/ground_truth \
+  --out-dir models/autogluon/alloflow_mode_gpu \
+  --jaccard 0.4 --num-bag-folds 5 --exclude-nn --num-gpus 1
+
+# Key options:
+#   --num-gpus 1        : Enable GPU for LightGBM, XGBoost, CatBoost (requires CUDA)
+#   --exclude-nn        : Exclude neural nets (recommended for <500 samples)
+#   --num-bag-folds 5   : Use 5-fold CV bagging (prevents overfitting)
 ```
 
 ## Architecture Overview

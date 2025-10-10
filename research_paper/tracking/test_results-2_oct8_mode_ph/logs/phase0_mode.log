@@ -1,0 +1,127 @@
+[Phase0] Generating ASD truth files...
+[Phase0] Running Phase-0 benchmark pipeline...
+[Phase0] Running DeepAllo baseline for 1M8P_A...
+/venv/alloflow/lib/python3.11/site-packages/huggingface_hub/file_download.py:1212: UserWarning: `local_dir_use_symlinks` parameter is deprecated and will be ignored. The process to download files to a local folder has been updated and do not rely on symlinks anymore. You only need to pass a destination folder as`local_dir`.
+For more details, check out https://huggingface.co/docs/huggingface_hub/main/en/guides/download#download-files-to-local-folder.
+  warnings.warn(
+/venv/alloflow/lib/python3.11/site-packages/huggingface_hub/file_download.py:1150: FutureWarning: `resume_download` is deprecated and will be removed in version 1.0.0. Downloads always resume when possible. If you want to force a new download, use `force_download=True`.
+  warnings.warn(
+Fetching 297 files:   0%|                                                                                                                                           | 0/297 [00:00<?, ?it/s]Fetching 297 files:   0%|▍                                                                                                                                  | 1/297 [00:00<00:31,  9.52it/s]Fetching 297 files:   1%|▉                                                                                                                                  | 2/297 [00:00<00:38,  7.68it/s]Fetching 297 files:   6%|████████▎                                                                                                                         | 19/297 [00:00<00:05, 54.08it/s]Fetching 297 files:  12%|███████████████▊                                                                                                                  | 36/297 [00:00<00:03, 84.75it/s]Fetching 297 files:  15%|███████████████████▋                                                                                                              | 45/297 [00:00<00:03, 74.63it/s]Fetching 297 files:  18%|███████████████████████▏                                                                                                          | 53/297 [00:00<00:03, 73.75it/s]Fetching 297 files:  21%|██████████████████████████▋                                                                                                       | 61/297 [00:00<00:03, 71.54it/s]Fetching 297 files:  23%|██████████████████████████████▏                                                                                                   | 69/297 [00:01<00:03, 69.96it/s]Fetching 297 files:  27%|███████████████████████████████████                                                                                               | 80/297 [00:01<00:02, 79.07it/s]Fetching 297 files:  31%|████████████████████████████████████████▎                                                                                         | 92/297 [00:01<00:02, 87.40it/s]Fetching 297 files:  34%|████████████████████████████████████████████▎                                                                                    | 102/297 [00:01<00:02, 82.52it/s]Fetching 297 files:  37%|████████████████████████████████████████████████▏                                                                                | 111/297 [00:01<00:02, 83.79it/s]Fetching 297 files:  41%|████████████████████████████████████████████████████▉                                                                            | 122/297 [00:01<00:01, 89.34it/s]Fetching 297 files:  45%|██████████████████████████████████████████████████████████▏                                                                      | 134/297 [00:01<00:01, 83.62it/s]Fetching 297 files:  48%|██████████████████████████████████████████████████████████████                                                                   | 143/297 [00:01<00:01, 78.01it/s]Fetching 297 files:  51%|██████████████████████████████████████████████████████████████████                                                               | 152/297 [00:02<00:01, 75.80it/s]Fetching 297 files:  55%|██████████████████████████████████████████████████████████████████████▊                                                          | 163/297 [00:02<00:01, 83.83it/s]Fetching 297 files:  58%|██████████████████████████████████████████████████████████████████████████▋                                                      | 172/297 [00:02<00:01, 83.75it/s]Fetching 297 files:  61%|██████████████████████████████████████████████████████████████████████████████▌                                                  | 181/297 [00:02<00:01, 77.74it/s]Fetching 297 files:  65%|███████████████████████████████████████████████████████████████████████████████████▍                                             | 192/297 [00:02<00:01, 81.50it/s]Fetching 297 files:  68%|████████████████████████████████████████████████████████████████████████████████████████▏                                        | 203/297 [00:02<00:01, 84.11it/s]Fetching 297 files:  71%|████████████████████████████████████████████████████████████████████████████████████████████                                     | 212/297 [00:02<00:00, 85.52it/s]Fetching 297 files:  75%|████████████████████████████████████████████████████████████████████████████████████████████████▊                                | 223/297 [00:02<00:00, 92.07it/s]Fetching 297 files:  78%|█████████████████████████████████████████████████████████████████████████████████████████████████████▏                           | 233/297 [00:03<00:00, 79.76it/s]Fetching 297 files:  84%|████████████████████████████████████████████████████████████████████████████████████████████████████████████▏                    | 249/297 [00:03<00:00, 87.81it/s]Fetching 297 files:  89%|███████████████████████████████████████████████████████████████████████████████████████████████████████████████████              | 265/297 [00:03<00:00, 99.78it/s]Fetching 297 files:  94%|████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████▏       | 279/297 [00:03<00:00, 108.25it/s]Fetching 297 files:  98%|██████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████▍  | 291/297 [00:03<00:00, 97.02it/s]Fetching 297 files: 100%|█████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 297/297 [00:03<00:00, 80.83it/s]
+The cache for model files in Transformers v4.22.0 has been updated. Migrating your old cache. This is a one-time only operation. You can interrupt this and resume the migration later on by calling `transformers.utils.move_cache()`.
+0it [00:00, ?it/s]0it [00:00, ?it/s]
+/venv/alloflow/lib/python3.11/site-packages/huggingface_hub/file_download.py:1150: FutureWarning: `resume_download` is deprecated and will be removed in version 1.0.0. Downloads always resume when possible. If you want to force a new download, use `force_download=True`.
+  warnings.warn(
+/venv/alloflow/lib/python3.11/site-packages/huggingface_hub/file_download.py:1150: FutureWarning: `resume_download` is deprecated and will be removed in version 1.0.0. Downloads always resume when possible. If you want to force a new download, use `force_download=True`.
+  warnings.warn(
+Asking to pad to max_length but no maximum length is provided and the model has no predefined maximum length. Default to no padding.
+  -> vendor_deepallo/1M8P_A_deepallo.json
+[Phase0] Running PoC pipeline for 1M8P_A...
+@> ProDy is configured: verbosity='none'
+/venv/alloflow/lib/python3.11/site-packages/huggingface_hub/file_download.py:1150: FutureWarning: `resume_download` is deprecated and will be removed in version 1.0.0. Downloads always resume when possible. If you want to force a new download, use `force_download=True`.
+  warnings.warn(
+Asking to pad to max_length but no maximum length is provided and the model has no predefined maximum length. Default to no padding.
+  -> POC_alloflow/1M8P_A/aggregate.json
+[Phase0] Running DeepAllo baseline for 1UWH_A...
+/venv/alloflow/lib/python3.11/site-packages/huggingface_hub/file_download.py:1150: FutureWarning: `resume_download` is deprecated and will be removed in version 1.0.0. Downloads always resume when possible. If you want to force a new download, use `force_download=True`.
+  warnings.warn(
+Asking to pad to max_length but no maximum length is provided and the model has no predefined maximum length. Default to no padding.
+  -> vendor_deepallo/1UWH_A_deepallo.json
+[Phase0] Running PoC pipeline for 1UWH_A...
+/venv/alloflow/lib/python3.11/site-packages/huggingface_hub/file_download.py:1150: FutureWarning: `resume_download` is deprecated and will be removed in version 1.0.0. Downloads always resume when possible. If you want to force a new download, use `force_download=True`.
+  warnings.warn(
+Asking to pad to max_length but no maximum length is provided and the model has no predefined maximum length. Default to no padding.
+  -> POC_alloflow/1UWH_A/aggregate.json
+[Phase0] Running DeepAllo baseline for 1VM1_A...
+/venv/alloflow/lib/python3.11/site-packages/huggingface_hub/file_download.py:1150: FutureWarning: `resume_download` is deprecated and will be removed in version 1.0.0. Downloads always resume when possible. If you want to force a new download, use `force_download=True`.
+  warnings.warn(
+Asking to pad to max_length but no maximum length is provided and the model has no predefined maximum length. Default to no padding.
+  -> vendor_deepallo/1VM1_A_deepallo.json
+[Phase0] Running PoC pipeline for 1VM1_A...
+/venv/alloflow/lib/python3.11/site-packages/huggingface_hub/file_download.py:1150: FutureWarning: `resume_download` is deprecated and will be removed in version 1.0.0. Downloads always resume when possible. If you want to force a new download, use `force_download=True`.
+  warnings.warn(
+Asking to pad to max_length but no maximum length is provided and the model has no predefined maximum length. Default to no padding.
+  -> POC_alloflow/1VM1_A/aggregate.json
+[Phase0] Running DeepAllo baseline for 1WPU_B...
+/venv/alloflow/lib/python3.11/site-packages/huggingface_hub/file_download.py:1150: FutureWarning: `resume_download` is deprecated and will be removed in version 1.0.0. Downloads always resume when possible. If you want to force a new download, use `force_download=True`.
+  warnings.warn(
+Asking to pad to max_length but no maximum length is provided and the model has no predefined maximum length. Default to no padding.
+  -> vendor_deepallo/1WPU_B_deepallo.json
+[Phase0] Running PoC pipeline for 1WPU_B...
+/venv/alloflow/lib/python3.11/site-packages/huggingface_hub/file_download.py:1150: FutureWarning: `resume_download` is deprecated and will be removed in version 1.0.0. Downloads always resume when possible. If you want to force a new download, use `force_download=True`.
+  warnings.warn(
+Asking to pad to max_length but no maximum length is provided and the model has no predefined maximum length. Default to no padding.
+  -> POC_alloflow/1WPU_B/aggregate.json
+[Phase0] Running DeepAllo baseline for 1ZDS_A...
+/venv/alloflow/lib/python3.11/site-packages/huggingface_hub/file_download.py:1150: FutureWarning: `resume_download` is deprecated and will be removed in version 1.0.0. Downloads always resume when possible. If you want to force a new download, use `force_download=True`.
+  warnings.warn(
+Asking to pad to max_length but no maximum length is provided and the model has no predefined maximum length. Default to no padding.
+  -> vendor_deepallo/1ZDS_A_deepallo.json
+[Phase0] Running PoC pipeline for 1ZDS_A...
+/venv/alloflow/lib/python3.11/site-packages/huggingface_hub/file_download.py:1150: FutureWarning: `resume_download` is deprecated and will be removed in version 1.0.0. Downloads always resume when possible. If you want to force a new download, use `force_download=True`.
+  warnings.warn(
+Asking to pad to max_length but no maximum length is provided and the model has no predefined maximum length. Default to no padding.
+  -> POC_alloflow/1ZDS_A/aggregate.json
+[Phase0] Running DeepAllo baseline for 2FPL_A...
+/venv/alloflow/lib/python3.11/site-packages/huggingface_hub/file_download.py:1150: FutureWarning: `resume_download` is deprecated and will be removed in version 1.0.0. Downloads always resume when possible. If you want to force a new download, use `force_download=True`.
+  warnings.warn(
+Asking to pad to max_length but no maximum length is provided and the model has no predefined maximum length. Default to no padding.
+  -> vendor_deepallo/2FPL_A_deepallo.json
+[Phase0] Running PoC pipeline for 2FPL_A...
+/venv/alloflow/lib/python3.11/site-packages/huggingface_hub/file_download.py:1150: FutureWarning: `resume_download` is deprecated and will be removed in version 1.0.0. Downloads always resume when possible. If you want to force a new download, use `force_download=True`.
+  warnings.warn(
+Asking to pad to max_length but no maximum length is provided and the model has no predefined maximum length. Default to no padding.
+  -> POC_alloflow/2FPL_A/aggregate.json
+[Phase0] Running DeepAllo baseline for 2OZ6_A...
+/venv/alloflow/lib/python3.11/site-packages/huggingface_hub/file_download.py:1150: FutureWarning: `resume_download` is deprecated and will be removed in version 1.0.0. Downloads always resume when possible. If you want to force a new download, use `force_download=True`.
+  warnings.warn(
+Asking to pad to max_length but no maximum length is provided and the model has no predefined maximum length. Default to no padding.
+  -> vendor_deepallo/2OZ6_A_deepallo.json
+[Phase0] Running PoC pipeline for 2OZ6_A...
+/venv/alloflow/lib/python3.11/site-packages/huggingface_hub/file_download.py:1150: FutureWarning: `resume_download` is deprecated and will be removed in version 1.0.0. Downloads always resume when possible. If you want to force a new download, use `force_download=True`.
+  warnings.warn(
+Asking to pad to max_length but no maximum length is provided and the model has no predefined maximum length. Default to no padding.
+  -> POC_alloflow/2OZ6_A/aggregate.json
+[Phase0] Running DeepAllo baseline for 3KF0_A...
+/venv/alloflow/lib/python3.11/site-packages/huggingface_hub/file_download.py:1150: FutureWarning: `resume_download` is deprecated and will be removed in version 1.0.0. Downloads always resume when possible. If you want to force a new download, use `force_download=True`.
+  warnings.warn(
+Asking to pad to max_length but no maximum length is provided and the model has no predefined maximum length. Default to no padding.
+  -> vendor_deepallo/3KF0_A_deepallo.json
+[Phase0] Running PoC pipeline for 3KF0_A...
+/venv/alloflow/lib/python3.11/site-packages/huggingface_hub/file_download.py:1150: FutureWarning: `resume_download` is deprecated and will be removed in version 1.0.0. Downloads always resume when possible. If you want to force a new download, use `force_download=True`.
+  warnings.warn(
+Asking to pad to max_length but no maximum length is provided and the model has no predefined maximum length. Default to no padding.
+  -> POC_alloflow/3KF0_A/aggregate.json
+[Phase0] Running DeepAllo baseline for 3OTU_A...
+/venv/alloflow/lib/python3.11/site-packages/huggingface_hub/file_download.py:1150: FutureWarning: `resume_download` is deprecated and will be removed in version 1.0.0. Downloads always resume when possible. If you want to force a new download, use `force_download=True`.
+  warnings.warn(
+Asking to pad to max_length but no maximum length is provided and the model has no predefined maximum length. Default to no padding.
+  -> vendor_deepallo/3OTU_A_deepallo.json
+[Phase0] Running PoC pipeline for 3OTU_A...
+/venv/alloflow/lib/python3.11/site-packages/huggingface_hub/file_download.py:1150: FutureWarning: `resume_download` is deprecated and will be removed in version 1.0.0. Downloads always resume when possible. If you want to force a new download, use `force_download=True`.
+  warnings.warn(
+Asking to pad to max_length but no maximum length is provided and the model has no predefined maximum length. Default to no padding.
+  -> POC_alloflow/3OTU_A/aggregate.json
+[Phase0] Running DeepAllo baseline for 4PFK_A...
+/venv/alloflow/lib/python3.11/site-packages/huggingface_hub/file_download.py:1150: FutureWarning: `resume_download` is deprecated and will be removed in version 1.0.0. Downloads always resume when possible. If you want to force a new download, use `force_download=True`.
+  warnings.warn(
+Asking to pad to max_length but no maximum length is provided and the model has no predefined maximum length. Default to no padding.
+  -> vendor_deepallo/4PFK_A_deepallo.json
+[Phase0] Running PoC pipeline for 4PFK_A...
+/venv/alloflow/lib/python3.11/site-packages/huggingface_hub/file_download.py:1150: FutureWarning: `resume_download` is deprecated and will be removed in version 1.0.0. Downloads always resume when possible. If you want to force a new download, use `force_download=True`.
+  warnings.warn(
+Asking to pad to max_length but no maximum length is provided and the model has no predefined maximum length. Default to no padding.
+  -> POC_alloflow/4PFK_A/aggregate.json
+[Phase0] Evaluating aggregates vs ASD truths...
+[Phase0] Feature table written to features/1M8P_A.parquet
+[Phase0] Feature table written to features/1UWH_A.parquet
+[Phase0] Feature table written to features/1VM1_A.parquet
+[Phase0] Feature table written to features/1WPU_B.parquet
+[Phase0] Feature table written to features/1ZDS_A.parquet
+[Phase0] Feature table written to features/2FPL_A.parquet
+[Phase0] Feature table written to features/2OZ6_A.parquet
+[Phase0] Feature table written to features/3KF0_A.parquet
+[Phase0] Feature table written to features/3OTU_A.parquet
+[Phase0] Feature table written to features/4PFK_A.parquet
+[Phase0] Evaluation report written to test_results/phase0_eval_mode.json
+[Phase0] Baseline-only report written to test_results/phase0_eval_deepallo.json
+[Phase0] Aggregate-only report written to test_results/phase0_eval_mode_only.json

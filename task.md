@@ -168,7 +168,7 @@ tests/
 ```
 
 **Immediate Next Actions (1–2 days)**
-- [ ] Capture Phase-0 runs on a CUDA-enabled machine via `python scripts/run_phase0_benchmark.py --targets 3BCR:A 1KFL:A 3PG9:A 1OF6:A` and persist JSON outputs under `test_results/`.
+- [ ] Capture Phase-0 runs on a CUDA-enabled machine via `python scripts/run_phase0_autoeval.py` (defaults to full 42-target DeepAllo test set) and persist JSON outputs under `test_results/`. For single-target testing: `python scripts/run_phase0_benchmark.py --targets 3BCR:A`.
 - [ ] Summarize aggregate-vs-baseline top-k metrics (using `python -m alloflow_lite.eval`) and record whether ensemble voting improves over the single-structure DeepAllo baseline.
 - [ ] Draft the Phase-0 go/no-go note referencing the captured metrics and commit artifacts/notes alongside the benchmark results.
 

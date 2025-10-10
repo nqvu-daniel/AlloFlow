@@ -6,7 +6,7 @@
 
 ### Implementation Status & Metrics
 - **`progress.md`** ← **SOURCE OF TRUTH** for current implementation status, benchmarks, and decisions
-  - Phase-0 completed with LightGBM ranker (88.9% top-1/3 hit rate)
+  - Phase-0 completed with DeepAllo-aligned AutoML scoring; multi-conformer geometric lane in Lite
   - 55-target training manifest, 10-target evaluation set
   - Gate-0 closed (2025-09-30)
   - Append-only experiment log
@@ -36,7 +36,7 @@
 ✅ DeepAllo API wrapper with caching
 ✅ ProDy ANM ensemble generation
 ✅ Cross-conformer pocket aggregation
-✅ LightGBM LambdaRank learned ranker
+✅ DeepAllo AutoML head scoring (no custom ranker)
 ✅ Evaluation framework
 ✅ 55-train + 10-eval ASD manifests
 
@@ -47,10 +47,10 @@
 ❌ Flow-matching ensembles (P2DFlow/AlphaFlow)
 ❌ Cryptic pocket-specific evaluation
 
-### Next Steps (from progress.md 2025-10-01)
-1. Expand benchmark to 20-30 proteins using out-of-fold LightGBM predictions
-2. Lock ranking improvements and document in progress.md
-3. Only start Phase-1 (topology, calibration) after ranking is validated at scale
+### Next Steps (from progress_core.md 2025-10-07)
+1. Retrain the AutoML head on fused multi‑conformer features
+2. Verify Phase‑0 metrics vs vendor baseline and log in progress_core.md
+3. Only start Phase‑1 (topology, calibration) after AutoML parity is validated at scale
 
 ## Naming Map
 
@@ -58,7 +58,7 @@
 - **AlloFlow-Full** = Flow-matching mode (hypothesis, not implemented)
 - **AlloFlow-Lite (NMA mode)** = ProDy ANM mode (Phase-0 implemented)
 - **DeepAllo** = Baseline we extend (89.66% F1)
-- **Phase-0** = Minimal POC (ANM + DeepAllo + aggregation + LightGBM ranker) ✅ DONE
+- **Phase-0** = Minimal POC (ANM + DeepAllo + aggregation; AutoML scoring) ✅ DONE
 
 ---
 *Last updated: 2025-10-02 (consolidated structure)*

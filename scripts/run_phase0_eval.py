@@ -2,6 +2,8 @@
 
 Iterates over POC outputs, aligns them with vendor baselines and ground-truth
 annotations, and produces per-target as well as aggregate metrics.
+
+Defaults to full DeepAllo test set (42 targets) from data/deepallo_test_ids.txt.
 """
 
 from __future__ import annotations
@@ -26,12 +28,29 @@ class Target:
         return f"{self.pdb_id}_{self.chain}"
 
 
-DEFAULT_TARGETS: tuple[Target, ...] = (
-    Target("1KFL", "A"),
-    Target("3PG9", "A"),
-    Target("1OF6", "A"),
-    Target("3BCR", "A"),
-)
+def _load_default_targets() -> tuple[Target, ...]:
+    """Load the full DeepAllo test set from the tracked manifest."""
+    manifest = Path(__file__).resolve().parents[1] / "data" / "deepallo_test_ids.txt"
+    if not manifest.exists():
+        raise SystemExit("Missing deepallo_test_ids.txt manifest. Regenerate it or update the path.")
+
+    targets: list[Target] = []
+    with manifest.open("r", encoding="utf-8") as handle:
+        for raw in handle:
+            line = raw.strip()
+            if not line or line.startswith("#"):
+                continue
+            try:
+                pdb_id, chain = line.split(":", 1)
+            except ValueError as exc:
+                raise SystemExit(f"Malformed target entry '{line}' in {manifest}") from exc
+            targets.append(Target(pdb_id.upper(), chain.upper()))
+    if not targets:
+        raise SystemExit(f"No targets found in {manifest}")
+    return tuple(targets)
+
+
+DEFAULT_TARGETS: tuple[Target, ...] = _load_default_targets()
 
 
 def _gather_metrics(values: Iterable[Dict[str, float]]) -> Dict[str, float]:

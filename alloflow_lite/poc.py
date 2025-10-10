@@ -17,7 +17,12 @@ from typing import Dict, List, Optional
 
 from .anm import ANMConfig, generate_conformers
 from .aggregate import cluster_pockets, pockets_from_deepallo_results, rank_clusters
-from .deepallo_api import DeepAlloPaths, PredictConfig, predict_all_pockets
+from .deepallo_api import (
+    DeepAlloPaths,
+    PredictConfig,
+    predict_all_pockets,
+    compute_plm_for_residue_sets,
+)
 
 
 def _write_json(path: Path, obj: dict) -> None:
@@ -117,6 +122,8 @@ def run_poc(
         device=device,
         local_files_only=local_files_only,
         mapping_pdb_id=orig_id,
+        compute_plm=False,
+        compute_proba=False,
     )
     results_by_conf: Dict[str, dict] = {}
     per_conf_meta: Dict[str, dict] = {}
@@ -137,12 +144,55 @@ def run_poc(
         raise RuntimeError("All conformers failed during DeepAllo prediction; see *.error.json files for details.")
 
     # 3) Aggregate across conformers by residue overlap
-    pockets_by_conf = pockets_from_deepallo_results(results_by_conf)
+    pocket_collection = pockets_from_deepallo_results(results_by_conf)
+    import os
+    geom_reducer = os.environ.get("ALLOFLOW_LITE_GEOM_REDUCER", "mode").strip().lower()
+    # Optional default centroid gating via env if not provided
+    if center_threshold is None:
+        try:
+            env_center = os.environ.get("ALLOFLOW_LITE_CENTER_DIST")
+            if env_center:
+                center_threshold = float(env_center)
+        except Exception:
+            center_threshold = None
+
     clusters = cluster_pockets(
-        pockets_by_conf,
+        pocket_collection.by_conformer,
         jaccard_threshold=jaccard_threshold,
         center_distance_threshold=center_threshold,
+        automl_dir=pocket_collection.automl_dir,
+        feature_dimensions=pocket_collection.feature_dimensions,
+        geom_reducer=geom_reducer,
     )
+    # 3b) Add sequence PLM once per cluster (sequence-only lane)
+    try:
+        residue_sets = [c.get("residue_union", []) for c in clusters]
+        plm_vecs = compute_plm_for_residue_sets(
+            pdb_path,
+            chain_id,
+            residue_sets,
+            cfg=PredictConfig(chain_id=chain_id, device=device, local_files_only=local_files_only, mapping_pdb_id=orig_id),
+        )
+        for cl, plm in zip(clusters, plm_vecs):
+            if plm:
+                cl["plm_vec"] = plm
+                # If we already have an aggregated geometric vector, fuse it
+                geom = cl.get("geom_vec")
+                if geom is not None:
+                    import numpy as np  # type: ignore
+
+                    fused = np.concatenate((np.asarray(plm, dtype=float), np.asarray(geom, dtype=float))).astype(float).tolist()
+                    cl["fused_vec"] = fused
+                    cl["automl_features"] = fused  # legacy alias
+                # Update lane dims if present
+                dims = cl.setdefault("lane_feature_dims", {})
+                dims["plm_dim"] = dims.get("plm_dim", len(plm))
+                if cl.get("fused_vec") is not None:
+                    dims["fused_dim"] = dims.get("fused_dim", len(cl["fused_vec"]))
+    except Exception:
+        # Non-fatal: fallback sorting will still work
+        pass
+
     clusters_ranked = rank_clusters(clusters)
 
     # 4) Write outputs
@@ -159,6 +209,8 @@ def run_poc(
             "device": device or "auto",
             "local_files_only": local_files_only,
             "per_conformer_meta": per_conf_meta,
+            "automl_dir": pocket_collection.automl_dir,
+            "lane_feature_dims": pocket_collection.feature_dimensions,
             "duration_sec": round(time.time() - t0, 3),
             "failures": failures,
         },

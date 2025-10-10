@@ -8,10 +8,18 @@ This note captures the day-to-day workflow for the Lite (normal mode analysis) l
 | --- | --- | --- | --- | --- |
 | **AlloFlow‑POC** | ANM (fixed seeds) | Vendor DeepAllo exports + heuristic blend | ✅ running | Fast sandbox for Phase‑0 experiments, manual tuning, no guarantees |
 | **AlloFlow‑Base** | ANM (deterministic orchestration) | Same as PoC but with locked hyperparameters + eval logs | 🔄 stabilizing | Reference build that proved the top‑k lift vs. DeepAllo using today’s stack |
-| **AlloFlow‑Lite (NMA)** | ANM + planned PRS tweaks | Base stack **plus** persistent-homology & diagnostics, calibrated LambdaRank | 🚧 this doc | Publishable Lite pipeline with reproducible scripts, diagnostics, documentation |
+| **AlloFlow‑Lite (NMA)** | ANM + planned PRS tweaks | Base stack **plus** persistent-homology & diagnostics; DeepAllo AutoML head (retrained) | 🚧 this doc | Publishable Lite pipeline with reproducible scripts, diagnostics, documentation |
 | **AlloFlow‑Full** | Flow/diffusion generator (P2DFlow/AlphaFlow, TBD) | Lite features + richer topology + advanced classifiers | 📝 roadmap | Future high-fidelity mode once flow ensembles are implemented |
 
 The commands below keep the PoC/Base tooling alive **while capturing the extra instrumentation we need for Lite** (diagnostics, topology hooks, calibration). When you wire in persistent-homology summaries or swap in the LambdaRank model, document the change here so Lite doesn’t silently regress to PoC behavior.
+
+## Lane Vocabulary (canonical)
+
+- Names: Geometric Lane (geom) and Embedding Lane (plm).
+- Vectors (canonical keys): `geom_vec` (fpocket mean 19‑D, optionally augmented with PH summary), `plm_vec` (ProtBERT mean), `fused_vec` (concatenation).
+- Dimensions (canonical keys): `geom_dim`, `plm_dim`, `fused_dim` (reported under `meta.lane_dimensions`).
+- Metadata: `meta.lanes.geom = {source: fpocket, reducer: mean|ph_v0}`, `meta.lanes.plm = {model: ProtBERT, pooling: mean}`.
+- Back-compat: legacy keys remain available (`fpocket_vector`, `plm_feature_mean`, `tabular_features`, `feature_dimensions`). Prefer canonical keys in new code and analyses.
 
 ## 1. Environment Setup
 
@@ -67,8 +75,38 @@ The helper script wires truth extraction → benchmark → evaluation.
 PYTHONPATH=$PWD python scripts/run_phase0_autoeval.py --cpu --local
 ```
 
+Optional geometry reducer toggle:
+
+```bash
+export ALLOFLOW_LITE_GEOM_REDUCER=mode     # default in PoC runner
+# or
+export ALLOFLOW_LITE_GEOM_REDUCER=mean
+# or (requires optional deps: ripser, persim)
+export ALLOFLOW_LITE_GEOM_REDUCER=ph_ripser_pi
+```
+
+Reducers:
+- mode (vote) [default]: per‑feature binned mode (midpoint of most populated bin), dim‑preserving (19‑D). Variants: `mode` (unweighted), `mode_w` (probability‑weighted)
+- mean (deprecated): treated as `mode`
+- ph_ripser_pi: persistent image over H0/H1 with ripser+persim (flat image; dimension = pixels_x*pixels_y*(maxdim+1), default 16×16×2 = 512). PH is appended after the 19‑D fpocket vector; base pooling remains `mode`.
+
+PH options (ripser):
+- Scaling: `ALLOFLOW_LITE_PH_SCALE=robust|zscore|none` (default: robust median/IQR per feature within the cluster)
+- Weights: `ALLOFLOW_LITE_PH_WEIGHTS="volume=2,sasa_total=1.5"` (maps to fpocket feature names)
+- Image: `ALLOFLOW_LITE_PH_PIXELS=16x16` (default), `ALLOFLOW_LITE_PH_SPREAD=0.08`
+- Guards: `ALLOFLOW_LITE_PH_MIN_MEMBERS=3` (min members required to compute PH), `ALLOFLOW_LITE_PH_TOPK=0` (use top‑K members by probability; 0 = all)
+- Mixing/normalization: `ALLOFLOW_LITE_PH_NORM=l2|l1|none` (default l2), `ALLOFLOW_LITE_PH_ALPHA=0.3` (scale PH before concatenation)
+
+Centroid gating:
+- `ALLOFLOW_LITE_CENTER_DIST=6.0` to default‑gate merges by centroid distance (Å) unless `--center` is passed.
+
+Mode:
+- Always augment: `geom_vec = concat(fpocket_19, [optional PH])` (preserves fpocket properties). We don’t support replacement modes that discard fpocket chemistry/biology.
+
+Note: Using `ph_ripser_pi` changes `geom_dim` and thus `fused_dim`; retrain the AutoML head accordingly.
+
 - `--local` enforces offline HF downloads once caches are primed. Drop it if you still need to fetch weights.
-- With no extra flags, the script runs the nine-vendor Phase‑0 proteins (2FPL, 2R1R, 3BCR, 4PFK, 1Q5O, 3PEE, 4HO6, 1XMV, 2OZ6). Supply `--targets PDB:CHAIN ...` or feed batched lists when you want broader ASD coverage.
+- With no extra flags, the script runs the full DeepAllo test set (42 targets from `data/deepallo_test_ids.txt`). Supply `--targets PDB:CHAIN ...` to override with specific targets.
 - Outputs land under `test_results/`:
   - `ground_truth/` — ASD residue JSONs
   - `vendor_deepallo/` — DeepAllo baselines
@@ -95,164 +133,56 @@ Handy flags:
 - `--center` adds centroid distance gating in Å.
 - `--no-original` removes the base structure from the conformer ensemble.
 
-## 4. Blend Weight Tuning (Optuna Loop)
+## 4. AutoML Head Retraining (DeepAllo-aligned)
 
-Use the cached artefacts to search blend weights without re-running fpocket/DeepAllo:
+We inherit DeepAllo’s feature pipeline and classifier. The only upgrade is the
+geometric lane: we aggregate fpocket descriptors across multiple conformers and
+expose fused vectors (`fused_vec`) at the cluster level. Train a new AutoGluon
+Tabular predictor on these fused vectors and use it for scoring.
 
-1. Ensure artefacts are fresh (run Section 2 once).
-2. Launch Optuna:
-   ```bash
-   PYTHONPATH=$PWD python scripts/tune_blend.py --trials 50 --metric top3
-   ```
-   - Adjust `--metric` (`top1`, `top3`, or `best_jaccard`) and `--targets` as needed.
-   - Use `--study-name` / `--storage sqlite:///optuna.db` to resume or inspect studies.
-3. Inspect `test_results/phase0_blend_optuna.json`:
-   - `best_weights` — normalised blend coefficients for persistence, mean/max probability, vote share, fpocket score.
-   - `summary` — mean metrics across targets.
-   - `per_target` — individual scores; scan for regressions.
-4. Validate the winning weights:
-   ```bash
-   export ALLOFLOW_LITE_RANKER=blend
-   export ALLOFLOW_LITE_BLEND_WEIGHTS="persistence=0.55,prob_mean=0.25,fpocket_score=0.2"
-   PYTHONPATH=$PWD python scripts/run_phase0_autoeval.py --cpu --local --skip-truth --skip-benchmark
-   unset ALLOFLOW_LITE_RANKER ALLOFLOW_LITE_BLEND_WEIGHTS
-   ```
+Quickstart outline:
 
-## 5. LightGBM LambdaRank Tuning
-
-Once the Phase-0 auto-eval pipeline has exported features into
-`test_results/features/`, switch to the data-driven ranker workflow. The new
-Optuna driver at `scripts/tune_lgbm_ranker.py` trains a LightGBM LambdaRank
-model using leave-one-target-out cross-validation and persists the best model
-to `models/rankers/lgbm_phase0.txt` (or a path of your choice).
-
-Quickstart command sequence:
-
-1. Refresh artefacts (and regenerate parquet features):
-
+1. Generate artefacts and feature tables:
    ```bash
    PYTHONPATH=$PWD python scripts/run_phase0_autoeval.py --cpu --local --topk 1,3
    ```
-
-   > This default run covers the nine vendor Phase‑0 proteins. Start here for quick iteration; add `--targets ...` if you need a broader ASD slice before tuning.
-
-2. Ensure LightGBM is available (skip if already installed):
-
+   This writes per-target Parquet files under `test_results/features/` with the
+   canonical lane vectors and labels.
+2. Train an AutoML head (example sketch):
+   - Load fused feature matrices and labels from Parquet
+   - Fit `autogluon.tabular.TabularPredictor` for binary classification
+   - Save the predictor directory under `models/autogluon/<your_run>`
+3. Use the trained head in scoring:
    ```bash
-   python -m pip install lightgbm==4.6.0
-   ```
-
-3. Run the tuner and capture metadata:
-
-   ```bash
-   PYTHONPATH=$PWD python scripts/tune_lgbm_ranker.py \
-     --trials 60 \
-     --metric top3 \
-     --topk 1,3 \
-     --out-model models/rankers/lgbm_phase0.txt \
-     --out-metadata test_results/lgbm_tuning.json
-   ```
-
-4. Validate the trained ranker end-to-end:
-
-   ```bash
-   export ALLOFLOW_LITE_RANKER=lightgbm
-   export ALLOFLOW_LITE_LGBM_PATH=models/rankers/lgbm_phase0.txt  # optional override
+   export ALLOFLOW_LITE_AUTOML_DIR=models/autogluon/<your_run>
    PYTHONPATH=$PWD python scripts/run_phase0_autoeval.py --cpu --local --skip-truth
-   unset ALLOFLOW_LITE_RANKER ALLOFLOW_LITE_LGBM_PATH
+   unset ALLOFLOW_LITE_AUTOML_DIR
    ```
 
-Full loop (copy/paste friendly):
+Deployment checklist:
 
-```bash
-# 1. Refresh artefacts (if needed)
-PYTHONPATH=$PWD python scripts/run_phase0_autoeval.py --cpu --local --topk 1,3
+1. Refresh artefacts: `PYTHONPATH=$PWD python scripts/run_phase0_autoeval.py --cpu --local`.
+2. Train & log: fit the AutoML head, store it under `models/autogluon/`, and record
+   metrics/paths in `research_paper/progress.md`.
+3. Verify lift: rerun the auto-eval with `ALLOFLOW_LITE_AUTOML_DIR` and inspect
+   `test_results/phase0_eval.json`.
+4. Record outcome: paste key numbers + command lines into
+   `research_paper/progress.md` (Gate-0 guardrail).
 
-# 2. Ensure LightGBM is installed
-python -m pip install lightgbm==4.6.0
+### Scaling Strategy: Test Set (42) → Full Training Cohort (165+)
 
-# 3. Tune LambdaRank on the nine vendor Phase-0 targets
-PYTHONPATH=$PWD python scripts/tune_lgbm_ranker.py \
-  --trials 60 \
-  --metric top3 \
-  --topk 1,3 \
-  --out-model models/rankers/lgbm_phase0.txt \
-  --out-metadata test_results/lgbm_tuning.json
-
-# 4. Validate the tuned model
-export ALLOFLOW_LITE_RANKER=lightgbm
-export ALLOFLOW_LITE_LGBM_PATH=models/rankers/lgbm_phase0.txt
-PYTHONPATH=$PWD python scripts/run_phase0_autoeval.py --cpu --local --skip-truth
-unset ALLOFLOW_LITE_RANKER ALLOFLOW_LITE_LGBM_PATH
-```
-
-After the run, record the top-k lift, best trial parameters, and command lines as a new dated bullet in `research_paper/progress.md`, then stash `test_results/lgbm_tuning.json` (or its highlights) with your Gate‑0 notes.
-
-Key notes:
-
-- **Training scope**: By default, the tuner uses whatever features are available in `test_results/features/`. Start with the **9 Phase-0 targets** (already generated) to validate the ranker works, then scale to the full 165-protein training set later.
-- The tuner optimises top-k hit rate at the default Jaccard ≥0.4 threshold. Use
-  `--jaccard` to explore alternate cutoffs or `--metric top1_jaccard` if you
-  prefer maximising the mean best overlap of the top-ranked cluster.
-- Trials are reproducible: set `--seed` (defaults to 2025) and adjust
-  `--trials`/`--timeout` to balance exploration vs runtime. Resuming requires
-  `--study-name`+`--storage`, mirroring the blend tuner flow.
-- After a model is saved, enable it in the aggregation step with
-  `ALLOFLOW_LITE_RANKER=lightgbm`. Override the default location with
-  `ALLOFLOW_LITE_LGBM_PATH=/path/to/model.txt` when experimenting.
-- Re-run `scripts/run_phase0_autoeval.py` (or `run_phase0_benchmark.py` for a
-  single target) with the env var exported to validate top-k lifts before
-  claiming Gate-0 progress.
-- The metadata JSON captures per-target CV metrics and trial history; drop it
-  into `research_paper/progress.md` when claiming a Gate-0 improvement.
-
-### Scaling Strategy: 9 Targets → 165 Proteins
-
-**Recommendation for Phase-0 (Gate-0 validation):**
-
-Start with the **9 targets you already have** to validate the LightGBM ranker works:
-
-```bash
-PYTHONPATH=$PWD python scripts/tune_lgbm_ranker.py \
-    --trials 75 --metric top3 --topk 1,3 \
-    --out-model models/rankers/lgbm_phase0.txt
-```
-
-This will:
-- Train on 8, test on 1 (9-fold leave-one-target-out CV)
-- Lock hyperparameters that generalize across your current benchmark
-- Close Gate-0 if top-3 beats baseline
-
-**Later: Scale to 165 Proteins**
-
-Once the Phase-0 ranker proves the concept, **then** run the full pipeline on all 165 train targets:
-
-```bash
-# Generate features for full training set (takes hours)
-python scripts/run_phase0_autoeval.py \
-    --targets $(cat data/deepallo_train_ids.txt | tr '\n' ' ') \
-    --cpu --local
-
-# Retrain ranker on expanded dataset
-PYTHONPATH=$PWD python scripts/tune_lgbm_ranker.py \
-    --trials 100 --metric top3 --topk 1,3 \
-    --out-model models/rankers/lgbm_train165.txt \
-    --out-metadata test_results/lgbm_tuning_train165.json
-```
-
-That will populate features for the full training set, and you can retrain with more data.
+Start with the full DeepAllo test set (42 targets from `data/deepallo_test_ids.txt`) to train the AutoML head, then
+scale to the full training cohort (165 targets from `data/deepallo_train_ids.txt`). Use the same artefact
+generation command and point training at the expanded Parquet set.
 
 ---
 
 Deployment checklist:
 
 1. Refresh artefacts: `PYTHONPATH=$PWD python scripts/run_phase0_autoeval.py --cpu --local`.
-2. Train & log: execute the tuning command above, review
-   `test_results/lgbm_tuning.json`, and archive both the JSON and
-   `models/rankers/lgbm_phase0.txt` under version control folders (no large
-   artefacts in git).
-3. Verify lift: re-run the validation command from the quickstart (Step 4) and
-   inspect `test_results/phase0_eval.json` for the updated hit rates.
+2. Train & log: fit AutoML, archive the predictor directory path and metrics in
+   `research_paper/progress.md` (do not commit large artefacts).
+3. Verify lift: rerun validation and inspect `test_results/phase0_eval.json`.
 4. Record outcome: paste the key numbers + command lines into
    `research_paper/progress.md` (Gate-0 guardrail) and attach the metadata JSON
    to the weekly note or issue thread.

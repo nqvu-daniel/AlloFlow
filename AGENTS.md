@@ -6,8 +6,8 @@
 
 ## Active Workstreams — 2025‑09‑19
 - Local dev context: user runs on a personal macOS machine; avoid heavyweight installs or long-running system tweaks without explicit go-ahead.
-- Tier map refresher: **PoC = Phase‑0 skeleton** (minimal ANM→DeepAllo loop), **Base** = optimized PoC with locked hyperparameters/logs, **Lite** layers persistent-homology + calibrated LambdaRank + diagnostics, **Full** is the future flow-mode. See `docs/LITE_PHASE0.md` for details.
-- Phase‑0 ranking loop: export per-pocket features (`test_results/features/<target>.parquet`), sweep score blends (DeepAllo prob, persistence, conformer counts, distance penalties), and prototype a LightGBM LambdaRank model saved to `models/rankers/lgbm_phase0.txt`. Wire the best scorer into `aggregate.rank_clusters` once it passes evaluation.
+- Tier map refresher: **PoC = Phase‑0 skeleton** (minimal ANM→DeepAllo loop), **Base** = optimized PoC with locked hyperparameters/logs, **Lite** layers persistent-homology + diagnostics with a retrained DeepAllo AutoML head, **Full** is the future flow-mode. See `docs/LITE_PHASE0.md` for details.
+- Phase‑0 loop: export per-pocket features (`test_results/features/<target>.parquet`) and evaluate scoring directly via the AutoML head (no custom rankers). The only upgrade vs vendor is a multi‑conformer geometric lane.
 - Diagnostics: extend evaluator outputs so top‑k tables list contributing conformers plus score breakdowns; use them to pinpoint failure modes before adding new proteins.
 - Gate‑0 guardrail: hold on Phase 1 until the Lite ensemble beats the vendor baseline on Phase‑0 top‑3 hit rate and the ranking pipeline is documented in `research_paper/progress.md`.
 - Progress log rule: treat `research_paper/progress.md` as append-only—add new dated sections for updates instead of editing historical entries.
@@ -26,8 +26,8 @@
 - Native deps: via conda-forge: `conda config --add channels conda-forge` (once) then `conda install prody=2.6.1 fpocket`; verify with `fpocket -V` and `python -c "import prody; print(prody.__version__)"`.
 - Optional cache: `huggingface-cli download cosbi-ku/deepallo-mtl ...` and `danielqvu/deepallo-automl ...` to avoid repeated downloads; our scripts cache under `models/{deepallo,autogluon}` (fallback still supports `cosbi-ku/deepallo-automl`).
 - Smoke tests: `PYTHONPATH=$PWD pytest tests/test_aggregate_smoke.py tests/test_eval_smoke.py`.
-- First benchmark: `PYTHONPATH=$PWD python scripts/run_phase0_benchmark.py --targets 3BCR:A --cpu --local`; outputs in `test_results/{vendor_deepallo,POC_alloflow,ground_truth}/` and `test_results/pdbs/`.
-- Phase‑0 auto-eval loop: `PYTHONPATH=$PWD python scripts/run_phase0_autoeval.py --cpu --local --topk 1,3 --out test_results/phase0_eval.json`.
+- First benchmark (single target): `PYTHONPATH=$PWD python scripts/run_phase0_benchmark.py --targets 3BCR:A --cpu --local`; outputs in `test_results/{vendor_deepallo,POC_alloflow,ground_truth}/` and `test_results/pdbs/`.
+- Phase‑0 auto-eval loop (full 42-target DeepAllo test set from `data/deepallo_test_ids.txt`): `PYTHONPATH=$PWD python scripts/run_phase0_autoeval.py --cpu --local --topk 1,3 --out test_results/phase0_eval.json`. Use `--targets PDB:CHAIN ...` to override with specific targets.
 - Dev helpers: `pre-commit run -a` before commits.
 
 ## Coding Style & Naming

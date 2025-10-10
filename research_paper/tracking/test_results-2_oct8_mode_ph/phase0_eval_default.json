@@ -1,0 +1,281 @@
+{
+  "targets": {
+    "1M8P_A": {
+      "aggregate": {
+        "best_jaccard": 0.5185185185185185,
+        "top1_hit": 1.0,
+        "top3_hit": 1.0,
+        "cluster_count": 56.0,
+        "persistence_mean": 0.6130952380952385,
+        "persistence_max": 1.0
+      },
+      "baseline": {
+        "best_jaccard": 0.46153846153846156,
+        "top1_hit": 1.0,
+        "top3_hit": 1.0,
+        "pocket_count": 34.0
+      },
+      "meta": {
+        "aggregate_path": "/workspace/AlloFlow/test_results/POC_alloflow/1M8P_A/aggregate.json",
+        "baseline_path": "/workspace/AlloFlow/test_results/vendor_deepallo/1M8P_A_deepallo.json",
+        "truth_path": "/workspace/AlloFlow/test_results/ground_truth/1M8P_A_truth.json",
+        "topk": [
+          1,
+          3
+        ],
+        "jaccard_threshold": 0.4
+      }
+    },
+    "1UWH_A": {
+      "aggregate": {
+        "best_jaccard": 0.46511627906976744,
+        "top1_hit": 1.0,
+        "top3_hit": 1.0,
+        "cluster_count": 22.0,
+        "persistence_mean": 0.8434343434343435,
+        "persistence_max": 1.0
+      },
+      "baseline": {
+        "best_jaccard": 0.5128205128205128,
+        "top1_hit": 1.0,
+        "top3_hit": 1.0,
+        "pocket_count": 19.0
+      },
+      "meta": {
+        "aggregate_path": "/workspace/AlloFlow/test_results/POC_alloflow/1UWH_A/aggregate.json",
+        "baseline_path": "/workspace/AlloFlow/test_results/vendor_deepallo/1UWH_A_deepallo.json",
+        "truth_path": "/workspace/AlloFlow/test_results/ground_truth/1UWH_A_truth.json",
+        "topk": [
+          1,
+          3
+        ],
+        "jaccard_threshold": 0.4
+      }
+    },
+    "1VM1_A": {
+      "aggregate": {
+        "best_jaccard": 0.5185185185185185,
+        "top1_hit": 1.0,
+        "top3_hit": 1.0,
+        "cluster_count": 17.0,
+        "persistence_mean": 0.6732026143790849,
+        "persistence_max": 1.0
+      },
+      "baseline": {
+        "best_jaccard": 0.5384615384615384,
+        "top1_hit": 1.0,
+        "top3_hit": 1.0,
+        "pocket_count": 14.0
+      },
+      "meta": {
+        "aggregate_path": "/workspace/AlloFlow/test_results/POC_alloflow/1VM1_A/aggregate.json",
+        "baseline_path": "/workspace/AlloFlow/test_results/vendor_deepallo/1VM1_A_deepallo.json",
+        "truth_path": "/workspace/AlloFlow/test_results/ground_truth/1VM1_A_truth.json",
+        "topk": [
+          1,
+          3
+        ],
+        "jaccard_threshold": 0.4
+      }
+    },
+    "1WPU_B": {
+      "aggregate": {
+        "best_jaccard": 0.1,
+        "top1_hit": 0.0,
+        "top3_hit": 0.0,
+        "cluster_count": 10.0,
+        "persistence_mean": 0.6555555555555557,
+        "persistence_max": 1.0
+      },
+      "baseline": {
+        "best_jaccard": 0.1,
+        "top1_hit": 0.0,
+        "top3_hit": 0.0,
+        "pocket_count": 6.0
+      },
+      "meta": {
+        "aggregate_path": "/workspace/AlloFlow/test_results/POC_alloflow/1WPU_B/aggregate.json",
+        "baseline_path": "/workspace/AlloFlow/test_results/vendor_deepallo/1WPU_B_deepallo.json",
+        "truth_path": "/workspace/AlloFlow/test_results/ground_truth/1WPU_B_truth.json",
+        "topk": [
+          1,
+          3
+        ],
+        "jaccard_threshold": 0.4
+      }
+    },
+    "1ZDS_A": {
+      "aggregate": {
+        "best_jaccard": 0.9,
+        "top1_hit": 1.0,
+        "top3_hit": 1.0,
+        "cluster_count": 27.0,
+        "persistence_mean": 0.7654320987654321,
+        "persistence_max": 1.0
+      },
+      "baseline": {
+        "best_jaccard": 0.9,
+        "top1_hit": 1.0,
+        "top3_hit": 1.0,
+        "pocket_count": 23.0
+      },
+      "meta": {
+        "aggregate_path": "/workspace/AlloFlow/test_results/POC_alloflow/1ZDS_A/aggregate.json",
+        "baseline_path": "/workspace/AlloFlow/test_results/vendor_deepallo/1ZDS_A_deepallo.json",
+        "truth_path": "/workspace/AlloFlow/test_results/ground_truth/1ZDS_A_truth.json",
+        "topk": [
+          1,
+          3
+        ],
+        "jaccard_threshold": 0.4
+      }
+    },
+    "2FPL_A": {
+      "aggregate": {
+        "best_jaccard": 0.4,
+        "top1_hit": 1.0,
+        "top3_hit": 1.0,
+        "cluster_count": 21.0,
+        "persistence_mean": 0.6402116402116403,
+        "persistence_max": 1.0
+      },
+      "baseline": {
+        "best_jaccard": 0.35714285714285715,
+        "top1_hit": 0.0,
+        "top3_hit": 0.0,
+        "pocket_count": 14.0
+      },
+      "meta": {
+        "aggregate_path": "/workspace/AlloFlow/test_results/POC_alloflow/2FPL_A/aggregate.json",
+        "baseline_path": "/workspace/AlloFlow/test_results/vendor_deepallo/2FPL_A_deepallo.json",
+        "truth_path": "/workspace/AlloFlow/test_results/ground_truth/2FPL_A_truth.json",
+        "topk": [
+          1,
+          3
+        ],
+        "jaccard_threshold": 0.4
+      }
+    },
+    "2OZ6_A": {
+      "aggregate": {
+        "best_jaccard": 0.6521739130434783,
+        "top1_hit": 0.0,
+        "top3_hit": 0.0,
+        "cluster_count": 24.0,
+        "persistence_mean": 0.7314814814814814,
+        "persistence_max": 1.0
+      },
+      "baseline": {
+        "best_jaccard": 0.5,
+        "top1_hit": 0.0,
+        "top3_hit": 1.0,
+        "pocket_count": 22.0
+      },
+      "meta": {
+        "aggregate_path": "/workspace/AlloFlow/test_results/POC_alloflow/2OZ6_A/aggregate.json",
+        "baseline_path": "/workspace/AlloFlow/test_results/vendor_deepallo/2OZ6_A_deepallo.json",
+        "truth_path": "/workspace/AlloFlow/test_results/ground_truth/2OZ6_A_truth.json",
+        "topk": [
+          1,
+          3
+        ],
+        "jaccard_threshold": 0.4
+      }
+    },
+    "3KF0_A": {
+      "aggregate": {
+        "best_jaccard": 0.42857142857142855,
+        "top1_hit": 1.0,
+        "top3_hit": 1.0,
+        "cluster_count": 17.0,
+        "persistence_mean": 0.6013071895424835,
+        "persistence_max": 1.0
+      },
+      "baseline": {
+        "best_jaccard": 0.5,
+        "top1_hit": 1.0,
+        "top3_hit": 1.0,
+        "pocket_count": 10.0
+      },
+      "meta": {
+        "aggregate_path": "/workspace/AlloFlow/test_results/POC_alloflow/3KF0_A/aggregate.json",
+        "baseline_path": "/workspace/AlloFlow/test_results/vendor_deepallo/3KF0_A_deepallo.json",
+        "truth_path": "/workspace/AlloFlow/test_results/ground_truth/3KF0_A_truth.json",
+        "topk": [
+          1,
+          3
+        ],
+        "jaccard_threshold": 0.4
+      }
+    },
+    "3OTU_A": {
+      "aggregate": {
+        "best_jaccard": 0.5454545454545454,
+        "top1_hit": 1.0,
+        "top3_hit": 1.0,
+        "cluster_count": 27.0,
+        "persistence_mean": 0.7901234567901235,
+        "persistence_max": 1.0
+      },
+      "baseline": {
+        "best_jaccard": 0.45454545454545453,
+        "top1_hit": 1.0,
+        "top3_hit": 1.0,
+        "pocket_count": 21.0
+      },
+      "meta": {
+        "aggregate_path": "/workspace/AlloFlow/test_results/POC_alloflow/3OTU_A/aggregate.json",
+        "baseline_path": "/workspace/AlloFlow/test_results/vendor_deepallo/3OTU_A_deepallo.json",
+        "truth_path": "/workspace/AlloFlow/test_results/ground_truth/3OTU_A_truth.json",
+        "topk": [
+          1,
+          3
+        ],
+        "jaccard_threshold": 0.4
+      }
+    },
+    "4PFK_A": {
+      "aggregate": {
+        "best_jaccard": 0.4117647058823529,
+        "top1_hit": 0.0,
+        "top3_hit": 0.0,
+        "cluster_count": 22.0,
+        "persistence_mean": 0.6868686868686867,
+        "persistence_max": 1.0
+      },
+      "baseline": {
+        "best_jaccard": 0.4117647058823529,
+        "top1_hit": 0.0,
+        "top3_hit": 0.0,
+        "pocket_count": 15.0
+      },
+      "meta": {
+        "aggregate_path": "/workspace/AlloFlow/test_results/POC_alloflow/4PFK_A/aggregate.json",
+        "baseline_path": "/workspace/AlloFlow/test_results/vendor_deepallo/4PFK_A_deepallo.json",
+        "truth_path": "/workspace/AlloFlow/test_results/ground_truth/4PFK_A_truth.json",
+        "topk": [
+          1,
+          3
+        ],
+        "jaccard_threshold": 0.4
+      }
+    }
+  },
+  "summary": {
+    "aggregate_mean": {
+      "best_jaccard": 0.49401179090586095,
+      "top1_hit": 0.7,
+      "top3_hit": 0.7,
+      "cluster_count": 24.3,
+      "persistence_mean": 0.700071230512407,
+      "persistence_max": 1.0
+    },
+    "baseline_mean": {
+      "best_jaccard": 0.4736273530391178,
+      "top1_hit": 0.6,
+      "top3_hit": 0.7,
+      "pocket_count": 17.8
+    },
+    "missing": {}
+  }
+}

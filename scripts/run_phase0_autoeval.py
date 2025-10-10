@@ -49,32 +49,6 @@ class Target:
         return BenchmarkTarget(self.pdb_id, self.chain, self.n_conformers)
 
 
-def _load_default_targets() -> tuple[Target, ...]:
-    """Load the Phase-0 evaluation cohort from the tracked manifest."""
-
-    manifest = Path(__file__).resolve().parents[1] / "data" / "phase0_eval_ids_2025-09-30.txt"
-    if not manifest.exists():
-        raise SystemExit(
-            "Missing phase0_eval_ids_2025-09-30.txt manifest. Regenerate it or update the path."
-        )
-
-    targets: list[Target] = []
-    with manifest.open("r", encoding="utf-8") as handle:
-        for raw in handle:
-            line = raw.strip()
-            if not line or line.startswith("#"):
-                continue
-            try:
-                pdb_id, chain = line.split(":", 1)
-            except ValueError as exc:
-                raise SystemExit(f"Malformed target entry '{line}' in {manifest}") from exc
-            targets.append(Target(pdb_id.upper(), chain.upper()))
-    if not targets:
-        raise SystemExit(f"No targets found in {manifest}")
-    return tuple(targets)
-
-
-DEFAULT_TARGETS: tuple[Target, ...] = _load_default_targets()
 
 
 def _to_residue_set(residue_indices: Iterable[str]) -> Set[str]:
@@ -538,6 +512,76 @@ def expand_targets_to_all_asd_chains(
     return tuple(out)
 
 
+def _load_default_targets() -> tuple[Target, ...]:
+    """Load the full DeepAllo training cohort manifest and materialise PDB:CHAIN targets.
+
+    The older Phase-0 sample manifest (`data/phase0_train_ids_2025-09-30.txt`) is
+    kept for reproducibility but no longer drives default runs.
+    """
+
+    repo_root = Path(__file__).resolve().parents[1]
+    manifest = repo_root / "data" / "deepallo_train_ids.txt"
+    if not manifest.exists():
+        raise SystemExit(
+            "Missing deepallo_train_ids.txt manifest. Regenerate it or update the path."
+        )
+
+    asd_primary = (
+        repo_root
+        / "vendor"
+        / "deepallo-main"
+        / "source_data"
+        / "ASD_Release_202309_AS.txt"
+    )
+    asd_pool: list[Path] = []
+    if asd_primary.exists():
+        asd_pool = [asd_primary, *_fallback_candidates(asd_primary)]
+
+    targets: list[Target] = []
+    seen: set[str] = set()
+
+    def _append(pdb_id: str, chain: str) -> None:
+        key = f"{pdb_id.upper()}_{chain.upper()}"
+        if key in seen:
+            return
+        targets.append(Target(pdb_id.upper(), chain.upper()))
+        seen.add(key)
+
+    pending_no_chain: list[str] = []
+    with manifest.open("r", encoding="utf-8") as handle:
+        for raw in handle:
+            line = raw.strip()
+            if not line or line.startswith("#"):
+                continue
+            if ":" in line:
+                pdb_id, chain = line.split(":", 1)
+                _append(pdb_id, chain)
+            else:
+                pending_no_chain.append(line.upper())
+
+    if pending_no_chain and not asd_pool:
+        raise SystemExit(
+            "ASD annotations not found; cannot expand DeepAllo manifest without chains."
+        )
+
+    for pdb_id in pending_no_chain:
+        chains = _collect_truth_chains(pdb_id, asd_pool) if asd_pool else set()
+        if chains:
+            for chain in sorted(chains):
+                _append(pdb_id, chain)
+        else:
+            # Fall back to chain A if ASD lacks entries for this PDB.
+            _append(pdb_id, "A")
+
+    if not targets:
+        raise SystemExit(f"No targets found in {manifest}")
+
+    return tuple(targets)
+
+
+DEFAULT_TARGETS: tuple[Target, ...] = _load_default_targets()
+
+
 def run_benchmark(
     targets: Sequence[Target],
     *,
@@ -702,6 +746,17 @@ def main() -> int:
         help="Write evaluation report to this JSON file",
     )
     parser.add_argument(
+        "--out-baseline",
+        help="Optional path to write a baseline-only evaluation JSON (DeepAllo)",
+    )
+    parser.add_argument(
+        "--out-aggregate",
+        help=(
+            "Optional path to write an aggregate-only evaluation JSON (AlloFlow variant). "
+            "This will contain only the 'aggregate' metrics per target plus meta and an 'aggregate_mean' summary."
+        ),
+    )
+    parser.add_argument(
         "--asd-path",
         default="vendor/deepallo-main/source_data/ASD_Release_202309_AS.txt",
         help="Path to ASD tab-separated annotations",
@@ -790,6 +845,43 @@ def main() -> int:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(report, indent=2))
     print(f"[Phase0] Evaluation report written to {out_path.relative_to(repo_root)}")
+
+    # Optional separate outputs
+    if args.out_baseline:
+        base_out = repo_root / args.out_baseline
+        base_out.parent.mkdir(parents=True, exist_ok=True)
+        base_report: Dict[str, Dict[str, Dict[str, float]]] = {"targets": {}}
+        for name, res in report.get("targets", {}).items():
+            entry: Dict[str, Dict[str, float]] = {}
+            if "baseline" in res:
+                entry["baseline"] = res["baseline"]
+            if "meta" in res:
+                entry["meta"] = res["meta"]  # type: ignore[assignment]
+            base_report["targets"][name] = entry  # type: ignore[index]
+        base_report["summary"] = {  # type: ignore[index]
+            "baseline_mean": report.get("summary", {}).get("baseline_mean", {}),
+            "missing": {k: v for k, v in report.get("summary", {}).get("missing", {}).items() if k in {"baseline", "truth"}},
+        }
+        base_out.write_text(json.dumps(base_report, indent=2))
+        print(f"[Phase0] Baseline-only report written to {base_out.relative_to(repo_root)}")
+
+    if args.out_aggregate:
+        agg_out = repo_root / args.out_aggregate
+        agg_out.parent.mkdir(parents=True, exist_ok=True)
+        agg_report: Dict[str, Dict[str, Dict[str, float]]] = {"targets": {}}
+        for name, res in report.get("targets", {}).items():
+            entry: Dict[str, Dict[str, float]] = {}
+            if "aggregate" in res:
+                entry["aggregate"] = res["aggregate"]
+            if "meta" in res:
+                entry["meta"] = res["meta"]  # type: ignore[assignment]
+            agg_report["targets"][name] = entry  # type: ignore[index]
+        agg_report["summary"] = {  # type: ignore[index]
+            "aggregate_mean": report.get("summary", {}).get("aggregate_mean", {}),
+            "missing": {k: v for k, v in report.get("summary", {}).get("missing", {}).items() if k in {"aggregate", "truth"}},
+        }
+        agg_out.write_text(json.dumps(agg_report, indent=2))
+        print(f"[Phase0] Aggregate-only report written to {agg_out.relative_to(repo_root)}")
 
     missing = report.get("summary", {}).get("missing", {})
     if missing:

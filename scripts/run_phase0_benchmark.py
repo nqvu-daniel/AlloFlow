@@ -1,14 +1,15 @@
 """Automated Phase-0 runs for vendor DeepAllo baseline and AlloFlow-Lite PoC.
 
-This script mirrors the two example notebooks:
-  - Downloads a small ASD-derived benchmark set (1KFL, 3PG9, 1OF6)
+This script runs the full DeepAllo test set (42 targets) by default:
+  - Downloads PDB structures from RCSB
   - Runs the vendored DeepAllo wrapper per protein
   - Runs the AlloFlow-Lite PoC pipeline (ANM -> DeepAllo -> aggregation)
 
 Usage:
-  python scripts/run_phase0_benchmark.py             # default proteins, GPU auto
+  python scripts/run_phase0_benchmark.py             # full DeepAllo test set, GPU auto
   python scripts/run_phase0_benchmark.py --cpu       # force CPU runs
   python scripts/run_phase0_benchmark.py --truth path/to/ground_truth.json
+  python scripts/run_phase0_benchmark.py --targets 3BCR:A 1KFL:A  # custom targets
 
 Outputs are written under test_results/{vendor_deepallo,POC_alloflow}/.
 """
@@ -44,11 +45,29 @@ class Target:
         return f"{self.pdb_id}_{self.chain}"
 
 
-DEFAULT_TARGETS: tuple[Target, ...] = (
-    Target("1KFL", "A"),
-    Target("3PG9", "A"),
-    Target("1OF6", "A"),
-)
+def _load_default_targets() -> tuple[Target, ...]:
+    """Load the full DeepAllo test set from the tracked manifest."""
+    manifest = Path(__file__).resolve().parents[1] / "data" / "deepallo_test_ids.txt"
+    if not manifest.exists():
+        raise SystemExit("Missing deepallo_test_ids.txt manifest. Regenerate it or update the path.")
+
+    targets: list[Target] = []
+    with manifest.open("r", encoding="utf-8") as handle:
+        for raw in handle:
+            line = raw.strip()
+            if not line or line.startswith("#"):
+                continue
+            try:
+                pdb_id, chain = line.split(":", 1)
+            except ValueError as exc:
+                raise SystemExit(f"Malformed target entry '{line}' in {manifest}") from exc
+            targets.append(Target(pdb_id.upper(), chain.upper()))
+    if not targets:
+        raise SystemExit(f"No targets found in {manifest}")
+    return tuple(targets)
+
+
+DEFAULT_TARGETS: tuple[Target, ...] = _load_default_targets()
 
 
 def download_pdb(pdb_id: str, dest: Path, force: bool = False) -> Path:

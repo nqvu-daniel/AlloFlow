@@ -26,9 +26,9 @@ Allosteric regulation represents a fundamental mechanism of protein function con
 ---
 ## STATUS, WONT BE INCLUDED IN THE ACTUAL PUBLICATION
 
-- Implemented (Lite, Phase‑0): NMA‑based ensemble generation, DeepAllo‑derived pocket scoring per conformer, cross‑conformer clustering of residue‑sets, and ensemble‑aware learning‑to‑rank (LambdaRank prototype).
+- Implemented (Lite, Phase‑0): NMA‑based ensemble generation, DeepAllo‑derived pocket scoring per conformer, cross‑conformer clustering of residue‑sets, and AutoML head scoring (no custom rankers).
 - Not implemented (Full): flow‑matched ensembles remain conceptual; no pinned public model/checkpoint integrated yet.
-- Internal artifacts: per‑pocket feature exports (`test_results/features/<target>.parquet`), prototype booster (`models/rankers/lgbm_phase0.txt`), evaluator top‑k tables with conformer contributions and score components.
+- Internal artifacts: per‑pocket feature exports (`test_results/features/<target>.parquet`), evaluator top‑k tables with conformer contributions and score components.
 - Pending: persistent‑homology topology descriptors, probability calibration, and comprehensive ASD2023/CryptoBench evaluations with ablations.
 - Gate‑0: advance beyond Phase‑0 only after Lite (NMA) exceeds the vendor baseline on top‑3 and the ranking pipeline is documented in `research_paper/progress.md`.
 - Note: this section is for internal tracking; remove before submission.

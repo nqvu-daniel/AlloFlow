@@ -1,0 +1,133 @@
+[train] Rows: 254, Features: 1043, Label positives: 14
+Warning: path already exists! This predictor may overwrite an existing predictor! path="/workspace/AlloFlow/models/autogluon/alloflow_ph16"
+Verbosity: 2 (Standard Logging)
+=================== System Info ===================
+AutoGluon Version:  1.4.0
+Python Version:     3.11.13
+Operating System:   Linux
+Platform Machine:   x86_64
+Platform Version:   #163-Ubuntu SMP Thu Aug 7 16:37:18 UTC 2025
+CPU Count:          8
+Memory Avail:       206.31 GB / 251.74 GB (82.0%)
+Disk Space Avail:   71.13 GB / 90.00 GB (79.0%)
+===================================================
+No presets specified! To achieve strong results with AutoGluon, it is recommended to use the available presets. Defaulting to `'medium'`...
+	Recommended Presets (For more details refer to https://auto.gluon.ai/stable/tutorials/tabular/tabular-essentials.html#presets):
+	presets='extreme' : New in v1.4: Massively better than 'best' on datasets <30000 samples by using new models meta-learned on https://tabarena.ai: TabPFNv2, TabICL, Mitra, and TabM. Absolute best accuracy. Requires a GPU. Recommended 64 GB CPU memory and 32+ GB GPU memory.
+	presets='best'    : Maximize accuracy. Recommended for most users. Use in competitions and benchmarks.
+	presets='high'    : Strong accuracy with fast inference speed.
+	presets='good'    : Good accuracy with very fast inference speed.
+	presets='medium'  : Fast training time, ideal for initial prototyping.
+Using hyperparameters preset: hyperparameters='default'
+Beginning AutoGluon training ... Time limit = 900s
+AutoGluon will save models to "/workspace/AlloFlow/models/autogluon/alloflow_ph16"
+Train Data Rows:    254
+Train Data Columns: 1043
+Label Column:       label
+AutoGluon infers your prediction problem is: 'binary' (because only two unique label-values observed).
+	2 unique label values:  [0, 1]
+	If 'binary' is not the correct problem_type, please manually specify the problem_type parameter during Predictor init (You may specify problem_type as one of: ['binary', 'multiclass', 'regression', 'quantile'])
+Problem Type:       binary
+Preprocessing data ...
+Selected class <--> label mapping:  class 1 = 1, class 0 = 0
+Using Feature Generators to preprocess the data ...
+Fitting AutoMLPipelineFeatureGenerator...
+	Available Memory:                    211265.42 MB
+	Train Data (Original)  Memory Usage: 2.02 MB (0.0% of available memory)
+	Inferring data type of each feature based on column values. Set feature_metadata_in to manually specify special dtypes of the features.
+	Stage 1 Generators:
+		Fitting AsTypeFeatureGenerator...
+	Stage 2 Generators:
+		Fitting FillNaFeatureGenerator...
+	Stage 3 Generators:
+		Fitting IdentityFeatureGenerator...
+	Stage 4 Generators:
+		Fitting DropUniqueFeatureGenerator...
+	Stage 5 Generators:
+		Fitting DropDuplicatesFeatureGenerator...
+	Types of features in original data (raw dtype, special dtypes):
+		('float', []) : 1043 | ['1', '2', '3', '4', '5', ...]
+	Types of features in processed data (raw dtype, special dtypes):
+		('float', []) : 1043 | ['1', '2', '3', '4', '5', ...]
+	1.4s = Fit runtime
+	1043 features in original data used to generate 1043 features in processed data.
+	Train Data (Processed) Memory Usage: 2.02 MB (0.0% of available memory)
+Data preprocessing and feature engineering runtime = 1.45s ...
+AutoGluon will gauge predictive performance using evaluation metric: 'roc_auc'
+	This metric expects predicted probabilities rather than predicted class labels, so you'll need to use predict_proba() instead of predict()
+	To change this, specify the eval_metric parameter of Predictor()
+Automatically generating train/validation split with holdout_frac=0.2, Train Rows: 203, Val Rows: 51
+User-specified model hyperparameters to be fit:
+{
+	'NN_TORCH': [{}],
+	'GBM': [{'extra_trees': True, 'ag_args': {'name_suffix': 'XT'}}, {}, {'learning_rate': 0.03, 'num_leaves': 128, 'feature_fraction': 0.9, 'min_data_in_leaf': 3, 'ag_args': {'name_suffix': 'Large', 'priority': 0, 'hyperparameter_tune_kwargs': None}}],
+	'CAT': [{}],
+	'XGB': [{}],
+	'FASTAI': [{}],
+	'RF': [{'criterion': 'gini', 'ag_args': {'name_suffix': 'Gini', 'problem_types': ['binary', 'multiclass']}}, {'criterion': 'entropy', 'ag_args': {'name_suffix': 'Entr', 'problem_types': ['binary', 'multiclass']}}, {'criterion': 'squared_error', 'ag_args': {'name_suffix': 'MSE', 'problem_types': ['regression', 'quantile']}}],
+	'XT': [{'criterion': 'gini', 'ag_args': {'name_suffix': 'Gini', 'problem_types': ['binary', 'multiclass']}}, {'criterion': 'entropy', 'ag_args': {'name_suffix': 'Entr', 'problem_types': ['binary', 'multiclass']}}, {'criterion': 'squared_error', 'ag_args': {'name_suffix': 'MSE', 'problem_types': ['regression', 'quantile']}}],
+}
+Fitting 11 L1 models, fit_strategy="sequential" ...
+Fitting model: LightGBMXT ... Training model for up to 898.55s of the 898.55s of remaining time.
+	Fitting with cpus=8, gpus=0, mem=0.2/206.3 GB
+	0.9583	 = Validation score   (roc_auc)
+	0.62s	 = Training   runtime
+	0.01s	 = Validation runtime
+Fitting model: LightGBM ... Training model for up to 897.86s of the 897.86s of remaining time.
+	Fitting with cpus=8, gpus=0, mem=0.2/206.2 GB
+	0.9861	 = Validation score   (roc_auc)
+	0.71s	 = Training   runtime
+	0.01s	 = Validation runtime
+Fitting model: RandomForestGini ... Training model for up to 896.97s of the 896.96s of remaining time.
+	Fitting with cpus=8, gpus=0
+	0.8403	 = Validation score   (roc_auc)
+	0.62s	 = Training   runtime
+	0.03s	 = Validation runtime
+Fitting model: RandomForestEntr ... Training model for up to 896.30s of the 896.30s of remaining time.
+	Fitting with cpus=8, gpus=0
+	0.8715	 = Validation score   (roc_auc)
+	0.64s	 = Training   runtime
+	0.03s	 = Validation runtime
+Fitting model: CatBoost ... Training model for up to 895.62s of the 895.62s of remaining time.
+	Fitting with cpus=8, gpus=0, mem=1.3/206.2 GB
+	0.8889	 = Validation score   (roc_auc)
+	10.25s	 = Training   runtime
+	0.01s	 = Validation runtime
+Fitting model: ExtraTreesGini ... Training model for up to 885.35s of the 885.35s of remaining time.
+	Fitting with cpus=8, gpus=0
+	0.9097	 = Validation score   (roc_auc)
+	0.59s	 = Training   runtime
+	0.03s	 = Validation runtime
+Fitting model: ExtraTreesEntr ... Training model for up to 884.72s of the 884.72s of remaining time.
+	Fitting with cpus=8, gpus=0
+	0.9028	 = Validation score   (roc_auc)
+	0.65s	 = Training   runtime
+	0.03s	 = Validation runtime
+Fitting model: NeuralNetFastAI ... Training model for up to 884.03s of the 884.03s of remaining time.
+	Fitting with cpus=8, gpus=0, mem=0.0/205.9 GB
+	0.9861	 = Validation score   (roc_auc)
+	3.77s	 = Training   runtime
+	0.01s	 = Validation runtime
+Fitting model: XGBoost ... Training model for up to 880.24s of the 880.23s of remaining time.
+	Fitting with cpus=8, gpus=0
+	0.9826	 = Validation score   (roc_auc)
+	0.95s	 = Training   runtime
+	0.0s	 = Validation runtime
+Fitting model: NeuralNetTorch ... Training model for up to 879.26s of the 879.26s of remaining time.
+	Fitting with cpus=8, gpus=0, mem=0.0/205.6 GB
+	1.0	 = Validation score   (roc_auc)
+	1.56s	 = Training   runtime
+	0.09s	 = Validation runtime
+Fitting model: LightGBMLarge ... Training model for up to 877.61s of the 877.61s of remaining time.
+	Fitting with cpus=8, gpus=0, mem=0.8/205.5 GB
+	0.9583	 = Validation score   (roc_auc)
+	1.11s	 = Training   runtime
+	0.04s	 = Validation runtime
+Fitting model: WeightedEnsemble_L2 ... Training model for up to 360.00s of the 876.36s of remaining time.
+	Ensemble Weights: {'NeuralNetTorch': 1.0}
+	1.0	 = Validation score   (roc_auc)
+	0.03s	 = Training   runtime
+	0.0s	 = Validation runtime
+AutoGluon training complete, total runtime = 23.79s ... Best model: WeightedEnsemble_L2 | Estimated inference throughput: 574.7 rows/s (51 batch size)
+TabularPredictor saved. To load, use: predictor = TabularPredictor.load("/workspace/AlloFlow/models/autogluon/alloflow_ph16")
+[train] Saved predictor to /workspace/AlloFlow/models/autogluon/alloflow_ph16

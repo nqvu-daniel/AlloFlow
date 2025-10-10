@@ -16,7 +16,7 @@ AlloFlow is an exploration of allosteric-pocket discovery via two complementary 
 ## Current Focus (September 2025)
 
 - Phase-0 validation for Lite (NMA): demonstrate that ANM ensembles + aggregation meet or beat the single-structure DeepAllo baseline on ASD targets.
-- Ranking improvements: export per-pocket feature tables, tune heuristic blend weights (Optuna), and prepare for a learned ranker (LambdaRank).
+- Vendor alignment: inherit DeepAllo’s pipeline end-to-end and upgrade only the geometric lane by using multiple diverse conformations; score directly via the AutoML head.
 - Benchmark hygiene: keep Phase-0 automation reproducible, log every experiment in the progress tracker, and expand the target set once Gate-0 criteria are satisfied.
 
 ## Getting Started (Lite)
@@ -33,7 +33,7 @@ PYTHONPATH=$PWD python scripts/run_phase0_autoeval.py --cpu --local
 ```
 
 - Outputs: `test_results/{ground_truth,vendor_deepallo,POC_alloflow,features}/`, summary metrics in `test_results/phase0_eval.json`.
-- Blend weight tuning and reranking workflow: see [`docs/LITE_PHASE0.md#4-blend-weight-tuning-optuna-loop`](docs/LITE_PHASE0.md#4-blend-weight-tuning-optuna-loop).
+  
 
 ## Contribution Notes
 
@@ -44,4 +44,3 @@ PYTHONPATH=$PWD python scripts/run_phase0_autoeval.py --cpu --local
 ---
 
 Questions or TODOs? Check `task.md` or open an issue in the research log.
-

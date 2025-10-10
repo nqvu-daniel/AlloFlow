@@ -72,6 +72,9 @@ class PredictConfig:
     hf_repo_automl_fallbacks: Tuple[str, ...] = ("cosbi-ku/deepallo-automl",)
     # For vendor mapping: RCSB mmCIF lookups require PDB ID, not local filename
     mapping_pdb_id: Optional[str] = None
+    # Lane controls
+    compute_plm: bool = True        # if False, skip PLM embedding (sequence-only lane)
+    compute_proba: bool = True      # if False, skip AutoML scoring
 
 
 def _ensure_dirs(paths: DeepAlloPaths) -> None:
@@ -386,17 +389,79 @@ def _build_tabular_features(
 ):
     import numpy as np  # type: ignore
 
-    X = []
-    for i in range(min(len(poc_res_emb), len(pocket_coords))):
+    combined_vectors: List[np.ndarray] = []
+    lane_vectors: List[Dict[str, np.ndarray]] = []
+
+    upper = min(len(poc_res_emb), len(pocket_coords), len(pocket_features_vec))
+    for i in range(upper):
         seq_embs = []
         for j in range(min(len(poc_res_emb[i]), len(pocket_coords[i]))):
             seq_embs.append(poc_res_emb[i][j])
         if not seq_embs:
             continue
-        seq_emb = np.array(seq_embs).mean(axis=0)
-        poc = pocket_features_vec[i]
-        X.append(np.concatenate((seq_emb, poc)))
-    return X
+
+        seq_emb = np.asarray(seq_embs, dtype=np.float32).mean(axis=0)
+        fpocket_vec = np.asarray(pocket_features_vec[i], dtype=np.float32)
+        combined = np.concatenate((seq_emb, fpocket_vec)).astype(np.float32, copy=False)
+
+        # Canonical lane keys (preferred)
+        lane_entry: Dict[str, np.ndarray] = {
+            "plm": seq_emb,          # embedding lane (ProtBERT mean)
+            "geom": fpocket_vec,     # geometric lane (fpocket 19-D)
+            "fused": combined,       # concatenated vector for AutoML
+        }
+        # Legacy aliases for backward compatibility
+        lane_entry["fpocket"] = fpocket_vec
+        lane_entry["combined"] = combined
+
+        lane_vectors.append(lane_entry)
+        combined_vectors.append(combined)
+
+    return combined_vectors, lane_vectors
+
+
+def compute_plm_for_residue_sets(
+    pdb_path: str,
+    chain_id: str,
+    residue_index_sets: Sequence[Sequence[str]],
+    *,
+    cfg: Optional[PredictConfig] = None,
+    paths: Optional[DeepAlloPaths] = None,
+) -> List[List[float]]:
+    """Compute per-set PLM (ProtBERT) vectors once for a chain.
+
+    Pools per-residue embeddings across each residue-index set. This is
+    sequence-only and independent of conformation.
+    """
+    pdb_path_obj = Path(pdb_path).resolve()
+    if paths is None:
+        paths = DeepAlloPaths()
+    if cfg is None:
+        cfg = PredictConfig(chain_id=chain_id)
+    _ensure_dirs(paths)
+
+    device = _select_device(cfg.device)
+    mtl_weights_path, _ = _download_models(paths, cfg)
+
+    sequence = extract_sequence(str(pdb_path_obj), chain_id)
+    if len(sequence) <= 10:
+        raise RuntimeError("Sequence is too short.")
+    mapping_pdb_id = cfg.mapping_pdb_id or pdb_path_obj.stem
+    seq_indices_map = sequence_indices(mapping_pdb_id, chain_id)
+
+    poc_res_emb = _embed_sequence_pockets(
+        sequence, residue_index_sets, seq_indices_map, device, mtl_weights_path
+    )
+    # mean-pool residues per set
+    pooled: List[List[float]] = []
+    import numpy as np  # type: ignore
+    for res_emb in poc_res_emb:
+        if not res_emb:
+            pooled.append([])
+            continue
+        arr = np.asarray(res_emb, dtype=np.float32)
+        pooled.append(arr.mean(axis=0).astype(np.float32).tolist())
+    return pooled
 
 
 def _predict_probas_ag(X: List[Any], automl_dir: Path) -> List[float]:
@@ -470,37 +535,77 @@ def predict_all_pockets(
     info_path = pocket_dir / f"{pdb_path_obj.stem}_info.txt"
     pocket_feats = pocket_feature(str(info_path))
 
-    # Sequence and mapping
-    sequence = extract_sequence(str(pdb_path_obj), chain_id)
-    if len(sequence) <= 10:
-        raise RuntimeError("Sequence is too short.")
-    mapping_id = cfg.mapping_pdb_id or pdb_path_obj.stem
-    seq_indices_map = sequence_indices(mapping_id, chain_id)
+    # Optional sequence/PLM lane
+    poc_res_emb: List[List[List[float]]] = []
+    X_tab: List[Any] = []
+    lane_vectors: List[Dict[str, Any]] = []
+    probs: List[float] = []
 
-    # Coordinates (used to align lengths like vendor pipeline)
-    pocket_coord = pocket_coordinates(
-        str(pdb_path_obj), str(pocket_dir / "pockets"), pdb_path_obj.stem, chain_id, residue_indices
-    )
+    if cfg.compute_plm:
+        sequence = extract_sequence(str(pdb_path_obj), chain_id)
+        if len(sequence) <= 10:
+            raise RuntimeError("Sequence is too short.")
+        mapping_id = cfg.mapping_pdb_id or pdb_path_obj.stem
+        seq_indices_map = sequence_indices(mapping_id, chain_id)
+        pocket_coord = pocket_coordinates(
+            str(pdb_path_obj), str(pocket_dir / "pockets"), pdb_path_obj.stem, chain_id, residue_indices
+        )
+        poc_res_emb = _embed_sequence_pockets(sequence, residue_indices, seq_indices_map, device, mtl_weights_path)
+        X_tab, lane_vectors = _build_tabular_features(poc_res_emb, pocket_coord, pocket_feats)
+        if cfg.compute_proba:
+            probs = _predict_probas_ag(X_tab, automl_dir)
+        else:
+            probs = [0.0 for _ in lane_vectors]
+    else:
+        # Geometry-only lane per pocket (no PLM, no probabilities)
+        import numpy as np  # type: ignore
+        for i in range(len(pocket_feats)):
+            fpocket_vec = np.asarray(pocket_feats[i], dtype=np.float32)
+            lane_entry: Dict[str, Any] = {
+                "geom": fpocket_vec,
+            }
+            lane_entry["fpocket"] = fpocket_vec
+            lane_vectors.append(lane_entry)
+        probs = [0.0 for _ in lane_vectors]
 
-    # PLM embeddings aggregated per pocket
-    poc_res_emb = _embed_sequence_pockets(sequence, residue_indices, seq_indices_map, device, mtl_weights_path)
-    X_tab = _build_tabular_features(poc_res_emb, pocket_coord, pocket_feats)
-    probs = _predict_probas_ag(X_tab, automl_dir)
+    # Feature dimension metadata (both canonical and legacy)
+    feature_dims = {
+        "plm": (len(lane_vectors[0]["plm"]) if lane_vectors and "plm" in lane_vectors[0] else 0),
+        "fpocket": len(lane_vectors[0].get("fpocket", [])) if lane_vectors else len(FPOCKET_FEATURE_NAMES),
+        "tabular": (len(lane_vectors[0].get("combined", [])) if lane_vectors and "combined" in lane_vectors[0] else 0),
+    }
+    lane_dimensions = {
+        "plm_dim": feature_dims["plm"],
+        "geom_dim": (len(lane_vectors[0]["geom"]) if lane_vectors else len(FPOCKET_FEATURE_NAMES)),
+        "fused_dim": (len(lane_vectors[0].get("fused", [])) if lane_vectors and "fused" in lane_vectors[0] else (feature_dims["plm"] + len(FPOCKET_FEATURE_NAMES) if feature_dims["plm"] else 0)),
+    }
 
     # Build outputs aligned with pocket indices list
     results = []
-    for idx, pocket_path in enumerate(pocket_pdb_paths[: len(probs)]):
+    usable = min(len(pocket_pdb_paths), len(residue_indices), len(pocket_feats), len(lane_vectors), len(probs))
+    for idx in range(usable):
+        lane = lane_vectors[idx]
+        prob = probs[idx]
+        pocket_path = pocket_pdb_paths[idx]
         centroid, size_atoms = _pocket_centroid_and_size(pocket_path)
         fpocket_dict = _fpocket_feature_dict(pocket_feats[idx]) if idx < len(pocket_feats) else {}
         results.append(
             {
                 "index": _pocket_index_from_name(pocket_path),
-                "probability": float(probs[idx]),
+                "probability": float(prob),
                 "residue_indices": residue_indices[idx],
                 "centroid": list(centroid) if centroid else None,
                 "size_atoms": int(size_atoms),
                 "pocket_file": str(pocket_path),
                 "fpocket_features": fpocket_dict,
+                # Canonical lane vectors
+                "plm_vec": lane.get("plm").tolist() if lane.get("plm") is not None else None,
+                "geom_vec": lane.get("geom").tolist() if lane.get("geom") is not None else None,
+                "fused_vec": lane.get("fused").tolist() if lane.get("fused") is not None else None,
+                # Legacy aliases for downstream compatibility
+                "plm_feature_mean": lane.get("plm").tolist() if lane.get("plm") is not None else None,
+                "tabular_features": (lane.get("combined").tolist() if lane.get("combined") is not None else (lane.get("fused").tolist() if lane.get("fused") is not None else None)),
+                "fpocket_vector": lane.get("fpocket").tolist() if lane.get("fpocket") is not None else (lane.get("geom").tolist() if lane.get("geom") is not None else None),
             }
         )
 
@@ -510,7 +615,7 @@ def predict_all_pockets(
     return {
         "pockets": results_sorted,
         "meta": {
-            "sequence_length": len(sequence),
+            "sequence_length": (len(sequence) if cfg.compute_plm else None),
             "pocket_count": len(results_sorted),
             "device": device,
             "fpocket_bin": cfg.fpocket_bin,
@@ -518,6 +623,14 @@ def predict_all_pockets(
             "fpocket_dir": str(pocket_dir),
             "mtl_weights": str(mtl_weights_path),
             "automl_dir": str(automl_dir),
+            # Legacy dims for back-compat
+            "feature_dimensions": feature_dims,
+            # Canonical lane dims and descriptors
+            "lane_dimensions": lane_dimensions,
+            "lanes": {
+                "plm": {"model": "ProtBERT", "pooling": "mean"},
+                "geom": {"source": "fpocket", "reducer": "identity"},
+            },
         },
     }
 
