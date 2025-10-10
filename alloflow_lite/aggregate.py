@@ -19,7 +19,7 @@ from typing import Any, Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
 import numpy as np
 
-from .features import FPOCKET_FEATURE_NAMES
+from .features import FPOCKET_FEATURE_NAMES, CLUSTER_FEATURE_NAMES
 
 
 @dataclass
@@ -357,6 +357,7 @@ def _annotate_lane_features(
     # Always preserve fpocket chemistry/biology by augmenting with PH (never replace)
     mode = "augment"
     fpocket_mean = None
+    reducer_used = base_label  # sensible default; refined below when PH present
     if mode == "augment":
         if fp_mean_19 is not None and fp_ph_vec is not None:
             # Normalize and scale PH before concatenation
@@ -853,16 +854,8 @@ def _score_clusters_automl(clusters: List[dict]) -> List[dict]:
         cluster_refs.append(cluster)
 
     if not feature_vectors:
-        for cluster in clusters:
-            cluster["rank_score"] = None
-        return sorted(
-            clusters,
-            key=lambda c: (
-                c.get("persistence", 0.0),
-                c.get("probability_mean", 0.0),
-                c.get("probability_max", 0.0),
-            ),
-            reverse=True,
+        raise RuntimeError(
+            "No automl_features found in clusters; cannot score with AutoML in strict mode."
         )
 
     import numpy as np  # type: ignore
@@ -871,6 +864,25 @@ def _score_clusters_automl(clusters: List[dict]) -> List[dict]:
     matrix = np.asarray(feature_vectors, dtype=np.float32)
     columns = [str(i) for i in range(1, matrix.shape[1] + 1)]
     df = pd.DataFrame(matrix, columns=columns)
+
+    # Dimension validation to catch mismatched feature configurations (e.g., PH vs MODE)
+    expected_dim: Optional[int] = None
+    try:
+        # AutoGluon 1.x exposes feature_metadata on the predictor
+        expected_dim = len(getattr(predictor, "feature_metadata").get_features())  # type: ignore[attr-defined]
+    except Exception:
+        # Fallback to learner/trainer internals if available
+        learner = getattr(predictor, "_learner", None)
+        trainer = learner.load_trainer() if learner is not None else None  # type: ignore[attr-defined]
+        fm = getattr(trainer, "feature_metadata", None)
+        if fm is not None:
+            expected_dim = len(fm.get_features())
+    if expected_dim is not None and int(expected_dim) != int(df.shape[1]):
+        raise RuntimeError(
+            "AutoML feature dimension mismatch: model expects "
+            f"{int(expected_dim)} features but received {int(df.shape[1])}. "
+            "Use the correct head for the active geometry lane (MODE vs PH) and fused_vec construction."
+        )
     proba = predictor.predict_proba(df)
     if hasattr(proba, "to_numpy"):
         scores = proba.to_numpy()[:, 1]
@@ -911,24 +923,10 @@ def rank_clusters(clusters: List[dict]) -> List[dict]:
         )
 
     ranker = os.environ.get("ALLOFLOW_LITE_RANKER", "automl").strip().lower()
-
+    if ranker in {"probability", "prob", "simple"}:
+        return _probability_fallback()
     if ranker == "lightgbm":
-        try:
-            return _score_clusters_lightgbm(clusters)
-        except Exception as exc:  # pragma: no cover - optional dependency
-            warnings.warn(
-                f"LightGBM ranking failed ({exc!r}); falling back to AutoML.",
-                RuntimeWarning,
-                stacklevel=2,
-            )
-
-    try:
+        return _score_clusters_lightgbm(clusters)
+    if ranker == "automl":
         return _score_clusters_automl(clusters)
-    except Exception as exc:  # pragma: no cover - optional dependency
-        warnings.warn(
-            f"AutoML ranking failed ({exc!r}); falling back to probability heuristic.",
-            RuntimeWarning,
-            stacklevel=2,
-        )
-
-    return _probability_fallback()
+    raise RuntimeError(f"Unknown ALLOFLOW_LITE_RANKER='{ranker}'. Expected one of: automl, lightgbm, probability.")

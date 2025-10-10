@@ -12,6 +12,7 @@ import json
 import shutil
 import time
 from dataclasses import asdict
+import warnings
 from pathlib import Path
 from typing import Dict, List, Optional
 
@@ -165,33 +166,47 @@ def run_poc(
         geom_reducer=geom_reducer,
     )
     # 3b) Add sequence PLM once per cluster (sequence-only lane)
+    plm_stats: Optional[dict] = None
+    residue_sets = [c.get("residue_union", []) for c in clusters]
     try:
-        residue_sets = [c.get("residue_union", []) for c in clusters]
         plm_vecs = compute_plm_for_residue_sets(
             pdb_path,
             chain_id,
             residue_sets,
             cfg=PredictConfig(chain_id=chain_id, device=device, local_files_only=local_files_only, mapping_pdb_id=orig_id),
         )
-        for cl, plm in zip(clusters, plm_vecs):
-            if plm:
-                cl["plm_vec"] = plm
-                # If we already have an aggregated geometric vector, fuse it
-                geom = cl.get("geom_vec")
-                if geom is not None:
-                    import numpy as np  # type: ignore
+    except Exception as e:
+        # Strict research mode: log and stop — do not proceed without PLM
+        warnings.warn(
+            f"PLM computation failed: {e!r}. Aborting to preserve scientific integrity.",
+            RuntimeWarning,
+        )
+        raise
 
-                    fused = np.concatenate((np.asarray(plm, dtype=float), np.asarray(geom, dtype=float))).astype(float).tolist()
-                    cl["fused_vec"] = fused
-                    cl["automl_features"] = fused  # legacy alias
-                # Update lane dims if present
-                dims = cl.setdefault("lane_feature_dims", {})
-                dims["plm_dim"] = dims.get("plm_dim", len(plm))
-                if cl.get("fused_vec") is not None:
-                    dims["fused_dim"] = dims.get("fused_dim", len(cl["fused_vec"]))
+    for cl, plm in zip(clusters, plm_vecs):
+        if plm:
+            cl["plm_vec"] = plm
+            # If we already have an aggregated geometric vector, fuse it
+            geom = cl.get("geom_vec")
+            if geom is not None:
+                import numpy as np  # type: ignore
+
+                fused = np.concatenate((np.asarray(plm, dtype=float), np.asarray(geom, dtype=float))).astype(float).tolist()
+                cl["fused_vec"] = fused
+                cl["automl_features"] = fused  # legacy alias
+            # Update lane dims if present
+            dims = cl.setdefault("lane_feature_dims", {})
+            dims["plm_dim"] = dims.get("plm_dim", len(plm))
+            if cl.get("fused_vec") is not None:
+                dims["fused_dim"] = dims.get("fused_dim", len(cl["fused_vec"]))
+    # Summarize PLM fusion coverage
+    try:
+        n_total = len(clusters)
+        n_plm = sum(1 for v in plm_vecs if v)
+        n_fused = sum(1 for c in clusters if c.get("fused_vec") is not None)
+        plm_stats = {"clusters_total": n_total, "plm_computed": n_plm, "clusters_with_fused_vec": n_fused}
     except Exception:
-        # Non-fatal: fallback sorting will still work
-        pass
+        plm_stats = None
 
     clusters_ranked = rank_clusters(clusters)
 
@@ -211,6 +226,7 @@ def run_poc(
             "per_conformer_meta": per_conf_meta,
             "automl_dir": pocket_collection.automl_dir,
             "lane_feature_dims": pocket_collection.feature_dimensions,
+            "plm_stats": plm_stats,
             "duration_sec": round(time.time() - t0, 3),
             "failures": failures,
         },

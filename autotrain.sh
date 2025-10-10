@@ -60,6 +60,7 @@ LOG_DIR=${REPO_ROOT}/test_results/logs
 mkdir -p "${LOG_DIR}"
 CPU_FLAG=
 # Auto-detect GPU if --cpu not explicitly requested
+GPU_AVAIL=0
 if [[ ${CPU} -eq 0 ]]; then
   GPU_AVAIL=$(python - <<'PY'
 try:
@@ -85,6 +86,13 @@ if [[ ${#TARGETS[@]} -gt 0 ]]; then
   TARGETS_FLAG=(--targets "${TARGETS[@]}")
 fi
 
+TRAIN_GPU_ARGS=()
+if [[ ${CPU} -eq 0 && "${GPU_AVAIL}" == "1" ]]; then
+  TRAIN_GPU_ARGS=(--num-gpus 1)
+fi
+
+TRAIN_COMMON_ARGS=(--num-bag-folds 5 --exclude-nn)
+
 echo "[autotrain] Step 2/6: Phase-0 run (AlloFlow mode + vendor baseline)"
 export ALLOFLOW_LITE_GEOM_REDUCER=mode
 export ALLOFLOW_LITE_CENTER_DIST=${ALLOFLOW_LITE_CENTER_DIST:-6.0}
@@ -100,9 +108,10 @@ python scripts/train_automl_head.py \
   --truth-root test_results/ground_truth \
   --out-dir models/autogluon/alloflow_mode \
   --jaccard 0.4 --metric "${METRIC}" --time-limit "${TIME_LIMIT}" \
+  "${TRAIN_COMMON_ARGS[@]}" "${TRAIN_GPU_ARGS[@]}" \
   2>&1 | tee -a "${LOG_DIR}/train_mode.log"
 
-echo "[autotrain] Step 4/6: Phase-0 run (AlloFlow mode+PH)"
+echo "[autotrain] Step 4/6: Phase-0 run (AlloFlow mode+PH, eval skipped)"
 export ALLOFLOW_LITE_GEOM_REDUCER=ph_ripser_pi
 export ALLOFLOW_LITE_PH_SCALE=${ALLOFLOW_LITE_PH_SCALE:-robust}
 export ALLOFLOW_LITE_PH_PIXELS=${ALLOFLOW_LITE_PH_PIXELS:-16x16}
@@ -112,7 +121,7 @@ export ALLOFLOW_LITE_PH_TOPK=${ALLOFLOW_LITE_PH_TOPK:-0}
 export ALLOFLOW_LITE_PH_NORM=${ALLOFLOW_LITE_PH_NORM:-l2}
 export ALLOFLOW_LITE_PH_ALPHA=${ALLOFLOW_LITE_PH_ALPHA:-0.3}
 python scripts/run_phase0_autoeval.py ${CPU_FLAG} ${LOCAL_FLAG} "${TARGETS_FLAG[@]}" \
-  --skip-truth \
+  --skip-truth --skip-eval \
   --out test_results/phase0_eval_ph.json \
   --out-aggregate test_results/phase0_eval_ph_only.json \
   2>&1 | tee -a "${LOG_DIR}/phase0_ph.log"
@@ -123,6 +132,7 @@ python scripts/train_automl_head.py \
   --truth-root test_results/ground_truth \
   --out-dir models/autogluon/alloflow_ph16 \
   --jaccard 0.4 --metric "${METRIC}" --time-limit "${TIME_LIMIT}" \
+  "${TRAIN_COMMON_ARGS[@]}" "${TRAIN_GPU_ARGS[@]}" \
   2>&1 | tee -a "${LOG_DIR}/train_ph.log"
 
 echo "[autotrain] Step 6/6: Evaluate with trained heads"

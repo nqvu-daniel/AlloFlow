@@ -197,4 +197,11 @@ Historical Core Entries
 - What Phase 1 entails: Remote-homology splits (≤40% sequence identity), formal train/val/test manifests, new datasets beyond DeepAllo, versioned data pipeline, expanded feature engineering.
 - Phase 0 scope: Same architecture (Mode aggregation + retrained AutoML head on cluster fused features), same DeepAllo infrastructure, same hypothesis (ensemble voting improves ranking). Only expanding training cohort size within DeepAllo's existing splits.
 - Evidence: task.md:6-14 (Phase 0 definition); progress_core.md:178-182 (Gate-0 cleared by Mode Trained on 55 targets); this entry (165-target scaling is validation, not new phase).
-- Next: Once 165-target AutoML retraining completes and shows stable performance, lock Mode Trained as official Phase-0 baseline, document final metrics, then begin Phase 1 planning.
+- Next: Once 165-target AutoML retraining completes and shows stable performance, lock Mode Trained as official Phase‑0 baseline, document final metrics, then begin Phase 1 planning.
+
+2025‑10‑10 — [Fix] Autotrain pipeline — strict failure semantics
+- Change/Result: Adopted strict error policy to preserve scientific integrity — no heuristic fallbacks.
+  - LightGBM ranker NameError fixed by importing cluster feature names alongside fpocket names.
+  - PLM fusion errors now abort the run after logging; meta still records `plm_stats` when successful.
+  - AutoML head feature dimension is validated and mismatches raise immediately (no implicit fallback scoring).
+- Evidence: alloflow_lite/aggregate.py:22 (import), alloflow_lite/poc.py:168 (strict PLM), alloflow_lite/aggregate.py:875 (strict AutoML dim check), alloflow_lite/aggregate.py:918 (ranker no-fallback behavior).

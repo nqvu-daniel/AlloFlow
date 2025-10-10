@@ -818,7 +818,16 @@ def main() -> int:
         print("[Phase0] Skipping benchmark execution.")
 
     if args.skip_eval:
-        print("[Phase0] Evaluation skipped by flag; nothing more to do.")
+        print("[Phase0] Evaluation skipped by flag; exporting feature tables only…")
+        features_root = repo_root / "test_results" / "features"
+        export_feature_tables(
+            targets,
+            poc_dir=poc_dir,
+            vendor_dir=vendor_dir,
+            truth_map=truth_map,
+            jaccard_threshold=args.jaccard,
+            features_root=features_root,
+        )
         return 0
 
     print("[Phase0] Evaluating aggregates vs ASD truths...")

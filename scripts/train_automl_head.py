@@ -65,12 +65,47 @@ def main() -> int:
     p.add_argument("--jaccard", type=float, default=0.4, help="Hit threshold for labels (default 0.4)")
     p.add_argument("--metric", default="roc_auc", help="AutoGluon eval_metric (e.g., roc_auc, accuracy)")
     p.add_argument("--time-limit", type=int, default=600, help="Time limit seconds for AutoGluon fit")
+    p.add_argument(
+        "--num-bag-folds",
+        type=int,
+        default=5,
+        help="Bagging folds for AutoGluon (>=1 enables k-fold bagging; set 0/1 to disable)",
+    )
+    p.add_argument(
+        "--num-stack-levels",
+        type=int,
+        default=0,
+        help="Stack ensemble depth (0 for none; increase cautiously on small datasets)",
+    )
+    p.add_argument(
+        "--exclude-nn",
+        action="store_true",
+        help="Exclude neural network models (recommended when positives < 20)",
+    )
+    p.add_argument(
+        "--num-gpus",
+        type=int,
+        default=0,
+        help="Number of GPUs to expose to AutoGluon models (LightGBM/XGBoost/CatBoost)",
+    )
+    p.add_argument(
+        "--preset",
+        default=None,
+        help="Optional AutoGluon presets string (e.g., 'best_quality', 'medium_quality_faster_train')",
+    )
     args = p.parse_args()
 
     poc_root = Path(args.poc_root).resolve()
     truth_root = Path(args.truth_root).resolve()
     out_dir = Path(args.out_dir).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
+
+    if args.num_bag_folds < 0:
+        raise SystemExit("--num-bag-folds must be >= 0")
+    if args.num_stack_levels < 0:
+        raise SystemExit("--num-stack-levels must be >= 0")
+    if args.num_gpus < 0:
+        raise SystemExit("--num-gpus must be >= 0")
 
     try:
         import numpy as np  # type: ignore
@@ -116,12 +151,54 @@ def main() -> int:
 
     print(f"[train] Rows: {len(df)}, Features: {len(feature_cols)}, Label positives: {int(df[label_col].sum())}")
 
+    train_df = df[[*feature_cols, label_col]]
+
+    fit_kwargs = {
+        "train_data": train_df,
+        "time_limit": args.time_limit,
+    }
+
+    if args.preset:
+        fit_kwargs["presets"] = args.preset
+
+    if args.num_bag_folds and args.num_bag_folds > 1:
+        fit_kwargs["num_bag_folds"] = args.num_bag_folds
+
+    if args.num_stack_levels and args.num_stack_levels > 0:
+        fit_kwargs["num_stack_levels"] = args.num_stack_levels
+
+    ag_args_fit = {}
+    if args.num_gpus and args.num_gpus > 0:
+        ag_args_fit["num_gpus"] = args.num_gpus
+
+    if ag_args_fit:
+        fit_kwargs["ag_args_fit"] = ag_args_fit
+
+    excluded_model_types: List[str] = []
+    if args.exclude_nn:
+        excluded_model_types.extend(["NN_Torch", "NNFastAI"])
+
+    if excluded_model_types:
+        fit_kwargs["excluded_model_types"] = excluded_model_types
+
+    config_summary = {
+        "num_rows": len(train_df),
+        "num_features": len(feature_cols),
+        "num_positive": int(train_df[label_col].sum()),
+        "time_limit": args.time_limit,
+        "num_bag_folds": fit_kwargs.get("num_bag_folds", 0),
+        "num_stack_levels": fit_kwargs.get("num_stack_levels", 0),
+        "num_gpus": ag_args_fit.get("num_gpus", 0) if ag_args_fit else 0,
+        "preset": fit_kwargs.get("presets"),
+        "excluded_models": excluded_model_types,
+    }
+    print(f"[train] Config: {config_summary}")
+
     predictor = TabularPredictor(label=label_col, eval_metric=args.metric, path=str(out_dir))
-    predictor.fit(train_data=df[[*feature_cols, label_col]], time_limit=args.time_limit)
+    predictor.fit(**fit_kwargs)
     print(f"[train] Saved predictor to {out_dir}")
     return 0
 
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

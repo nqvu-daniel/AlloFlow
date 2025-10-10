@@ -1,3 +1,6 @@
+import os
+os.environ.setdefault("ALLOFLOW_LITE_RANKER", "probability")
+
 from alloflow_lite.aggregate import Pocket, cluster_pockets, rank_clusters
 
 
