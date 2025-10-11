@@ -15,12 +15,14 @@ The defaults mirror the protein list embedded in ``vendor/deepallo-main``.
 from __future__ import annotations
 
 import argparse
+import os
 import json
 import pickle
 from dataclasses import dataclass
 import re
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Sequence, Set, Tuple
+from concurrent.futures import ProcessPoolExecutor, as_completed
 
 from alloflow_lite.deepallo_api import FPOCKET_FEATURE_NAMES
 from alloflow_lite.eval import evaluate
@@ -39,7 +41,8 @@ from scripts.run_phase0_benchmark import (
 class Target:
     pdb_id: str
     chain: str
-    n_conformers: int = 8
+    # Default to ± along 30 lowest modes → ~60 conformers (Zheng 2020/2023)
+    n_conformers: int = 60
 
     @property
     def name(self) -> str:
@@ -333,15 +336,36 @@ def ensure_truth_files(
     # use module-level _fallback_candidates
 
     def _truth_from_asd_file(asd_file: Path, pdb_id: str, chain: str) -> List[Dict[str, Iterable[str]]]:
+        """Extract truth sites from an ASD file for a given PDB and chain.
+
+        Some PDBs have multiple ASD rows (different ligands/conditions). The
+        original implementation only inspected the first matching row, which can
+        miss chains listed in subsequent rows (e.g., 3C35 has Chain B residues
+        in a later row). To be comprehensive, aggregate the residue field across
+        all matching rows and parse all chain chunks.
+        """
         if not asd_file.exists():
             return []
         table = _load_asd_table(asd_file)
         rows = [row for row in table if row[4].upper() == pdb_id.upper()]
         if not rows:
             return []
-        residue_field = rows[0][-1]
-        chunks = residue_field.split(";")
-        return _extract_truth(chunks, chain)
+        all_chunks: List[str] = []
+        for row in rows:
+            try:
+                residue_field = (row[-1] or "").strip()
+            except Exception:
+                residue_field = ""
+            if not residue_field:
+                continue
+            # Split on semicolons to handle multi-chain entries on one line
+            for chunk in residue_field.split(";"):
+                chunk = chunk.strip()
+                if chunk:
+                    all_chunks.append(chunk)
+        if not all_chunks:
+            return []
+        return _extract_truth(all_chunks, chain)
 
     written: Dict[str, Path] = {}
 
@@ -582,6 +606,28 @@ def _load_default_targets() -> tuple[Target, ...]:
 DEFAULT_TARGETS: tuple[Target, ...] = _load_default_targets()
 
 
+def _poc_worker(args: tuple) -> tuple[str, Path]:
+    """Worker to run the PoC pipeline for a single target (CPU-bound fpocket).
+
+    Returns (target_name, aggregate_path).
+    """
+    (
+        bench_target,
+        pdb_path,
+        poc_dir,
+        device,
+        local_files_only,
+    ) = args
+    agg_path = run_poc_pipeline(
+        bench_target,
+        pdb_path,
+        poc_dir,
+        device=device,
+        local_files_only=local_files_only,
+    )
+    return bench_target.name, agg_path
+
+
 def run_benchmark(
     targets: Sequence[Target],
     *,
@@ -591,15 +637,19 @@ def run_benchmark(
     device: str | None,
     local_files_only: bool,
     redownload: bool,
+    workers: int = 1,
 ) -> Dict[str, Path]:
     pdb_dir.mkdir(parents=True, exist_ok=True)
     vendor_dir.mkdir(parents=True, exist_ok=True)
     poc_dir.mkdir(parents=True, exist_ok=True)
 
     aggregate_paths: Dict[str, Path] = {}
+    # Phase A: Vendor baseline per target (serial to avoid GPU contention)
+    pdb_paths: Dict[str, Path] = {}
     for target in targets:
         bench_target = target.to_benchmark()
         pdb_path = download_pdb(target.pdb_id, pdb_dir / f"{target.pdb_id}.pdb", force=redownload)
+        pdb_paths[target.name] = pdb_path
         print(f"[Phase0] Running DeepAllo baseline for {target.name}...")
         vendor_json = run_vendor(
             bench_target,
@@ -610,16 +660,28 @@ def run_benchmark(
         )
         print(f"  -> {vendor_json.relative_to(vendor_dir.parent)}")
 
-        print(f"[Phase0] Running PoC pipeline for {target.name}...")
-        agg_path = run_poc_pipeline(
-            bench_target,
-            pdb_path,
-            poc_dir,
-            device=device,
-            local_files_only=local_files_only,
-        )
-        print(f"  -> {agg_path.relative_to(poc_dir.parent)}")
-        aggregate_paths[target.name] = agg_path
+    # Phase B: PoC pipeline (CPU-bound fpocket) — parallelize across targets
+    jobs: List[tuple] = []
+    for target in targets:
+        bench_target = target.to_benchmark()
+        jobs.append((bench_target, pdb_paths[target.name], poc_dir, device, local_files_only))
+
+    if workers <= 1:
+        for bench_target, pdb_path, poc_dir, device, local_files_only in jobs:
+            print(f"[Phase0] Running PoC pipeline for {bench_target.name}...")
+            name, agg_path = _poc_worker((bench_target, pdb_path, poc_dir, device, local_files_only))
+            print(f"  -> {agg_path.relative_to(poc_dir.parent)}")
+            aggregate_paths[name] = agg_path
+    else:
+        # Limit workers to a sensible max
+        max_workers = max(1, int(workers))
+        print(f"[Phase0] Parallel PoC stage: workers={max_workers}")
+        with ProcessPoolExecutor(max_workers=max_workers) as ex:
+            fut_to_job = {ex.submit(_poc_worker, job): job for job in jobs}
+            for fut in as_completed(fut_to_job):
+                name, agg_path = fut.result()
+                print(f"  -> {agg_path.relative_to(poc_dir.parent)}")
+                aggregate_paths[name] = agg_path
 
     return aggregate_paths
 
@@ -757,9 +819,26 @@ def main() -> int:
         ),
     )
     parser.add_argument(
+        "--baseline-only",
+        action="store_true",
+        help=(
+            "Write only the DeepAllo baseline evaluation JSON (no combined/aggregate outputs). "
+            "Useful when Step 2 should record only the vendor baseline while still generating PoC features."
+        ),
+    )
+    parser.add_argument(
         "--asd-path",
         default="vendor/deepallo-main/source_data/ASD_Release_202309_AS.txt",
         help="Path to ASD tab-separated annotations",
+    )
+    parser.add_argument(
+        "--workers",
+        type=int,
+        default=int(os.environ.get("ALLOFLOW_LITE_WORKERS", "1")),
+        help=(
+            "Parallel workers for PoC (fpocket) stage. Vendor baseline runs serially to avoid GPU contention. "
+            "Default from $ALLOFLOW_LITE_WORKERS or 1."
+        ),
     )
     args = parser.parse_args()
 
@@ -813,6 +892,7 @@ def main() -> int:
             device=device,
             local_files_only=args.local,
             redownload=args.redownload,
+            workers=args.workers,
         )
     else:
         print("[Phase0] Skipping benchmark execution.")
@@ -849,6 +929,26 @@ def main() -> int:
         jaccard_threshold=args.jaccard,
         features_root=features_root,
     )
+
+    if args.baseline_only:
+        # Write only baseline metrics and return.
+        base_out_path = repo_root / (args.out_baseline or "test_results/phase0_eval_deepallo.json")
+        base_out_path.parent.mkdir(parents=True, exist_ok=True)
+        base_report: Dict[str, Dict[str, Dict[str, float]]] = {"targets": {}}
+        for name, res in report.get("targets", {}).items():
+            entry: Dict[str, Dict[str, float]] = {}
+            if "baseline" in res:
+                entry["baseline"] = res["baseline"]
+            if "meta" in res:
+                entry["meta"] = res["meta"]  # type: ignore[assignment]
+            base_report["targets"][name] = entry  # type: ignore[index]
+        base_report["summary"] = {  # type: ignore[index]
+            "baseline_mean": report.get("summary", {}).get("baseline_mean", {}),
+            "missing": {k: v for k, v in report.get("summary", {}).get("missing", {}).items() if k in {"baseline", "truth"}},
+        }
+        base_out_path.write_text(json.dumps(base_report, indent=2))
+        print(f"[Phase0] Baseline-only report written to {base_out_path.relative_to(repo_root)}")
+        return 0
 
     out_path = repo_root / args.out
     out_path.parent.mkdir(parents=True, exist_ok=True)

@@ -20,8 +20,8 @@ if str(_VENDOR_ROOT) not in sys.path:
 # Delayed imports for heavy deps to keep import time light
 from utils.extract_sequence import extract_sequence  # type: ignore
 from utils.pocket_feature import pocket_feature  # type: ignore
-from utils.sequence_indices import sequence_indices  # type: ignore
 from utils.pocket_coordinates import pocket_coordinates  # type: ignore
+from .net_utils import sequence_indices_safe
 
 
 _MODEL_CACHE: Dict[Tuple[str, str, str], Tuple[Path, Path]] = {}
@@ -84,6 +84,10 @@ def _ensure_dirs(paths: DeepAlloPaths) -> None:
 
 
 def _select_device(preferred: Optional[str]) -> str:
+    # Allow explicit override via env var
+    env_override = os.environ.get("ALLOFLOW_LITE_DEVICE")
+    if env_override:
+        return env_override
     # Lazy import torch to avoid overhead on import
     import torch  # type: ignore
 
@@ -301,6 +305,7 @@ def _pocket_centroid_and_size(pocket_pdb_path: Path) -> Tuple[Optional[Tuple[flo
 
 
 def _build_encoder_and_tokenizer(device: str, mtl_weights_path: Path):
+    import os
     import torch  # type: ignore
     import torch.nn as nn  # type: ignore
     from transformers import AutoModel, BertTokenizer  # type: ignore
@@ -323,8 +328,16 @@ def _build_encoder_and_tokenizer(device: str, mtl_weights_path: Path):
                 output2 = self.head2(enc2)
             return (output1, output2), (enc1, enc2)
 
-    tokenizer = BertTokenizer.from_pretrained("Rostlab/prot_bert_bfd", do_lower_case=False)
-    model = MultiTaskModel("Rostlab/prot_bert_bfd", 2, 3)
+    # Prefer local base ProtBERT weights if available to avoid network flakiness
+    repo_root = Path(__file__).resolve().parents[1]
+    default_base = repo_root / "vendor" / "deepallo-main" / "prot_bert_base"
+    base_override = os.environ.get("ALLOFLOW_LITE_PROT_BERT_DIR")
+    base_path: Path | str = base_override if base_override else (
+        str(default_base) if default_base.exists() else "Rostlab/prot_bert_bfd"
+    )
+
+    tokenizer = BertTokenizer.from_pretrained(base_path, do_lower_case=False)
+    model = MultiTaskModel(base_path, 2, 3)
     state_dict = torch.load(str(mtl_weights_path), map_location=device)
     model.load_state_dict(state_dict)
     model = model.to(device)
@@ -347,6 +360,8 @@ def _embed_sequence_pockets(
 
     with torch.no_grad():
         seq = " ".join(sequence)
+        # Vendor-aligned: rely on tokenizer defaults with padding='max_length'
+        # (Note: may emit a padding warning on some versions; behavior matches vendor pipeline.)
         encoding = tokenizer.batch_encode_plus([seq], add_special_tokens=True, padding="max_length")
         input_ids = torch.tensor(encoding["input_ids"]).to(device)
         attention_mask = torch.tensor(encoding["attention_mask"]).to(device)
@@ -441,13 +456,24 @@ def compute_plm_for_residue_sets(
     _ensure_dirs(paths)
 
     device = _select_device(cfg.device)
+    try:
+        if (os.environ.get("ALLOFLOW_LITE_DEVICE_LOG", "1") != "0"):
+            print(f"[AlloFlow][PLM] device={device}")
+    except Exception:
+        pass
     mtl_weights_path, _ = _download_models(paths, cfg)
 
     sequence = extract_sequence(str(pdb_path_obj), chain_id)
     if len(sequence) <= 10:
         raise RuntimeError("Sequence is too short.")
     mapping_pdb_id = cfg.mapping_pdb_id or pdb_path_obj.stem
-    seq_indices_map = sequence_indices(mapping_pdb_id, chain_id)
+    seq_indices_map = sequence_indices_safe(
+        mapping_pdb_id,
+        chain_id,
+        pdb_dir=pdb_path_obj.parent,
+        cache_root=paths.cache_dir,
+        local_files_only=cfg.local_files_only,
+    )
 
     poc_res_emb = _embed_sequence_pockets(
         sequence, residue_index_sets, seq_indices_map, device, mtl_weights_path
@@ -516,6 +542,11 @@ def predict_all_pockets(
     _ensure_dirs(paths)
 
     device = _select_device(cfg.device)
+    try:
+        if (os.environ.get("ALLOFLOW_LITE_DEVICE_LOG", "1") != "0"):
+            print(f"[DeepAllo] device={device}")
+    except Exception:
+        pass
     mtl_weights_path, automl_dir = _download_models(paths, cfg)
 
     # Prepare fpocket output directory inside cache
@@ -546,7 +577,13 @@ def predict_all_pockets(
         if len(sequence) <= 10:
             raise RuntimeError("Sequence is too short.")
         mapping_id = cfg.mapping_pdb_id or pdb_path_obj.stem
-        seq_indices_map = sequence_indices(mapping_id, chain_id)
+        seq_indices_map = sequence_indices_safe(
+            mapping_id,
+            chain_id,
+            pdb_dir=pdb_path_obj.parent,
+            cache_root=paths.cache_dir,
+            local_files_only=cfg.local_files_only,
+        )
         pocket_coord = pocket_coordinates(
             str(pdb_path_obj), str(pocket_dir / "pockets"), pdb_path_obj.stem, chain_id, residue_indices
         )

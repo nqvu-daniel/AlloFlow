@@ -1,8 +1,12 @@
 """AlloFlow-Lite (NMA) — ANM conformer generation.
 
-Lightweight ProDy-based ANM sampling to create small ensembles of conformers
-for downstream pocket detection and aggregation. Keeps sampling deterministic
-by seed and avoids modifying the input structure.
+Lightweight ProDy-based ANM sampling to create ensembles of conformers for
+downstream pocket detection and aggregation. Defaults follow literature
+guidance for cryptic/allosteric pocket discovery: sample along the lowest
+30 normal modes with ± displacements (~60 conformers total) as suggested by
+Zheng, Proteins (2020) and J. Chem. Phys. (2023).
+
+Keeps sampling deterministic by seed and avoids modifying the input structure.
 """
 
 from dataclasses import dataclass
@@ -12,8 +16,10 @@ from typing import Iterable, List, Optional
 
 @dataclass
 class ANMConfig:
-    n_conformers: int = 8
-    n_modes: int = 6  # non-trivial modes to sample (skipping rigid/zero)
+    # Literature-backed defaults: 30 lowest modes, ± per mode → ~60 conformers.
+    # See: 10.1002/prot.26027 (2020); 10.1063/5.0141630 (2023).
+    n_conformers: int = 60
+    n_modes: int = 30  # non-trivial modes to sample (skipping rigid/zero)
     rmsd_target: float = 1.0  # Å, approximate per-conformer backbone RMSD
     rmsd_min: float = 0.6
     rmsd_max: float = 1.5

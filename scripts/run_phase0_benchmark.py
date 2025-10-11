@@ -31,6 +31,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from alloflow_lite.deepallo_api import PredictConfig, predict_all_pockets
+from alloflow_lite.net_utils import download_mmcif_to, session_with_retries
 from alloflow_lite.poc import run_poc
 
 
@@ -38,7 +39,8 @@ from alloflow_lite.poc import run_poc
 class Target:
     pdb_id: str
     chain: str
-    n_conformers: int = 8
+    # Default to ± along 30 lowest modes → ~60 conformers (Zheng 2020/2023)
+    n_conformers: int = 60
 
     @property
     def name(self) -> str:
@@ -76,20 +78,22 @@ def download_pdb(pdb_id: str, dest: Path, force: bool = False) -> Path:
         return dest
 
     pdb_url = f"https://files.rcsb.org/download/{pdb_id}.pdb"
-    resp = requests.get(pdb_url, timeout=60)
-    if resp.status_code == 200:
-        dest.write_bytes(resp.content)
-        return dest
+    try:
+        sess = session_with_retries()
+        resp = sess.get(pdb_url, timeout=(10, 60))
+        if resp.status_code == 200 and resp.content:
+            dest.write_bytes(resp.content)
+            return dest
+    except requests.exceptions.RequestException:
+        # Fall through to mmCIF path
+        resp = None
 
     # Legacy PDB download failed (common for modern depositions). Try mmCIF + convert.
     if resp.status_code != 404 and resp.status_code >= 400:
         resp.raise_for_status()
 
-    mmcif_url = f"https://files.rcsb.org/download/{pdb_id}.cif"
     mmcif_path = dest.with_suffix(".cif")
-    mmcif_resp = requests.get(mmcif_url, timeout=60)
-    mmcif_resp.raise_for_status()
-    mmcif_path.write_bytes(mmcif_resp.content)
+    download_mmcif_to(pdb_id, mmcif_path)
 
     _convert_mmcif_to_pdb(mmcif_path, dest)
     return dest

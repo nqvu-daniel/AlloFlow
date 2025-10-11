@@ -205,3 +205,29 @@ Historical Core Entries
   - PLM fusion errors now abort the run after logging; meta still records `plm_stats` when successful.
   - AutoML head feature dimension is validated and mismatches raise immediately (no implicit fallback scoring).
 - Evidence: alloflow_lite/aggregate.py:22 (import), alloflow_lite/poc.py:168 (strict PLM), alloflow_lite/aggregate.py:875 (strict AutoML dim check), alloflow_lite/aggregate.py:918 (ranker no-fallback behavior).
+
+2025‑10‑10 — [Throughput] Optional ANM precompute to overlap CPU with GPU
+- Change/Result: Added an optional CPU‑side precompute utility to generate ANM conformers ahead of the main run so the GPU (PLM + training) stays busy. The PoC runner now cooperates via a lightweight cache lock, avoiding duplicate generation and waiting briefly if a precompute is in progress.
+- Usage (optional):
+  - Shell A (main loop): `bash autotrain.sh`
+  - Shell B (precompute on CPU): `PYTHONPATH=$PWD python scripts/precompute_conformers.py --targets-file data/deepallo_train_ids.txt --workers 8`
+  - Notes: respects `test_results/conformer_cache/…`, creates `.generating.lock` during generation; PoC waits up to `ALLOFLOW_LITE_CONFORMER_LOCK_TIMEOUT` (default 600s) before generating itself.
+- Evidence: scripts/precompute_conformers.py (new), alloflow_lite/poc.py (cooperative lock + timeout), test_results/conformer_cache/<PDB>/<hash>/ layout reused by both.
+
+2025‑10‑11 — [Finding/Default] NMA ensemble size set to 30 modes (±)
+- Change/Result: Adopted literature-backed default for cryptic/allosteric pocket discovery — sample along the lowest 30 normal modes with ± displacements, yielding ~60 conformers per chain. Updated defaults in ANM and pipeline runners.
+- Evidence: alloflow_lite/anm.py:15-22 (defaults n_modes=30, n_conformers=60); scripts/run_phase0_benchmark.py:22-27 and scripts/run_phase0_autoeval.py:31-36 (Target defaults); scripts/precompute_conformers.py:20-28, 79 (CLI `--n` default=60).
+- Sources: Zheng, Proteins (2020) DOI 10.1002/prot.26027; Zheng, J. Chem. Phys. (2023) DOI 10.1063/5.0141630 — both report lowest 30 modes near-optimal for restructuring cryptic/allosteric sites for pocket detection.
+
+2025‑10‑11 — [Tooling] Autotrain check for fpocket OpenMP
+- Change/Result: Added a non-fatal environment check in autotrain to report CPU core count, threading env (OMP/MKL/OPENBLAS), fpocket version, and whether the fpocket binary links against OpenMP (libgomp/libomp). Logs advice on controlling threads.
+- Evidence: autotrain.sh: after conda activation, function `check_fpocket_multicore` prints to console and `test_results/logs/env_fpocket_check.log`.
+
+2025‑10‑11 — [Perf] Parallel PoC (fpocket) stage via --workers
+- Change/Result: Added `--workers` to `scripts/run_phase0_autoeval.py` to parallelize the CPU-bound PoC stage across targets. Vendor DeepAllo baseline remains serial to avoid GPU contention. Autotrain now passes `--workers` if `$ALLOFLOW_LITE_WORKERS` is set.
+- Evidence: scripts/run_phase0_autoeval.py: added `_poc_worker`, parallel `run_benchmark(..., workers=)`, and CLI `--workers`. autotrain.sh: `WORKERS_FLAG` wiring.
+
+2025‑10‑11 — [Perf] Per‑conformer parallelism inside PoC
+- Change/Result: The PoC runner can now run multiple fpocket instances concurrently across generated conformers for a single target. Default behavior avoids nested parallelism if target‑level `--workers`>1; override with `ALLOFLOW_LITE_POC_CONF_WORKERS`.
+- Heuristic: `ALLOFLOW_LITE_POC_CONF_WORKERS` if set; else 1 when `ALLOFLOW_LITE_WORKERS`>1; otherwise `min(8, cpu_count//2)`.
+- Evidence: alloflow_lite/poc.py: per‑conformer ProcessPoolExecutor with auto worker selection and logging ([PoC] Parallel fpocket per-conformer: workers=N).

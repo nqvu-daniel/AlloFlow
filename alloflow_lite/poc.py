@@ -12,6 +12,8 @@ import json
 import shutil
 import time
 from dataclasses import asdict
+import os
+from concurrent.futures import ProcessPoolExecutor, as_completed
 import warnings
 from pathlib import Path
 from typing import Dict, List, Optional
@@ -85,12 +87,45 @@ def run_poc(
     base_path = cache_dir / "conformer_base.pdb"
     need_generate = any(not p.exists() for p in expected) or (include_original and not base_path.exists())
 
+    # Cooperate with external precompute via a simple lock file
+    lock_path = cache_dir / ".generating.lock"
+    if need_generate and lock_path.exists():
+        import time as _time
+        try:
+            timeout = float(os.environ.get("ALLOFLOW_LITE_CONFORMER_LOCK_TIMEOUT") or 600)
+        except Exception:
+            timeout = 600.0
+        t_deadline = _time.time() + timeout
+        while lock_path.exists() and _time.time() < t_deadline:
+            # If files appear while waiting, break early
+            if all(p.exists() for p in expected) and (not include_original or base_path.exists()):
+                need_generate = False
+                break
+            _time.sleep(2.0)
+
     if need_generate:
-        # Ensure base copy exists when requested
-        if include_original and not base_path.exists():
-            shutil.copy2(pdb_path, base_path)
-        # Generate conformers into the shared cache dir
-        generate_conformers(pdb_path, str(cache_dir), cfg=anm_cfg)
+        # Acquire our own lock to avoid duplicate generation
+        have_lock = False
+        try:
+            fh = lock_path.open("x")
+            fh.write("poc\n")
+            fh.close()
+            have_lock = True
+        except FileExistsError:
+            have_lock = False
+
+        try:
+            # Ensure base copy exists when requested
+            if include_original and not base_path.exists():
+                shutil.copy2(pdb_path, base_path)
+            # Generate conformers into the shared cache dir
+            generate_conformers(pdb_path, str(cache_dir), cfg=anm_cfg)
+        finally:
+            if have_lock:
+                try:
+                    lock_path.unlink()
+                except FileNotFoundError:
+                    pass
 
     # Use cached/generated conformers directly
     conformer_paths: List[Path] = []
@@ -129,17 +164,67 @@ def run_poc(
     results_by_conf: Dict[str, dict] = {}
     per_conf_meta: Dict[str, dict] = {}
     failures: Dict[str, str] = {}
-    for pdb in conformer_paths:
-        conf_id = pdb.stem
+
+    def _conf_worker(args: tuple[str, str, PredictConfig]) -> tuple[str, dict]:
+        conf_path_str, chain, cfg_local = args
+        result_local = predict_all_pockets(conf_path_str, chain, cfg=cfg_local)
+        return Path(conf_path_str).stem, result_local
+
+    # Decide per-conformer parallelism
+    def _auto_conf_workers() -> int:
+        # Explicit override
+        raw = os.environ.get("ALLOFLOW_LITE_POC_CONF_WORKERS")
+        if raw:
+            try:
+                val = int(raw)
+                if val >= 1:
+                    return val
+            except Exception:
+                pass
+        # Avoid nested parallelism if outer target-level workers are set >1
+        outer = os.environ.get("ALLOFLOW_LITE_WORKERS")
         try:
-            result = predict_all_pockets(str(pdb), chain_id, cfg=deepallo_cfg)
-            results_by_conf[conf_id] = result
-            per_conf_meta[conf_id] = result.get("meta", {})
-            _write_json(res_dir / f"{conf_id}.json", result)
-        except Exception as e:
-            failures[conf_id] = str(e)
-            # Write a small error stub for traceability
-            _write_json(res_dir / f"{conf_id}.error.json", {"error": str(e)})
+            if outer and int(outer) > 1:
+                return 1
+        except Exception:
+            pass
+        # Default heuristic: half the cores, cap at 8, min 1
+        cores = os.cpu_count() or 4
+        return max(1, min(8, cores // 2))
+
+    conf_workers = _auto_conf_workers()
+    if conf_workers <= 1:
+        for pdb in conformer_paths:
+            conf_id = pdb.stem
+            try:
+                result = predict_all_pockets(str(pdb), chain_id, cfg=deepallo_cfg)
+                results_by_conf[conf_id] = result
+                per_conf_meta[conf_id] = result.get("meta", {})
+                _write_json(res_dir / f"{conf_id}.json", result)
+            except Exception as e:
+                failures[conf_id] = str(e)
+                _write_json(res_dir / f"{conf_id}.error.json", {"error": str(e)})
+    else:
+        print(f"[PoC] Parallel fpocket per-conformer: workers={conf_workers}")
+        jobs = [(str(p), chain_id, deepallo_cfg) for p in conformer_paths]
+        with ProcessPoolExecutor(max_workers=conf_workers) as ex:
+            fut_map = {ex.submit(_conf_worker, job): job for job in jobs}
+            for fut in as_completed(fut_map):
+                conf_id = None
+                try:
+                    conf_id, result = fut.result()
+                    results_by_conf[conf_id] = result
+                    per_conf_meta[conf_id] = result.get("meta", {})
+                    _write_json(res_dir / f"{conf_id}.json", result)
+                except Exception as e:
+                    # Retrieve conf_id if possible from job
+                    job = fut_map.get(fut)
+                    if job:
+                        conf_id = Path(job[0]).stem
+                    if conf_id is None:
+                        conf_id = f"conf_{len(results_by_conf)+len(failures)}"
+                    failures[conf_id] = str(e)
+                    _write_json(res_dir / f"{conf_id}.error.json", {"error": str(e)})
 
     if not results_by_conf:
         raise RuntimeError("All conformers failed during DeepAllo prediction; see *.error.json files for details.")

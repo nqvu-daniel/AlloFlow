@@ -125,6 +125,10 @@ def download_mtl_weights(force: bool, project_root: Path) -> None:
     deepallo_dir = project_root / "vendor" / "deepallo-main"
     target_dir = deepallo_dir / "prot_bert_mtl"
     ensure_parent(target_dir / "dummy")
+    final_path = target_dir / "prot_bert_mtl.bin"
+    if final_path.exists() and not force:
+        print(f"[skip] {final_path} (already exists)")
+        return
 
     snapshot_dir = snapshot_download(
         repo_id="cosbi-ku/deepallo-mtl",
@@ -135,10 +139,47 @@ def download_mtl_weights(force: bool, project_root: Path) -> None:
         resume_download=not force,
     )
     downloaded = Path(snapshot_dir) / "prot-bert-deepallo-mtl.bin"
-    final_path = target_dir / "prot_bert_mtl.bin"
     if downloaded != final_path:
         downloaded.replace(final_path)
     print(f"[ok] prepared ProtBERT MTL weights at {final_path}")
+
+
+def download_automl_snapshot(force: bool, project_root: Path) -> None:
+    """Download the vendor AutoML predictor snapshot for local/offline use.
+
+    Primary: danielqvu/deepallo-automl (may contain updated checkpoints)
+    Fallback: cosbi-ku/deepallo-automl (original vendor snapshot)
+    """
+    if snapshot_download is None:
+        raise RuntimeError("huggingface_hub is required but not installed in this environment.")
+
+    target_root = project_root / "models" / "autogluon"
+    ensure_parent(target_root / "dummy")
+
+    # Skip if any predictor.pkl exists already unless forcing
+    if not force:
+        existing = list(target_root.glob("**/predictor.pkl"))
+        if existing:
+            print(f"[skip] AutoML snapshot (predictor.pkl present under {target_root})")
+            return
+
+    repos = ["danielqvu/deepallo-automl", "cosbi-ku/deepallo-automl"]
+    last_exc: Optional[Exception] = None
+    for repo_id in repos:
+        try:
+            snapshot_download(
+                repo_id=repo_id,
+                local_dir=target_root,
+                local_dir_use_symlinks=False,
+                resume_download=not force,
+            )
+            print(f"[ok] prepared AutoML snapshot at {target_root / repo_id}")
+            return
+        except Exception as exc:
+            last_exc = exc
+            print(f"[warn] failed to fetch {repo_id}: {exc}")
+            continue
+    raise RuntimeError("Unable to download any AutoML snapshot (both primary and fallback failed)") from last_exc
 
 
 def download_base_model(force: bool, project_root: Path) -> None:
@@ -155,6 +196,11 @@ def download_base_model(force: bool, project_root: Path) -> None:
         "vocab.txt",
         "special_tokens_map.json",
     ]
+
+    # If base model files already exist, skip unless forcing
+    if not force and any((target_dir / name).exists() for name in allow_patterns):
+        print(f"[skip] {target_dir} (base ProtBERT present)")
+        return
 
     snapshot_download(
         repo_id="Rostlab/prot_bert_bfd",
@@ -195,6 +241,11 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Skip downloading the Zenodo dataset pickles",
     )
+    parser.add_argument(
+        "--skip-automl",
+        action="store_true",
+        help="Skip downloading the vendor AutoML predictor snapshot",
+    )
     return parser
 
 
@@ -214,6 +265,8 @@ def main(argv: Optional[Iterable[str]] = None) -> int:
         download_mtl_weights(force=args.force, project_root=project_root)
     if not args.skip_base:
         download_base_model(force=args.force, project_root=project_root)
+    if not args.skip_automl:
+        download_automl_snapshot(force=args.force, project_root=project_root)
 
     print("[done] Assets ready. You can now run scripts/run_deepallo_baseline.sh")
     return 0
