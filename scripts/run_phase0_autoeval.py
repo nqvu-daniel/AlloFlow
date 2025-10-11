@@ -497,6 +497,8 @@ def expand_targets_to_all_asd_chains(
     """
     fallbacks = _fallback_candidates(asd_primary)
     asd_pool = [asd_primary, *fallbacks]
+    initial_pdbs = len({t.pdb_id for t in targets})
+    initial_targets = len(targets)
 
     # Preserve one n_conformers per PDB (use the first occurrence).
     nconf_by_pdb: dict[str, int] = {}
@@ -532,6 +534,13 @@ def expand_targets_to_all_asd_chains(
                 continue
             out.append(Target(pdb_id, ch, nconf_by_pdb[pdb_id]))
             seen.add(key)
+
+    expanded_pdbs = len({t.pdb_id for t in out}) if out else 0
+    print(
+        "[Phase0] Target expansion: "
+        f"{initial_pdbs} PDBs → {len(out)} targets across {expanded_pdbs} PDBs "
+        f"(input targets={initial_targets})."
+    )
 
     return tuple(out)
 
@@ -638,6 +647,8 @@ def run_benchmark(
     local_files_only: bool,
     redownload: bool,
     workers: int = 1,
+    vendor_only: bool = False,
+    skip_vendor: bool = False,
 ) -> Dict[str, Path]:
     pdb_dir.mkdir(parents=True, exist_ok=True)
     vendor_dir.mkdir(parents=True, exist_ok=True)
@@ -650,21 +661,27 @@ def run_benchmark(
         bench_target = target.to_benchmark()
         pdb_path = download_pdb(target.pdb_id, pdb_dir / f"{target.pdb_id}.pdb", force=redownload)
         pdb_paths[target.name] = pdb_path
-        print(f"[Phase0] Running DeepAllo baseline for {target.name}...")
-        vendor_json = run_vendor(
-            bench_target,
-            pdb_path,
-            vendor_dir,
-            device=device,
-            local_files_only=local_files_only,
-        )
-        print(f"  -> {vendor_json.relative_to(vendor_dir.parent)}")
+        if not skip_vendor:
+            print(f"[Phase0] Running DeepAllo baseline for {target.name}...")
+            vendor_json = run_vendor(
+                bench_target,
+                pdb_path,
+                vendor_dir,
+                device=device,
+                local_files_only=local_files_only,
+            )
+            print(f"  -> {vendor_json.relative_to(vendor_dir.parent)}")
+
+    if vendor_only:
+        return {}
 
     # Phase B: PoC pipeline (CPU-bound fpocket) — parallelize across targets
     jobs: List[tuple] = []
+    # If we parallelize PoC across targets, force CPU for workers to avoid GPU contention
+    worker_device = "cpu" if workers and workers > 1 else device
     for target in targets:
         bench_target = target.to_benchmark()
-        jobs.append((bench_target, pdb_paths[target.name], poc_dir, device, local_files_only))
+        jobs.append((bench_target, pdb_paths[target.name], poc_dir, worker_device, local_files_only))
 
     if workers <= 1:
         for bench_target, pdb_path, poc_dir, device, local_files_only in jobs:
@@ -832,13 +849,36 @@ def main() -> int:
         help="Path to ASD tab-separated annotations",
     )
     parser.add_argument(
+        "--vendor-only",
+        action="store_true",
+        help="Run only the vendor DeepAllo baseline (skip PoC stage)",
+    )
+    parser.add_argument(
+        "--skip-vendor",
+        action="store_true",
+        help="Skip running vendor DeepAllo baseline (useful after precompute)",
+    )
+    parser.add_argument(
         "--workers",
         type=int,
-        default=int(os.environ.get("ALLOFLOW_LITE_WORKERS", "1")),
+        default=None,
         help=(
             "Parallel workers for PoC (fpocket) stage. Vendor baseline runs serially to avoid GPU contention. "
-            "Default from $ALLOFLOW_LITE_WORKERS or 1."
+            "Defaults depend on --preset or $ALLOFLOW_LITE_WORKERS; if neither set, 1."
         ),
+    )
+    parser.add_argument(
+        "--n-conformers",
+        type=int,
+        default=None,
+        help=(
+            "Override number of ANM conformers per target (default depends on --preset: quick=12, full=60)."
+        ),
+    )
+    parser.add_argument(
+        "--preset",
+        choices=["quick", "full"],
+        help="Convenience presets: quick (12 conf, workers=4), full (60 conf, workers=auto)",
     )
     args = parser.parse_args()
 
@@ -856,6 +896,12 @@ def main() -> int:
 
     combined_targets = list(args.targets or []) + file_targets
     targets = parse_targets(combined_targets)
+    # Determine effective n_conformers from preset unless explicitly provided
+    n_conf = args.n_conformers
+    if n_conf is None and args.preset:
+        n_conf = 12 if args.preset == "quick" else 60
+    if n_conf is not None and targets:
+        targets = tuple(Target(t.pdb_id, t.chain, n_conf) for t in targets)
     topk = tuple(int(x) for x in args.topk.split(",") if x.strip())
 
     truth_root = (repo_root / args.truth_root).resolve()
@@ -865,6 +911,7 @@ def main() -> int:
     poc_dir = repo_root / "test_results" / "POC_alloflow"
 
     truth_map: Dict[str, Path] = {}
+    aggregate_paths: Dict[str, Path] = {}
 
     # Optional: expand to all ASD chains. If set, this supersedes auto-chain.
     if args.expand_all_chains:
@@ -881,10 +928,65 @@ def main() -> int:
         print("[Phase0] Generating ASD truth files...")
         truth_map = ensure_truth_files(targets, asd_path, truth_root, allow_missing=args.allow_missing_truth)
 
+    # Compute effective parallel plan with cost-aware defaults
+    env_workers = os.environ.get("ALLOFLOW_LITE_WORKERS")
+    explicit_conf = os.environ.get("ALLOFLOW_LITE_POC_CONF_WORKERS")
+    # 1) Honor explicit --workers or env ALLOFLOW_LITE_WORKERS
+    if args.workers is not None:
+        workers_eff = int(args.workers)
+    elif env_workers is not None:
+        try:
+            workers_eff = int(env_workers)
+        except Exception:
+            workers_eff = 1
+    else:
+        # 2) Auto mode: choose either cross-target OR per-conformer, not both
+        try:
+            cpu = os.cpu_count() or 4
+        except Exception:
+            cpu = 4
+        budget = int(os.environ.get("ALLOFLOW_LITE_PARALLEL_BUDGET", 0) or 0)
+        if budget > 0:
+            cpu_eff = min(cpu, max(1, budget))
+        else:
+            cpu_eff = cpu
+        total = max(1, min(8, cpu_eff // 2))
+        thresh_raw = os.environ.get("ALLOFLOW_LITE_PARALLEL_AUTO_THRESH")
+        try:
+            target_thresh = int(thresh_raw) if thresh_raw else 2
+        except Exception:
+            target_thresh = 2
+        if explicit_conf:
+            # Respect explicit per-conformer override; keep cross-target serial
+            workers_eff = 1
+            print(
+                f"[Phase0] Auto parallel plan: per-conformer workers={explicit_conf} (honoring ALLOFLOW_LITE_POC_CONF_WORKERS), cross-target workers=1"
+            )
+        elif len(targets) <= target_thresh:
+            # Few targets → favor per-conformer parallelism; keep cross-target serial
+            workers_eff = 1
+            os.environ["ALLOFLOW_LITE_POC_CONF_WORKERS"] = str(total)
+            print(
+                f"[Phase0] Auto parallel plan: per-conformer workers={total}, cross-target workers=1 (targets={len(targets)}, cores={cpu_eff})"
+            )
+        else:
+            # Many targets → favor cross-target parallelism; disable per-conformer
+            workers_eff = total
+            if "ALLOFLOW_LITE_POC_CONF_WORKERS" in os.environ and not explicit_conf:
+                os.environ.pop("ALLOFLOW_LITE_POC_CONF_WORKERS", None)
+            print(
+                f"[Phase0] Auto parallel plan: cross-target workers={workers_eff}, per-conformer workers=1 (targets={len(targets)}, cores={cpu_eff})"
+            )
+
     if not args.skip_benchmark:
         print("[Phase0] Running Phase-0 benchmark pipeline...")
+        try:
+            if targets:
+                print(f"[Phase0] Settings: n_conformers={targets[0].n_conformers}, workers={workers_eff}")
+        except Exception:
+            pass
         device = "cpu" if args.cpu else None
-        run_benchmark(
+        aggregate_paths = run_benchmark(
             targets,
             pdb_dir=pdb_dir,
             vendor_dir=vendor_dir,
@@ -892,10 +994,27 @@ def main() -> int:
             device=device,
             local_files_only=args.local,
             redownload=args.redownload,
-            workers=args.workers,
+            workers=workers_eff,
         )
+        missing_after_benchmark = [
+            name for name, path in aggregate_paths.items() if not path.exists()
+        ]
+        missing_targets = [t.name for t in targets if t.name not in aggregate_paths]
+        if missing_targets:
+            print(
+                "[Phase0][warn] PoC stage skipped targets: "
+                + ", ".join(sorted(missing_targets))
+            )
+        if missing_after_benchmark:
+            print(
+                "[Phase0][warn] Missing PoC aggregates after benchmark for: "
+                + ", ".join(sorted(missing_after_benchmark))
+            )
     else:
         print("[Phase0] Skipping benchmark execution.")
+        aggregate_paths = {
+            t.name: poc_dir / t.name / "aggregate.json" for t in targets
+        }
 
     if args.skip_eval:
         print("[Phase0] Evaluation skipped by flag; exporting feature tables only…")

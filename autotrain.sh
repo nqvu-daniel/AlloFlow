@@ -13,6 +13,7 @@ LOCAL=0
 TARGETS=()
 TIME_LIMIT=900
 METRIC="roc_auc"
+PRESET=""
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -20,6 +21,7 @@ while [[ $# -gt 0 ]]; do
     --gpu) echo "[WARN] --gpu ignored; setup script installs with CUDA index by default"; shift;;
     --cpu) CPU=1; shift;;
     --local) LOCAL=1; shift;;
+    --preset) PRESET="$2"; shift 2;;
     --targets) shift; while [[ $# -gt 0 && "$1" != --* ]]; do TARGETS+=("$1"); shift; done;;
     --time-limit) TIME_LIMIT="$2"; shift 2;;
     --metric) METRIC="$2"; shift 2;;
@@ -34,7 +36,7 @@ if [[ ${CPU} -eq 1 ]]; then
   export ALLOFLOW_LITE_TORCH_VARIANT=cpu
 fi
 
-echo "[autotrain] Step 1/6: Bootstrap conda env '${ENV_NAME}' (Python 3.11)"
+echo "[autotrain] Step 1/8: Bootstrap conda env '${ENV_NAME}' (Python 3.11)"
 bash scripts/setup_alloflow_env.sh install
 unset ALLOFLOW_LITE_TORCH_VARIANT
 
@@ -89,6 +91,10 @@ WORKERS_FLAG=()
 if [[ -n "${ALLOFLOW_LITE_WORKERS:-}" ]]; then
   WORKERS_FLAG=(--workers "${ALLOFLOW_LITE_WORKERS}")
 fi
+NCONF_FLAG=()
+if [[ -n "${NCONF:-}" ]]; then
+  NCONF_FLAG=(--n-conformers "${NCONF}")
+fi
 
 TRAIN_GPU_ARGS=()
 if [[ ${CPU} -eq 0 && "${GPU_AVAIL}" == "1" ]]; then
@@ -97,55 +103,38 @@ fi
 
 TRAIN_COMMON_ARGS=(--num-bag-folds 5 --exclude-nn)
 
-# --- fpocket/OpenMP environment check (non-fatal) ---
-check_fpocket_multicore() {
-  echo "[autotrain] Environment check: CPU + fpocket threading"
-  # CPU cores
-  CORES=$(getconf _NPROCESSORS_ONLN 2>/dev/null || nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo "unknown")
-  echo "[autotrain] CPU logical cores: ${CORES}"
-  echo "[autotrain] Thread env: OMP_NUM_THREADS=${OMP_NUM_THREADS:-unset} MKL_NUM_THREADS=${MKL_NUM_THREADS:-unset} OPENBLAS_NUM_THREADS=${OPENBLAS_NUM_THREADS:-unset}"
-  # fpocket presence and version
-  if ! command -v fpocket >/dev/null 2>&1; then
-    echo "[autotrain][warn] fpocket not found in PATH. Install via conda-forge: 'conda install -c conda-forge fpocket'"
-    return 0
-  fi
-  FP_BIN=$(command -v fpocket)
-  FP_VER=$(fpocket -V 2>/dev/null | head -n 1 || true)
-  [[ -n "${FP_VER}" ]] && echo "[autotrain] fpocket version: ${FP_VER}"
-  # Detect OpenMP linkage
-  OMP_HINT=""
-  if command -v ldd >/dev/null 2>&1; then
-    OMP_HINT=$(ldd "${FP_BIN}" 2>/dev/null | grep -i -E 'gomp|iomp|omp' || true)
-  elif command -v otool >/dev/null 2>&1; then
-    OMP_HINT=$(otool -L "${FP_BIN}" 2>/dev/null | grep -i -E 'gomp|iomp|omp' || true)
-  else
-    OMP_HINT=$(strings "${FP_BIN}" 2>/dev/null | grep -i -E 'gomp|iomp|omp' | head -n 1 || true)
-  fi
-  if [[ -n "${OMP_HINT}" ]]; then
-    echo "[autotrain] fpocket OpenMP: detected (${OMP_HINT%% *})"
-    # If user hasn't specified, set a sensible default thread count
-    if [[ -z "${OMP_NUM_THREADS:-}" ]]; then
-      if [[ "${CORES}" =~ ^[0-9]+$ && ${CORES} -ge 1 ]]; then
-        export OMP_NUM_THREADS=${ALLOFLOW_LITE_OMP_THREADS:-${CORES}}
-        echo "[autotrain] Using OMP_NUM_THREADS=${OMP_NUM_THREADS} (auto)"
+# fpocket note and preset handling
+CORES=$(getconf _NPROCESSORS_ONLN 2>/dev/null || nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo "unknown")
+echo "[autotrain] CPU logical cores: ${CORES}"
+echo "[autotrain] Note: fpocket is single-threaded; parallelize with --workers or ALLOFLOW_LITE_WORKERS."
+
+# Apply preset defaults (overridable)
+NCONF=""
+if [[ -n "${PRESET}" ]]; then
+  if [[ "${PRESET}" == "quick" ]]; then
+    NCONF=12
+    if [[ -z "${ALLOFLOW_LITE_WORKERS:-}" ]]; then export ALLOFLOW_LITE_WORKERS=4; fi
+    echo "[autotrain] Preset=quick → n_conformers=${NCONF}, workers=${ALLOFLOW_LITE_WORKERS}"
+  elif [[ "${PRESET}" == "full" ]]; then
+    NCONF=60
+    if [[ -z "${ALLOFLOW_LITE_WORKERS:-}" ]]; then
+      if [[ "${CORES}" =~ ^[0-9]+$ && ${CORES} -ge 2 ]]; then
+        HALF=$(( CORES / 2 ))
+        if [[ ${HALF} -lt 1 ]]; then HALF=1; fi
+        if [[ ${HALF} -gt 8 ]]; then HALF=8; fi
+        export ALLOFLOW_LITE_WORKERS=${HALF}
       else
-        echo "[autotrain][warn] Could not detect core count; leave OMP_NUM_THREADS unset."
+        export ALLOFLOW_LITE_WORKERS=1
       fi
-    else
-      echo "[autotrain] OMP_NUM_THREADS preset by user: ${OMP_NUM_THREADS}"
     fi
-    # Align MKL/OPENBLAS threads if unset (avoid oversubscription surprises)
-    if [[ -z "${MKL_NUM_THREADS:-}" && -n "${OMP_NUM_THREADS:-}" ]]; then export MKL_NUM_THREADS=${OMP_NUM_THREADS}; fi
-    if [[ -z "${OPENBLAS_NUM_THREADS:-}" && -n "${OMP_NUM_THREADS:-}" ]]; then export OPENBLAS_NUM_THREADS=${OMP_NUM_THREADS}; fi
+    echo "[autotrain] Preset=full → n_conformers=${NCONF}, workers=${ALLOFLOW_LITE_WORKERS}"
   else
-    echo "[autotrain][warn] fpocket OpenMP: not detected in binary deps; may run single-threaded."
-    echo "[autotrain] Tip: install conda-forge 'fpocket' which is typically OpenMP-enabled."
+    echo "[autotrain][warn] Unknown preset '${PRESET}' (use quick|full)."
   fi
-}
-check_fpocket_multicore | tee -a "${LOG_DIR}/env_fpocket_check.log"
+fi
 
 # Ensure vendor assets are available locally to avoid network during runs
-echo "[autotrain] Step 1b: Ensure vendor assets present (download if missing)"
+echo "[autotrain] Step 2/8: Ensure vendor assets present (download if missing)"
 BASE_DIR="${REPO_ROOT}/vendor/deepallo-main/prot_bert_base"
 MTL_FILE="${REPO_ROOT}/vendor/deepallo-main/prot_bert_mtl/prot_bert_mtl.bin"
 # Find any predictor.pkl under models/autogluon
@@ -168,14 +157,20 @@ else
   echo "[autotrain] Vendor assets already present; skipping fetch."
 fi
 
-echo "[autotrain] Step 2/6: Phase-0 run (DeepAllo baseline only; generate MODE features)"
+echo "[autotrain] Step 3/8: Vendor baseline (DeepAllo only)"
 export ALLOFLOW_LITE_GEOM_REDUCER=mode
 export ALLOFLOW_LITE_CENTER_DIST=${ALLOFLOW_LITE_CENTER_DIST:-6.0}
-python scripts/run_phase0_autoeval.py ${CPU_FLAG} ${LOCAL_FLAG} "${TARGETS_FLAG[@]}" "${WORKERS_FLAG[@]}" \
-  --out-baseline test_results/phase0_eval_deepallo.json --baseline-only \
+python scripts/run_phase0_autoeval.py ${CPU_FLAG} ${LOCAL_FLAG} "${TARGETS_FLAG[@]}" \
+  --vendor-only --out-baseline test_results/phase0_eval_deepallo.json --baseline-only \
   2>&1 | tee -a "${LOG_DIR}/phase0_mode.log"
 
-echo "[autotrain] Step 3/6: Train AutoML head (mode)"
+echo "[autotrain] Step 4/8: Phase-0 run (AlloFlow mode; sequential targets; eval skipped)"
+export ALLOFLOW_LITE_GEOM_REDUCER=mode
+python scripts/run_phase0_autoeval.py ${CPU_FLAG} ${LOCAL_FLAG} "${TARGETS_FLAG[@]}" "${NCONF_FLAG[@]}" \
+  --skip-truth --skip-eval --workers 1 \
+  2>&1 | tee -a "${LOG_DIR}/phase0_mode_poc.log"
+
+echo "[autotrain] Step 5/8: Train AutoML head (mode)"
 python scripts/train_automl_head.py \
   --poc-root test_results/POC_alloflow \
   --truth-root test_results/ground_truth \
@@ -184,7 +179,7 @@ python scripts/train_automl_head.py \
   "${TRAIN_COMMON_ARGS[@]}" "${TRAIN_GPU_ARGS[@]}" \
   2>&1 | tee -a "${LOG_DIR}/train_mode.log"
 
-echo "[autotrain] Step 4/6: Phase-0 run (AlloFlow mode+PH, eval skipped; ranker=probability)"
+echo "[autotrain] Step 6/8: Phase-0 run (AlloFlow mode+PH, eval skipped; ranker=probability)"
 export ALLOFLOW_LITE_GEOM_REDUCER=ph_ripser_pi
 export ALLOFLOW_LITE_PH_SCALE=${ALLOFLOW_LITE_PH_SCALE:-robust}
 export ALLOFLOW_LITE_PH_PIXELS=${ALLOFLOW_LITE_PH_PIXELS:-16x16}
@@ -195,14 +190,14 @@ export ALLOFLOW_LITE_PH_NORM=${ALLOFLOW_LITE_PH_NORM:-l2}
 export ALLOFLOW_LITE_PH_ALPHA=${ALLOFLOW_LITE_PH_ALPHA:-0.3}
 # Avoid AutoML dim-mismatch before PH head exists
 export ALLOFLOW_LITE_RANKER=probability
-python scripts/run_phase0_autoeval.py ${CPU_FLAG} ${LOCAL_FLAG} "${TARGETS_FLAG[@]}" "${WORKERS_FLAG[@]}" \
+python scripts/run_phase0_autoeval.py ${CPU_FLAG} ${LOCAL_FLAG} "${TARGETS_FLAG[@]}" "${NCONF_FLAG[@]}" \
   --skip-truth --skip-eval \
   --out test_results/phase0_eval_ph.json \
   --out-aggregate test_results/phase0_eval_ph_only.json \
   2>&1 | tee -a "${LOG_DIR}/phase0_ph.log"
 unset ALLOFLOW_LITE_RANKER
 
-echo "[autotrain] Step 5/6: Train AutoML head (mode+PH)"
+echo "[autotrain] Step 7/8: Train AutoML head (mode+PH)"
 python scripts/train_automl_head.py \
   --poc-root test_results/POC_alloflow \
   --truth-root test_results/ground_truth \
@@ -211,19 +206,19 @@ python scripts/train_automl_head.py \
   "${TRAIN_COMMON_ARGS[@]}" "${TRAIN_GPU_ARGS[@]}" \
   2>&1 | tee -a "${LOG_DIR}/train_ph.log"
 
-echo "[autotrain] Step 6/6: Evaluate with trained heads"
+echo "[autotrain] Step 8/8: Evaluate with trained heads"
 
-echo "[autotrain] 6a: AlloFlow mode (trained head)"
+echo "[autotrain] 8a: AlloFlow mode (trained head)"
 export ALLOFLOW_LITE_AUTOML_DIR=${REPO_ROOT}/models/autogluon/alloflow_mode
 export ALLOFLOW_LITE_GEOM_REDUCER=mode
-python scripts/run_phase0_autoeval.py ${CPU_FLAG} ${LOCAL_FLAG} "${TARGETS_FLAG[@]}" "${WORKERS_FLAG[@]}" \
+python scripts/run_phase0_autoeval.py ${CPU_FLAG} ${LOCAL_FLAG} "${TARGETS_FLAG[@]}" "${WORKERS_FLAG[@]}" "${NCONF_FLAG[@]}" \
   --skip-truth \
   --out test_results/phase0_eval_mode_trained.json \
   --out-aggregate test_results/phase0_eval_mode_trained_only.json \
   2>&1 | tee -a "${LOG_DIR}/eval_mode_trained.log"
 unset ALLOFLOW_LITE_AUTOML_DIR
 
-echo "[autotrain] 6b: AlloFlow mode+PH (trained head)"
+echo "[autotrain] 8b: AlloFlow mode+PH (trained head)"
 export ALLOFLOW_LITE_AUTOML_DIR=${REPO_ROOT}/models/autogluon/alloflow_ph16
 export ALLOFLOW_LITE_GEOM_REDUCER=ph_ripser_pi
 export ALLOFLOW_LITE_PH_SCALE=${ALLOFLOW_LITE_PH_SCALE:-robust}
@@ -233,7 +228,7 @@ export ALLOFLOW_LITE_PH_MIN_MEMBERS=${ALLOFLOW_LITE_PH_MIN_MEMBERS:-3}
 export ALLOFLOW_LITE_PH_TOPK=${ALLOFLOW_LITE_PH_TOPK:-0}
 export ALLOFLOW_LITE_PH_NORM=${ALLOFLOW_LITE_PH_NORM:-l2}
 export ALLOFLOW_LITE_PH_ALPHA=${ALLOFLOW_LITE_PH_ALPHA:-0.3}
-python scripts/run_phase0_autoeval.py ${CPU_FLAG} ${LOCAL_FLAG} "${TARGETS_FLAG[@]}" "${WORKERS_FLAG[@]}" \
+python scripts/run_phase0_autoeval.py ${CPU_FLAG} ${LOCAL_FLAG} "${TARGETS_FLAG[@]}" "${WORKERS_FLAG[@]}" "${NCONF_FLAG[@]}" \
   --skip-truth \
   --out test_results/phase0_eval_ph_trained.json \
   --out-aggregate test_results/phase0_eval_ph_trained_only.json \
@@ -253,12 +248,12 @@ if [[ ! -f "${LGBM_MODEL_PATH}" && -f "${REPO_ROOT}/${LGBM_MODEL_PATH}" ]]; then
 fi
 
 if [[ -f "${LGBM_MODEL_PATH}" ]]; then
-  echo "[autotrain] 6c: AlloFlow mode (LightGBM ranker)"
+  echo "[autotrain] 8c: AlloFlow mode (LightGBM ranker)"
   export ALLOFLOW_LITE_RANKER=lightgbm
   export ALLOFLOW_LITE_LGBM_PATH="${LGBM_MODEL_PATH}"
   export ALLOFLOW_LITE_GEOM_REDUCER=mode
   python scripts/run_phase0_autoeval.py ${CPU_FLAG} ${LOCAL_FLAG} "${TARGETS_FLAG[@]}" \
-    "${WORKERS_FLAG[@]}" \
+    "${WORKERS_FLAG[@]}" "${NCONF_FLAG[@]}" \
     --skip-truth \
     --out test_results/phase0_eval_lgbm.json \
     --out-aggregate test_results/phase0_eval_lgbm_only.json \

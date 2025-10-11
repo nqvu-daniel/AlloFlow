@@ -22,10 +22,12 @@ import hashlib
 import shutil
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterable, List, Optional, Sequence, Tuple
+import os
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from typing import List, Optional, Sequence, Tuple
 
 from alloflow_lite.anm import ANMConfig, generate_conformers
-from scripts.run_phase0_benchmark import Target as BenchTarget, download_pdb
+from scripts.run_phase0_benchmark import download_pdb
 
 
 @dataclass(frozen=True)
@@ -66,6 +68,48 @@ def _load_manifest(path: Path) -> Sequence[Target]:
     return tuple(items)
 
 
+def _effective_workers(requested: int) -> Tuple[int, Optional[str]]:
+    requested = max(1, requested)
+    message: Optional[str] = None
+    outer_raw = os.environ.get("ALLOFLOW_LITE_WORKERS")
+    if outer_raw:
+        try:
+            outer = int(outer_raw)
+            if outer > 1:
+                cores = os.cpu_count() or requested
+                cap = cores // outer
+                if cap <= 0:
+                    cap = 1
+                if cap < requested:
+                    requested = cap
+                    message = (
+                        "[conformers] Capping workers to "
+                        f"{requested} because ALLOFLOW_LITE_WORKERS={outer} (cores={cores})."
+                    )
+        except Exception:
+            message = "[conformers][warn] Failed to parse ALLOFLOW_LITE_WORKERS; retaining requested workers."
+    return requested, message
+
+
+def _conformer_intact(path: Path) -> bool:
+    try:
+        if not path.exists() or path.stat().st_size < 200:
+            return False
+        atom_count = 0
+        with path.open("r") as handle:
+            for _ in range(4000):
+                line = handle.readline()
+                if not line:
+                    break
+                if line.startswith("ATOM"):
+                    atom_count += 1
+                    if atom_count >= 10:
+                        return True
+    except OSError:
+        return False
+    return False
+
+
 def _cache_dir_for(pdb_path: Path, cfg: ANMConfig, test_results_root: Path) -> Path:
     key = (
         f"n{cfg.n_conformers}_m{cfg.n_modes}_r{cfg.rmsd_min}-{cfg.rmsd_target}-{cfg.rmsd_max}"
@@ -78,7 +122,7 @@ def _cache_dir_for(pdb_path: Path, cfg: ANMConfig, test_results_root: Path) -> P
 
 def _ensure_base_copy(src_pdb: Path, cache_dir: Path) -> Path:
     base = cache_dir / "conformer_base.pdb"
-    if not base.exists():
+    if not _conformer_intact(base):
         cache_dir.mkdir(parents=True, exist_ok=True)
         shutil.copy2(src_pdb, base)
     return base
@@ -91,7 +135,8 @@ def _precompute_one(t: Target, repo_root: Path, n: int) -> Tuple[str, str]:
     cfg = ANMConfig(n_conformers=n)
     cache_dir = _cache_dir_for(pdb_path, cfg, repo_root / "test_results")
     expected = [cache_dir / f"conformer_{i:02d}.pdb" for i in range(cfg.n_conformers)]
-    if all(p.exists() for p in expected):
+    base_ok = _conformer_intact(cache_dir / "conformer_base.pdb")
+    if all(_conformer_intact(p) for p in expected) and base_ok:
         return t.name, "cached"
 
     # Cooperative lock to avoid duplicate generation across processes
@@ -141,21 +186,30 @@ def main() -> int:
         uniq.append(t)
         seen.add(t.name)
 
-    if args.workers <= 1:
-        for t in uniq:
+    requested_workers = max(1, args.workers)
+    workers_eff, cap_msg = _effective_workers(requested_workers)
+    if cap_msg:
+        print(cap_msg)
+    if workers_eff != requested_workers:
+        print(f"[conformers] Effective workers={workers_eff} (requested {requested_workers}).")
+
+    total = len(uniq)
+    if workers_eff <= 1:
+        for idx, t in enumerate(uniq, start=1):
             name, status = _precompute_one(t, repo_root, args.n)
-            print(f"[conformers] {name}: {status}")
+            print(f"[conformers] {name}: {status} ({idx}/{total})")
         return 0
 
-    # Multiprocessing pool
-    from multiprocessing import Pool
+    def _wrap(target: Target) -> Tuple[str, str]:
+        return _precompute_one(target, repo_root, args.n)
 
-    def _wrap(tup):
-        return _precompute_one(tup, repo_root, args.n)
-
-    with Pool(processes=args.workers) as pool:
-        for name, status in pool.imap_unordered(_wrap, uniq):
-            print(f"[conformers] {name}: {status}")
+    with ProcessPoolExecutor(max_workers=workers_eff) as executor:
+        futures = {executor.submit(_wrap, t): t for t in uniq}
+        completed = 0
+        for fut in as_completed(futures):
+            name, status = fut.result()
+            completed += 1
+            print(f"[conformers] {name}: {status} ({completed}/{total})")
     return 0
 
 

@@ -28,6 +28,23 @@ from .deepallo_api import (
 )
 
 
+def _poc_conf_worker(args: tuple[str, str, dict]) -> tuple[str, dict]:
+    """Top-level worker for ProcessPoolExecutor (must be picklable).
+
+    Args:
+      args: (conf_path_str, chain_id, cfg_dict-asdict(PredictConfig))
+    Returns:
+      (conformer_id_stem, deepallo_result_dict)
+    """
+    from pathlib import Path as _Path
+    from .deepallo_api import PredictConfig as _PredictConfig, predict_all_pockets as _predict
+
+    conf_path_str, chain, cfg_dict = args
+    cfg_local = _PredictConfig(**cfg_dict)
+    result_local = _predict(conf_path_str, chain, cfg=cfg_local)
+    return _Path(conf_path_str).stem, result_local
+
+
 def _write_json(path: Path, obj: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(obj, indent=2))
@@ -85,7 +102,36 @@ def run_poc(
 
     expected = [cache_dir / f"conformer_{i:02d}.pdb" for i in range(anm_cfg.n_conformers)]
     base_path = cache_dir / "conformer_base.pdb"
-    need_generate = any(not p.exists() for p in expected) or (include_original and not base_path.exists())
+
+    def _validate_conformer(path: Path) -> bool:
+        """Basic integrity check to avoid reusing truncated/stub PDBs."""
+        try:
+            if not path.exists():
+                return False
+            if path.stat().st_size < 200:
+                return False
+            atom_count = 0
+            with path.open("r") as handle:
+                for _ in range(4000):
+                    line = handle.readline()
+                    if not line:
+                        break
+                    if line.startswith("ATOM"):
+                        atom_count += 1
+                        if atom_count >= 10:
+                            return True
+        except OSError:
+            return False
+        return False
+
+    def _cache_ready() -> bool:
+        conformers_ok = all(_validate_conformer(p) for p in expected)
+        base_ok = True
+        if include_original:
+            base_ok = _validate_conformer(base_path)
+        return conformers_ok and base_ok
+
+    need_generate = not _cache_ready()
 
     # Cooperate with external precompute via a simple lock file
     lock_path = cache_dir / ".generating.lock"
@@ -97,11 +143,13 @@ def run_poc(
             timeout = 600.0
         t_deadline = _time.time() + timeout
         while lock_path.exists() and _time.time() < t_deadline:
-            # If files appear while waiting, break early
-            if all(p.exists() for p in expected) and (not include_original or base_path.exists()):
+            if _cache_ready():
                 need_generate = False
                 break
             _time.sleep(2.0)
+
+    if need_generate and _cache_ready():
+        need_generate = False
 
     if need_generate:
         # Acquire our own lock to avoid duplicate generation
@@ -112,16 +160,17 @@ def run_poc(
             fh.close()
             have_lock = True
         except FileExistsError:
+            # Another process is generating; skip and rely on cached outputs
             have_lock = False
 
-        try:
-            # Ensure base copy exists when requested
-            if include_original and not base_path.exists():
-                shutil.copy2(pdb_path, base_path)
-            # Generate conformers into the shared cache dir
-            generate_conformers(pdb_path, str(cache_dir), cfg=anm_cfg)
-        finally:
-            if have_lock:
+        if have_lock:
+            try:
+                # Ensure base copy exists when requested
+                if include_original and not base_path.exists():
+                    shutil.copy2(pdb_path, base_path)
+                # Generate conformers into the shared cache dir
+                generate_conformers(pdb_path, str(cache_dir), cfg=anm_cfg)
+            finally:
                 try:
                     lock_path.unlink()
                 except FileNotFoundError:
@@ -132,6 +181,12 @@ def run_poc(
     if include_original:
         conformer_paths.append(base_path)
     conformer_paths.extend(expected)
+
+    if not _cache_ready():
+        raise RuntimeError(
+            f"Conformer cache incomplete or corrupted at {cache_dir}. "
+            "Delete the cache directory and retry generation."
+        )
 
     # Optional: materialize a convenient view under the run directory via symlinks
     # (best-effort; skip on failure)
@@ -165,11 +220,6 @@ def run_poc(
     per_conf_meta: Dict[str, dict] = {}
     failures: Dict[str, str] = {}
 
-    def _conf_worker(args: tuple[str, str, PredictConfig]) -> tuple[str, dict]:
-        conf_path_str, chain, cfg_local = args
-        result_local = predict_all_pockets(conf_path_str, chain, cfg=cfg_local)
-        return Path(conf_path_str).stem, result_local
-
     # Decide per-conformer parallelism
     def _auto_conf_workers() -> int:
         # Explicit override
@@ -194,6 +244,8 @@ def run_poc(
 
     conf_workers = _auto_conf_workers()
     if conf_workers <= 1:
+        if os.environ.get("ALLOFLOW_LITE_POC_CONF_WORKERS"):
+            print("[PoC] Serial fpocket (conf_workers=1 due to target-level parallelism)")
         for pdb in conformer_paths:
             conf_id = pdb.stem
             try:
@@ -206,9 +258,10 @@ def run_poc(
                 _write_json(res_dir / f"{conf_id}.error.json", {"error": str(e)})
     else:
         print(f"[PoC] Parallel fpocket per-conformer: workers={conf_workers}")
-        jobs = [(str(p), chain_id, deepallo_cfg) for p in conformer_paths]
+        cfg_dict = asdict(deepallo_cfg)
+        jobs = [(str(p), chain_id, cfg_dict) for p in conformer_paths]
         with ProcessPoolExecutor(max_workers=conf_workers) as ex:
-            fut_map = {ex.submit(_conf_worker, job): job for job in jobs}
+            fut_map = {ex.submit(_poc_conf_worker, job): job for job in jobs}
             for fut in as_completed(fut_map):
                 conf_id = None
                 try:

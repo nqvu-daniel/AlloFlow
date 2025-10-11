@@ -231,3 +231,19 @@ Historical Core Entries
 - Change/Result: The PoC runner can now run multiple fpocket instances concurrently across generated conformers for a single target. Default behavior avoids nested parallelism if target‑level `--workers`>1; override with `ALLOFLOW_LITE_POC_CONF_WORKERS`.
 - Heuristic: `ALLOFLOW_LITE_POC_CONF_WORKERS` if set; else 1 when `ALLOFLOW_LITE_WORKERS`>1; otherwise `min(8, cpu_count//2)`.
 - Evidence: alloflow_lite/poc.py: per‑conformer ProcessPoolExecutor with auto worker selection and logging ([PoC] Parallel fpocket per-conformer: workers=N).
+
+2025‑10‑11 — [Simplify] Replace fpocket OpenMP check with simple guidance; add presets
+- Change/Result: Removed OpenMP detection/noise and replaced with a simple note that fpocket is single‑threaded and that throughput comes from process parallelism. Added presets to keep CLI simple: `--preset quick` (12 conformers, workers=4) and `--preset full` (60 conformers, workers=auto=min(8, cpu/2)). Autotrain wires presets to `--n-conformers` and `--workers`.
+- Evidence: autotrain.sh (preset parsing, NCONF/WORKERS flags, simplified note); scripts/run_phase0_autoeval.py (`--preset`, `--n-conformers`, auto workers).
+
+2025‑10‑11 — [Fix] Conformer cache lock semantics
+- Change/Result: Fixed a race where PoC would proceed to generate conformers even after failing to acquire the `.generating.lock`. Now generation runs only when the lock is owned; other processes wait or reuse the cache.
+- Evidence: alloflow_lite/poc.py: guarded generation under `have_lock` with early return on `FileExistsError`.
+
+2025‑10‑11 — [Perf/Correctness] Avoid GPU contention in parallel PoC
+- Change/Result: When PoC is parallelized across targets (`--workers>1`), each worker is forced to CPU for the PLM fusion step to avoid fighting over a single GPU. Vendor baseline remains serial (unchanged).
+- Evidence: scripts/run_phase0_autoeval.py: Phase‑B worker device set to `cpu` when `workers>1`.
+
+2025‑10‑11 — [Refactor] Standardize multiprocessing
+- Change/Result: Switched `scripts/precompute_conformers.py` from `multiprocessing.Pool` to `concurrent.futures.ProcessPoolExecutor` for consistency with autoeval; clarified helper naming.
+- Evidence: scripts/precompute_conformers.py: executor + as_completed + `_wrap(target)` signature.

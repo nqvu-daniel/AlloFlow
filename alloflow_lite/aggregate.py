@@ -878,10 +878,12 @@ def _score_clusters_automl(clusters: List[dict]) -> List[dict]:
         if fm is not None:
             expected_dim = len(fm.get_features())
     if expected_dim is not None and int(expected_dim) != int(df.shape[1]):
+        reducer = os.environ.get("ALLOFLOW_LITE_GEOM_REDUCER", "mode")
         raise RuntimeError(
             "AutoML feature dimension mismatch: model expects "
             f"{int(expected_dim)} features but received {int(df.shape[1])}. "
-            "Use the correct head for the active geometry lane (MODE vs PH) and fused_vec construction."
+            f"Current ALLOFLOW_LITE_GEOM_REDUCER={reducer}. "
+            "Expected dims: MODE≈1043, PH≈531. Retrain the AutoML head for the active geometry lane or adjust the reducer."
         )
     proba = predictor.predict_proba(df)
     if hasattr(proba, "to_numpy"):

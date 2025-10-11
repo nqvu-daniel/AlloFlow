@@ -3,6 +3,7 @@ import json
 import math
 import os
 import sys
+import warnings
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
@@ -224,6 +225,7 @@ def _ensure_fpocket(fpocket_bin: str) -> None:
 def _get_fpocket_version(fpocket_bin: str) -> str:
     import subprocess
 
+    errors: List[str] = []
     try:
         proc = subprocess.run(
             [fpocket_bin, "-V"],
@@ -235,8 +237,8 @@ def _get_fpocket_version(fpocket_bin: str) -> str:
         out = (proc.stdout or "").strip()
         if out:
             return out.splitlines()[0]
-    except Exception:
-        pass
+    except Exception as exc:
+        errors.append(f"-V probe failed: {exc!r}")
 
     try:
         proc = subprocess.run(
@@ -250,8 +252,15 @@ def _get_fpocket_version(fpocket_bin: str) -> str:
         for line in out.splitlines():
             if line.lower().startswith("fpocket") or "FPOCKET" in line.upper():
                 return line.strip()
-    except Exception:
-        pass
+    except Exception as exc:
+        errors.append(f"-h probe failed: {exc!r}")
+
+    if errors:
+        warnings.warn(
+            "Unable to determine fpocket version; proceeding without version metadata. "
+            + " | ".join(errors),
+            RuntimeWarning,
+        )
 
     return ""
 
@@ -457,10 +466,10 @@ def compute_plm_for_residue_sets(
 
     device = _select_device(cfg.device)
     try:
-        if (os.environ.get("ALLOFLOW_LITE_DEVICE_LOG", "1") != "0"):
+        if os.environ.get("ALLOFLOW_LITE_DEVICE_LOG", "1") != "0":
             print(f"[AlloFlow][PLM] device={device}")
-    except Exception:
-        pass
+    except Exception as exc:
+        warnings.warn(f"[AlloFlow][PLM] Failed to log device selection: {exc!r}", RuntimeWarning)
     mtl_weights_path, _ = _download_models(paths, cfg)
 
     sequence = extract_sequence(str(pdb_path_obj), chain_id)
@@ -543,10 +552,10 @@ def predict_all_pockets(
 
     device = _select_device(cfg.device)
     try:
-        if (os.environ.get("ALLOFLOW_LITE_DEVICE_LOG", "1") != "0"):
+        if os.environ.get("ALLOFLOW_LITE_DEVICE_LOG", "1") != "0":
             print(f"[DeepAllo] device={device}")
-    except Exception:
-        pass
+    except Exception as exc:
+        warnings.warn(f"[DeepAllo] Failed to log device selection: {exc!r}", RuntimeWarning)
     mtl_weights_path, automl_dir = _download_models(paths, cfg)
 
     # Prepare fpocket output directory inside cache
