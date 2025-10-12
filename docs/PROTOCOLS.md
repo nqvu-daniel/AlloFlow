@@ -1,8 +1,8 @@
 # PROTOCOLS (Pre-register before implementing)
 
-Status: Lite (NMA) in development; Full is a hypothesis (unpinned)
+Status: Lite (NMA) Phase‑1 “Topo & Generalisation”; Full remains a hypothesis (unpinned).
 
-Implementation note (2025-02): Only Phase-0 PoC experiments (ANM ensembles + DeepAllo aggregation) are available today. Calibration, PRS/topology features, dataset splits, and flow-mode work are pending.
+Implementation note (2025-10): Phase‑0 PoC/Base work is locked in scripts. Phase‑1 experiments expand topology, diagnostics, calibration, and evaluation splits on top of the existing ANM + DeepAllo aggregation stack. Flow-mode remains future work.
 
 Scope Note
 

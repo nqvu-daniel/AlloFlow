@@ -13,11 +13,11 @@ AlloFlow is an exploration of allosteric-pocket discovery via two complementary 
 - 📑 Hypotheses & protocols: [`docs/PROTOCOLS.md`](docs/PROTOCOLS.md)
 - 🧬 Vendor baseline (DeepAllo, GPLv3): [`vendor/deepallo-main/`](vendor/deepallo-main)
 
-## Current Focus (September 2025)
+## Current Focus (October 2025)
 
-- Phase-0 validation for Lite (NMA): demonstrate that ANM ensembles + aggregation meet or beat the single-structure DeepAllo baseline on ASD targets.
-- Vendor alignment: inherit DeepAllo’s pipeline end-to-end and upgrade only the geometric lane by using multiple diverse conformations; score directly via the AutoML head.
-- Benchmark hygiene: keep Phase-0 automation reproducible, log every experiment in the progress tracker, and expand the target set once Gate-0 criteria are satisfied.
+- **Phase‑1 “Topo & Generalisation” push:** Move beyond Phase‑0 parity and turn Lite (NMA) into a publishable, state-of-the-art ensemble method. Priorities: richer topology on actual pocket geometry, calibrated rankers, and robust cross-target validation (train vs DeepAllo test set). We now mirror the vendor’s multitask (MTL) dataset exactly by reading `data/deepallo_train_ids_chains.txt` / `data/deepallo_test_ids_chains.txt` (PDB:CHAIN manifest) and running evaluations with `--no-auto-chain`.
+- **Scientific hypotheses under test:** Do learned weights over multi-conformer fpocket + 3‑D persistent homology features lift top‑1/3 performance on unseen proteins? Can diagnostics (per-cluster conformer contributions, PH variance) explain failures and guide feature gating?
+- **Documentation & reproducibility upgrades:** Fold PoC/Base learnings into a single “AlloFlow” stack, keep automation scripts authoritative, and log every experiment in `research_paper/progress_core.md`.
 
 ## Getting Started (Lite)
 
@@ -28,11 +28,12 @@ AlloFlow is an exploration of allosteric-pocket discovery via two complementary 
 ## Phase-0 Automation at a Glance
 
 ```bash
-# assumes env is activated and requirements installed
-PYTHONPATH=$PWD python scripts/run_phase0_autoeval.py --cpu --local
+PYTHONPATH=$PWD python scripts/run_phase0_autoeval.py
 ```
 
 - Outputs: `test_results/{ground_truth,vendor_deepallo,POC_alloflow,features}/`, summary metrics in `test_results/phase0_eval.json`.
+- Default ANM ensemble: 8 conformers covering ± displacements of the lowest four non-trivial modes (original structure retained unless `--no-original` is set).
+- Optional flags: `--targets-file data/deepallo_train_ids_chains.txt --no-auto-chain` reproduce the vendor MTL train cohort one chain per PDB; use `data/deepallo_test_ids_chains.txt` for held-out evaluation. The `--cpu`, `--local`, and `--targets` overrides remain for constrained runs.
   
 
 ## Contribution Notes

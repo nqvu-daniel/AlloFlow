@@ -1,5 +1,7 @@
 # AlloFlow-Lite Phase-0 Playbook (ANM Track)
 
+> **Phase-1 note (October 2025):** Phase-0 remains the foundation and automation workflow for the new “Topo & Generalisation” push. Use this playbook to reproduce baseline artefacts; Phase-1 experiments build on these scripts with enhanced topology, diagnostics, and calibration.
+
 This note captures the day-to-day workflow for the Lite (normal mode analysis) line of work. It expands on the high-level README so you have one place for environment setup, automation commands, and the blend-weight tuning loop while documenting how the **PoC graduates into Lite** instead of remaining a barebones sandbox. Remember that the PoC is synonymous with **Phase‑0 skeleton work**—we keep it lightweight on purpose so we can bring the core loop up quickly before layering Lite-specific features.
 
 ## Tier Overview (why this doc exists)
@@ -72,8 +74,11 @@ The commands below keep the PoC/Base tooling alive **while capturing the extra i
 The helper script wires truth extraction → benchmark → evaluation.
 
 ```bash
-PYTHONPATH=$PWD python scripts/run_phase0_autoeval.py --cpu --local
+PYTHONPATH=$PWD python scripts/run_phase0_autoeval.py
 ```
+
+Use `--targets-file data/deepallo_train_ids_chains.txt --no-auto-chain` to reproduce the vendor multitask (MTL) train split exactly (each PDB paired with the ASD-derived chain). Swap in `data/deepallo_test_ids_chains.txt` for the held-out test set when evaluating.
+
 
 Optional geometry reducer toggle:
 
@@ -96,6 +101,7 @@ PH options (ripser):
 - Image: `ALLOFLOW_LITE_PH_PIXELS=16x16` (default), `ALLOFLOW_LITE_PH_SPREAD=0.08`
 - Guards: `ALLOFLOW_LITE_PH_MIN_MEMBERS=3` (min members required to compute PH), `ALLOFLOW_LITE_PH_TOPK=0` (use top‑K members by probability; 0 = all)
 - Mixing/normalization: `ALLOFLOW_LITE_PH_NORM=l2|l1|none` (default l2), `ALLOFLOW_LITE_PH_ALPHA=0.3` (scale PH before concatenation)
+- Gating: `ALLOFLOW_LITE_PH_PERSIST_MIN=0.25` (skip PH when the cluster’s vote fraction is below the threshold) and `ALLOFLOW_LITE_PH_MIN_NORM=0.05` (drop near-zero PH signals). Lane metadata records `ph_enabled`, `ph_norm_value`, and summary statistics (`ph_stats`) for diagnostics.
 
 Centroid gating:
 - `ALLOFLOW_LITE_CENTER_DIST=6.0` to default‑gate merges by centroid distance (Å) unless `--center` is passed.
@@ -105,8 +111,8 @@ Mode:
 
 Note: Using `ph_ripser_pi` changes `geom_dim` and thus `fused_dim`; retrain the AutoML head accordingly.
 
-- `--local` enforces offline HF downloads once caches are primed. Drop it if you still need to fetch weights.
-- With no extra flags, the script runs the full DeepAllo test set (42 targets from `data/deepallo_test_ids.txt`). Supply `--targets PDB:CHAIN ...` to override with specific targets.
+- `--local` enforces offline HF downloads once caches are primed. Drop it when fetching weights for the first time.
+- With no extra flags, the script runs the full DeepAllo test set (42 targets from `data/deepallo_test_ids.txt`). Supply `--targets PDB:CHAIN ...` or `--targets-file …` to override with specific targets or manifests.
 - Outputs land under `test_results/`:
   - `ground_truth/` — ASD residue JSONs
   - `vendor_deepallo/` — DeepAllo baselines
@@ -126,6 +132,8 @@ python -m alloflow_lite.eval --aggregate ./runs/3BCR_A/aggregate.json \
     --baseline ./runs/3BCR_A/results/conformer_base.json \
     --truth test_results/ground_truth/3BCR_A_truth.json --topk 1,3
 ```
+
+- Default ensemble: 8 conformers sampled from the lowest four non-trivial ANM modes with ± displacements (the original structure is linked in as `conformer_base.pdb` when `--no-original` is omitted). Increase `--n` to explore additional modes; the cache keeps previously generated conformers.
 
 Handy flags:
 - `--cpu` forces CPU execution for DeepAllo.
@@ -148,7 +156,7 @@ Quickstart outline:
 
 1. Generate artefacts and feature tables:
    ```bash
-   PYTHONPATH=$PWD python scripts/run_phase0_autoeval.py --cpu --local --topk 1,3
+   PYTHONPATH=$PWD python scripts/run_phase0_autoeval.py --topk 1,3
    ```
    This writes per-target Parquet files under `test_results/features/` with the
    canonical lane vectors and labels.
@@ -159,13 +167,13 @@ Quickstart outline:
 3. Use the trained head in scoring:
    ```bash
    export ALLOFLOW_LITE_AUTOML_DIR=models/autogluon/<your_run>
-   PYTHONPATH=$PWD python scripts/run_phase0_autoeval.py --cpu --local --skip-truth
+   PYTHONPATH=$PWD python scripts/run_phase0_autoeval.py --skip-truth
    unset ALLOFLOW_LITE_AUTOML_DIR
    ```
 
 Deployment checklist:
 
-1. Refresh artefacts: `PYTHONPATH=$PWD python scripts/run_phase0_autoeval.py --cpu --local`.
+1. Refresh artefacts: `PYTHONPATH=$PWD python scripts/run_phase0_autoeval.py`.
 2. Train & log: fit the AutoML head, store it under `models/autogluon/`, and record
    metrics/paths in `research_paper/progress.md`.
 3. Verify lift: rerun the auto-eval with `ALLOFLOW_LITE_AUTOML_DIR` and inspect
@@ -183,7 +191,7 @@ generation command and point training at the expanded Parquet set.
 
 Deployment checklist:
 
-1. Refresh artefacts: `PYTHONPATH=$PWD python scripts/run_phase0_autoeval.py --cpu --local`.
+1. Refresh artefacts: `PYTHONPATH=$PWD python scripts/run_phase0_autoeval.py`.
 2. Train & log: fit AutoML, archive the predictor directory path and metrics in
    `research_paper/progress.md` (do not commit large artefacts).
 3. Verify lift: rerun validation and inspect `test_results/phase0_eval.json`.

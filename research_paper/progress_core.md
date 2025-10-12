@@ -11,6 +11,28 @@ Entry Template
 
 Historical Core Entries
 
+2025‑10‑12 — [Plan] Phase‑1 “Topo & Generalisation” roadmap locked
+- Change/Result: Consolidated documentation for the new SOTA push—README, playbooks, protocols, and agent guidance now position Lite (NMA) Phase‑1 as the active focus, with topology/diagnostics/calibration objectives front and centre.
+- Evidence: README.md, docs/LITE_PHASE0.md, docs/METHODS_LITE.md, docs/PROTOCOLS.md, AGENTS.md (2025‑10‑12 updates).
+
+2025‑10‑12 — [Architecture] Ensemble size reset + PH gating
+- Change/Result: Restored the small ANM ensemble default (8 conformers spanning ± displacements of the lowest four modes) and introduced PH gating (persistence/norm thresholds plus stats logging) to curb noisy PH augmentation.
+- Evidence: alloflow_lite/anm.py, alloflow_lite/aggregate.py, docs/LITE_PHASE0.md, docs/METHODS_LITE.md.
+
+2025‑10‑12 — [Research Plan] Literature-backed parameter sweep & PH calibration
+- Change/Result: Logged the transition from ad-hoc to literature-driven defaults. Plan to validate ensemble size against Greener & Sternberg 2015 (AlloPred, DOI 10.1186/s12859-015-0771-1), Yao et al. 2016 (DOI 10.1021/acs.jpcb.6b01991), and Zheng 2020/2023 (DOIs 10.1002/prot.26027, 10.1063/5.0141630) and to calibrate PH gates using persistence stability/confidence results (Cohen-Steiner et al. 2007, DOI 10.1007/s00454-006-1276-5; Fasy et al. 2014, DOI 10.1214/14-AOS1252; Bubenik 2015).
+- Data alignment: Added explicit chain manifests (`data/deepallo_train_ids_chains.txt`, `data/deepallo_test_ids_chains.txt`) and now run `scripts/run_phase0_autoeval.py --no-auto-chain` so we match the vendor MTL train/test splits exactly (one chain per PDB).
+- Next experiments:
+  1. Ensemble sweep (`n_conformers` × mode pairs) on representative targets; capture top‑k/persistence/runtime.
+  2. PH gating calibration via logged vote fractions, norms, and PH stats; fit learned gating vs static thresholds.
+  3. Coordinate-based PH features (alpha/VR complexes over pocket centroids) with ablation tests.
+  4. Cross-target CV for ranker calibration (top‑k + ECE/Brier).
+- Evidence: README.md (default ensemble note), docs/LITE_PHASE0.md (PH options), docs/METHODS_LITE.md (Phase‑1 objectives), citations listed above.
+
+2025‑10‑12 — [Eval] Train (165) vs DeepAllo test (42) benchmark snapshot
+- Change/Result: Captured aggregate top‑k/Jaccard metrics for vendor baseline, Lite vendor head, retrained mode head, and retrained mode+PH head on both cohorts; PH head lifts test top‑1 (0.476) but lags top‑3 (0.476 vs 0.500), signalling topology work needed.
+- Evidence: test_results/phase0_eval_mode_trained.json, test_results/phase0_eval_ph_trained.json, test_results/phase0_eval_test_mode_trained.json, test_results/phase0_eval_test_ph_trained.json, research table (README response).
+
 2025‑09‑21 — [Architecture] ProDy 2.6.1 migration
 - Change/Result: Dropped local SciPy eigen shim; ANM now depends on upstream ProDy 2.6.1.
 - Evidence: research_paper/progress.md:3; verify via `conda install prody=2.6.1 fpocket` and smoke tests.

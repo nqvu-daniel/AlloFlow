@@ -742,8 +742,16 @@ def main() -> int:
     )
     parser.add_argument(
         "--auto-chain",
+        dest="auto_chain",
         action="store_true",
-        help="Auto-adjust target chain to one that has ASD residues (prefers modulator chain)",
+        default=True,
+        help="Auto-adjust target chain to one that has ASD residues (prefers modulator chain). Enabled by default.",
+    )
+    parser.add_argument(
+        "--no-auto-chain",
+        dest="auto_chain",
+        action="store_false",
+        help="Disable automatic chain adjustment.",
     )
     parser.add_argument(
         "--expand-all-chains",

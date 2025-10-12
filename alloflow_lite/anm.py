@@ -18,7 +18,7 @@ from typing import Iterable, List, Optional, Tuple
 class ANMConfig:
     # Literature-backed defaults: 30 lowest modes, ± per mode → ~60 conformers.
     # See: 10.1002/prot.26027 (2021); 10.1063/5.0141630 (2023).
-    n_conformers: int = 60
+    n_conformers: int = 8
     n_modes: int = 30  # non-trivial modes to sample (skipping rigid/zero)
     rmsd_target: float = 1.0  # Å, approximate per-conformer backbone RMSD
     rmsd_min: float = 0.6
@@ -101,13 +101,16 @@ def generate_conformers(
     # Enumerative ± schedule across the first n_modes (Zheng 2021/2023)
     # If n_conformers < 2*n_modes, cover a prefix of modes; if greater, cycle.
     schedule: List[Tuple[int, float]] = []  # (mode_idx_in_list, sign)
-    base = [(j, +1.0) for j in range(len(modes))] + [(j, -1.0) for j in range(len(modes))]
-    if cfg.n_conformers <= len(base):
-        schedule = base[: cfg.n_conformers]
+    pair_sequence: List[Tuple[int, float]] = []
+    for j in range(len(modes)):
+        pair_sequence.append((j, +1.0))
+        pair_sequence.append((j, -1.0))
+    if cfg.n_conformers <= len(pair_sequence):
+        schedule = pair_sequence[: cfg.n_conformers]
     else:
         import math as _math
-        reps = int(_math.ceil(cfg.n_conformers / float(len(base)))) if len(base) else 0
-        schedule = (base * max(1, reps))[: cfg.n_conformers]
+        reps = int(_math.ceil(cfg.n_conformers / float(len(pair_sequence)))) if pair_sequence else 0
+        schedule = (pair_sequence * max(1, reps))[: cfg.n_conformers]
 
     rng = np.random.default_rng(cfg.seed)
     written: List[Path] = []

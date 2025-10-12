@@ -11,6 +11,7 @@ ENV_NAME="alloflow"   # hard-coded
 CPU=0
 LOCAL=0
 TARGETS=()
+TARGETS_FILE="data/deepallo_train_ids_chains.txt"
 TIME_LIMIT=900
 METRIC="roc_auc"
 
@@ -20,7 +21,8 @@ while [[ $# -gt 0 ]]; do
     --gpu) echo "[WARN] --gpu ignored; setup script installs with CUDA index by default"; shift;;
     --cpu) CPU=1; shift;;
     --local) LOCAL=1; shift;;
-    --targets) shift; while [[ $# -gt 0 && "$1" != --* ]]; do TARGETS+=("$1"); shift; done;;
+    --targets) TARGETS_FILE=""; shift; while [[ $# -gt 0 && "$1" != --* ]]; do TARGETS+=("$1"); shift; done;;
+    --targets-file) TARGETS_FILE="$2"; shift 2;;
     --time-limit) TIME_LIMIT="$2"; shift 2;;
     --metric) METRIC="$2"; shift 2;;
     *) echo "[WARN] Unknown arg: $1"; shift;;
@@ -85,6 +87,11 @@ TARGETS_FLAG=()
 if [[ ${#TARGETS[@]} -gt 0 ]]; then
   TARGETS_FLAG=(--targets "${TARGETS[@]}")
 fi
+TARGETS_FILE_FLAG=()
+if [[ -n "${TARGETS_FILE}" && ${#TARGETS[@]} -eq 0 ]]; then
+  TARGETS_FILE_FLAG=(--targets-file "${TARGETS_FILE}")
+fi
+AUTOCHAIN_FLAG=(--no-auto-chain)
 
 TRAIN_GPU_ARGS=()
 if [[ ${CPU} -eq 0 && "${GPU_AVAIL}" == "1" ]]; then
@@ -96,7 +103,7 @@ TRAIN_COMMON_ARGS=(--num-bag-folds 5 --exclude-nn)
 echo "[autotrain] Step 2/6: Phase-0 run (AlloFlow mode + vendor baseline)"
 export ALLOFLOW_LITE_GEOM_REDUCER=mode
 export ALLOFLOW_LITE_CENTER_DIST=${ALLOFLOW_LITE_CENTER_DIST:-6.0}
-python scripts/run_phase0_autoeval.py ${CPU_FLAG} ${LOCAL_FLAG} "${TARGETS_FLAG[@]}" \
+python scripts/run_phase0_autoeval.py ${CPU_FLAG} ${LOCAL_FLAG} "${TARGETS_FLAG[@]}" "${TARGETS_FILE_FLAG[@]}" "${AUTOCHAIN_FLAG[@]}" \
   --out test_results/phase0_eval_mode.json \
   --out-baseline test_results/phase0_eval_deepallo.json \
   --out-aggregate test_results/phase0_eval_mode_only.json \
@@ -120,7 +127,7 @@ export ALLOFLOW_LITE_PH_MIN_MEMBERS=${ALLOFLOW_LITE_PH_MIN_MEMBERS:-3}
 export ALLOFLOW_LITE_PH_TOPK=${ALLOFLOW_LITE_PH_TOPK:-0}
 export ALLOFLOW_LITE_PH_NORM=${ALLOFLOW_LITE_PH_NORM:-l2}
 export ALLOFLOW_LITE_PH_ALPHA=${ALLOFLOW_LITE_PH_ALPHA:-0.3}
-python scripts/run_phase0_autoeval.py ${CPU_FLAG} ${LOCAL_FLAG} "${TARGETS_FLAG[@]}" \
+python scripts/run_phase0_autoeval.py ${CPU_FLAG} ${LOCAL_FLAG} "${TARGETS_FLAG[@]}" "${TARGETS_FILE_FLAG[@]}" "${AUTOCHAIN_FLAG[@]}" \
   --skip-truth --skip-eval \
   --out test_results/phase0_eval_ph.json \
   --out-aggregate test_results/phase0_eval_ph_only.json \
@@ -140,7 +147,7 @@ echo "[autotrain] Step 6/6: Evaluate with trained heads"
 echo "[autotrain] 6a: AlloFlow mode (trained head)"
 export ALLOFLOW_LITE_AUTOML_DIR=${REPO_ROOT}/models/autogluon/alloflow_mode
 export ALLOFLOW_LITE_GEOM_REDUCER=mode
-python scripts/run_phase0_autoeval.py ${CPU_FLAG} ${LOCAL_FLAG} "${TARGETS_FLAG[@]}" \
+python scripts/run_phase0_autoeval.py ${CPU_FLAG} ${LOCAL_FLAG} "${TARGETS_FLAG[@]}" "${TARGETS_FILE_FLAG[@]}" "${AUTOCHAIN_FLAG[@]}" \
   --skip-truth \
   --out test_results/phase0_eval_mode_trained.json \
   --out-aggregate test_results/phase0_eval_mode_trained_only.json \
@@ -157,7 +164,7 @@ export ALLOFLOW_LITE_PH_MIN_MEMBERS=${ALLOFLOW_LITE_PH_MIN_MEMBERS:-3}
 export ALLOFLOW_LITE_PH_TOPK=${ALLOFLOW_LITE_PH_TOPK:-0}
 export ALLOFLOW_LITE_PH_NORM=${ALLOFLOW_LITE_PH_NORM:-l2}
 export ALLOFLOW_LITE_PH_ALPHA=${ALLOFLOW_LITE_PH_ALPHA:-0.3}
-python scripts/run_phase0_autoeval.py ${CPU_FLAG} ${LOCAL_FLAG} "${TARGETS_FLAG[@]}" \
+python scripts/run_phase0_autoeval.py ${CPU_FLAG} ${LOCAL_FLAG} "${TARGETS_FLAG[@]}" "${TARGETS_FILE_FLAG[@]}" "${AUTOCHAIN_FLAG[@]}" \
   --skip-truth \
   --out test_results/phase0_eval_ph_trained.json \
   --out-aggregate test_results/phase0_eval_ph_trained_only.json \
@@ -181,7 +188,7 @@ if [[ -f "${LGBM_MODEL_PATH}" ]]; then
   export ALLOFLOW_LITE_RANKER=lightgbm
   export ALLOFLOW_LITE_LGBM_PATH="${LGBM_MODEL_PATH}"
   export ALLOFLOW_LITE_GEOM_REDUCER=mode
-  python scripts/run_phase0_autoeval.py ${CPU_FLAG} ${LOCAL_FLAG} "${TARGETS_FLAG[@]}" \
+  python scripts/run_phase0_autoeval.py ${CPU_FLAG} ${LOCAL_FLAG} "${TARGETS_FLAG[@]}" "${TARGETS_FILE_FLAG[@]}" "${AUTOCHAIN_FLAG[@]}" \
     --skip-truth \
     --out test_results/phase0_eval_lgbm.json \
     --out-aggregate test_results/phase0_eval_lgbm_only.json \

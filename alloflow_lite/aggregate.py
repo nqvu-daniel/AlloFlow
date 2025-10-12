@@ -15,7 +15,7 @@ import warnings
 from dataclasses import dataclass, field
 from pathlib import Path
 from statistics import fmean
-from typing import Any, Dict, Iterable, List, Optional, Sequence, Set, Tuple
+from typing import Any, Dict, Iterable, List, Optional, Sequence, Set, Tuple, Union
 
 import numpy as np
 
@@ -132,7 +132,8 @@ def _ph_ripser_pi(
     pixels: Tuple[int, int] = (16, 16),
     spread: float = 0.08,
     maxdim: int = 1,
-) -> Optional[np.ndarray]:
+    return_stats: bool = False,
+) -> Optional[Union[np.ndarray, Tuple[np.ndarray, np.ndarray]]]:
     """Persistent image representation using ripser + persim.
 
     Returns a flattened persistence image concatenating H0..Hmaxdim images.
@@ -214,9 +215,28 @@ def _ph_ripser_pi(
     except Exception:
         return None
     pi = PersImage(pixels=pixels, spread=spread)
+    stats_components: List[float] = []
+
+    def _diagram_stats(diagram: np.ndarray) -> Tuple[float, float, float, float]:
+        if diagram is None or len(diagram) == 0:
+            return (0.0, 0.0, 0.0, 0.0)
+        births = diagram[:, 0]
+        deaths = diagram[:, 1]
+        lifetimes = deaths - births
+        lifetimes = lifetimes[np.isfinite(lifetimes)]
+        if lifetimes.size == 0:
+            return (0.0, 0.0, 0.0, float(len(diagram)))
+        max_lt = float(np.max(lifetimes))
+        mean_lt = float(np.mean(lifetimes))
+        sum_lt = float(np.sum(lifetimes))
+        count = float(lifetimes.size)
+        return (max_lt, mean_lt, sum_lt, count)
+
     images: List[np.ndarray] = []
     for d in range(min(len(dgms), maxdim + 1)):
         dgm = dgms[d]
+        if return_stats:
+            stats_components.extend(_diagram_stats(dgm))
         if dgm is None or len(dgm) == 0:
             images.append(np.zeros((pixels[0] * pixels[1]), dtype=np.float32))
         else:
@@ -227,7 +247,12 @@ def _ph_ripser_pi(
                 images.append(np.zeros((pixels[0] * pixels[1]), dtype=np.float32))
     if not images:
         return None
-    return np.concatenate(images, axis=0).astype(np.float32, copy=False)
+    image = np.concatenate(images, axis=0).astype(np.float32, copy=False)
+    if return_stats:
+        return image, np.asarray(stats_components, dtype=np.float32) if stats_components else np.zeros(
+            (4 * (maxdim + 1),), dtype=np.float32
+        )
+    return image
 
 
 def _member_plm_vector(member: Dict[str, Any]) -> Optional[np.ndarray]:
@@ -290,8 +315,10 @@ def _annotate_lane_features(
     feature_dimensions: Optional[Dict[str, int]],
     geom_reducer: str = "mean",
     geom_mode: str = "augment",
+    total_conformers: int = 1,
 ) -> None:
     members = cluster.get("members", []) or []
+    total_conformers = max(1, int(total_conformers))
 
     plm_vectors = [vec for vec in (_member_plm_vector(m) for m in members) if vec is not None]
     fpocket_vectors = [vec for vec in (_member_fpocket_vector(m) for m in members) if vec is not None]
@@ -303,6 +330,7 @@ def _annotate_lane_features(
     base_label = "mode"
     fp_mean_19 = _mode_stack(fpocket_vectors)
     fp_ph_vec: Optional[np.ndarray] = None
+    ph_stats: Optional[np.ndarray] = None
     # PH normalization and mixing controls
     try:
         ph_norm_mode = (os.environ.get("ALLOFLOW_LITE_PH_NORM", "l2") or "l2").strip().lower()
@@ -312,6 +340,9 @@ def _annotate_lane_features(
         ph_alpha = float(os.environ.get("ALLOFLOW_LITE_PH_ALPHA") or 0.3)
     except Exception:
         ph_alpha = 0.3
+    conformers_present = {m.get("conformer_id") for m in members if m.get("conformer_id") is not None}
+    vote_fraction_est = float(len(conformers_present)) / float(total_conformers)
+
     if gr in {"mode", "vote", "vote_mode"}:
         # Unweighted mode voting per feature; uses median fallback
         fp_ph_vec = None
@@ -344,14 +375,48 @@ def _annotate_lane_features(
             pairs = pairs[:topk]
         selected = [v for _, v in pairs]
         if len(selected) >= min_members:
-            fp_ph_vec = _ph_ripser_pi(selected)
+            ph_result = _ph_ripser_pi(selected, return_stats=True)
+            if isinstance(ph_result, tuple):
+                fp_ph_vec, ph_stats = ph_result
+            else:
+                fp_ph_vec = ph_result
+                ph_stats = None
         else:
             fp_ph_vec = None
+            ph_stats = None
         # Force MODE as base for PH path (mean deprecated)
         base_label = "mode_w" if gr in {"mode_w", "vote_w", "weighted_mode"} else "mode"
     else:
         # Treat unknown/mean as mode
         base_label = "mode"
+        ph_stats = None
+
+    try:
+        ph_persist_thresh = float(os.environ.get("ALLOFLOW_LITE_PH_PERSIST_MIN", "0.25"))
+    except Exception:
+        ph_persist_thresh = 0.25
+    try:
+        ph_norm_thresh = float(os.environ.get("ALLOFLOW_LITE_PH_MIN_NORM", "0.05"))
+    except Exception:
+        ph_norm_thresh = 0.05
+
+    ph_norm_value = None
+    if isinstance(fp_ph_vec, np.ndarray):
+        try:
+            ph_norm_value = float(np.linalg.norm(fp_ph_vec))
+        except Exception:
+            ph_norm_value = None
+
+    ph_enabled = True
+    if fp_ph_vec is not None:
+        if vote_fraction_est < ph_persist_thresh:
+            fp_ph_vec = None
+            ph_enabled = False
+        elif ph_norm_value is not None and ph_norm_value < ph_norm_thresh:
+            fp_ph_vec = None
+            ph_enabled = False
+    else:
+        ph_enabled = False
 
     # Compose geom_vec according to mode
     # Always preserve fpocket chemistry/biology by augmenting with PH (never replace)
@@ -431,8 +496,16 @@ def _annotate_lane_features(
     lanes_meta = cluster.setdefault("lanes", {})
     lanes_meta.setdefault("plm", {"model": "ProtBERT", "pooling": "mean"})
     geom_meta = lanes_meta.setdefault("geom", {"source": "fpocket", "reducer": reducer_used, "mode": mode})
+    geom_meta.setdefault("ph_enabled", bool(ph_enabled))
+    geom_meta.setdefault("vote_fraction_est", float(vote_fraction_est))
+    if ph_norm_value is not None:
+        geom_meta.setdefault("ph_norm_value", float(ph_norm_value))
+    if ph_stats is not None:
+        try:
+            geom_meta.setdefault("ph_stats", np.asarray(ph_stats, dtype=float).tolist())
+        except Exception:
+            geom_meta.setdefault("ph_stats", ph_stats if isinstance(ph_stats, list) else None)
     if fp_ph_vec is not None:
-        # Record PH settings for reproducibility
         try:
             geom_meta.setdefault("ph_norm", ph_norm_mode)
             geom_meta.setdefault("ph_alpha", float(ph_alpha))
@@ -646,6 +719,7 @@ def cluster_pockets(
             feature_dimensions=feature_dimensions,
             geom_reducer=geom_reducer,
             geom_mode=geom_mode,
+            total_conformers=len(pockets_by_conformer),
         )
 
     conf_count = max(1, len(pockets_by_conformer))

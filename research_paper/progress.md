@@ -21,6 +21,13 @@
 - Rationale: Matches Zheng 2021/2023 recommendations (lowest 30 modes suffice), maximizes coverage (one + and one − per mode), and preserves reproducibility. Per‑chain ensembles remove cross‑chain coupling in multi‑chain entries.
 - Files touched: `alloflow_lite/anm.py` (defaults to 30×±, chain‑scoped selection; enumerative schedule), `alloflow_lite/poc.py` (pass chain_id; cache key includes chain).
 - Notes:
-  - “MCPS” diagnostics (mode collectivity/participation) remain optional; selection still follows the lowest‑frequency ordering per ANM, as per literature. We can add a diagnostics log later if needed without affecting the sampling schedule or results.
+ - “MCPS” diagnostics (mode collectivity/participation) remain optional; selection still follows the lowest‑frequency ordering per ANM, as per literature. We can add a diagnostics log later if needed without affecting the sampling schedule or results.
   - Defaults honor the Phase‑0 scope. No vendor code changes; DeepAllo interaction unchanged.
 
+2025‑10‑12 — Phase‑1 “Topo & Generalisation” kick-off
+- Change/Result: Locked the documentation and plan for the Phase‑1 SOTA push (topology on real pocket geometry, calibrated rankers, diagnostics) and recorded train/test benchmark baselines for vendor vs Lite heads.
+- Evidence: `research_paper/progress_core.md` entries dated 2025‑10‑12; `test_results/phase0_eval_*test*.json`.
+
+2025‑10‑12 — Research plan note
+- Change/Result: Documented literature supporting compact ANM ensembles (Greener & Sternberg 2015; Yao et al. 2016; Zheng 2020/2023) and PH gating (Cohen-Steiner et al. 2007; Fasy et al. 2014; Bubenik 2015). Planned experiments include ensemble sweeps, PH gating calibration, coordinate-based PH ablations, and cross-target ranker validation.
+- Evidence: `research_paper/progress_core.md` (2025‑10‑12 entries), README/docs updates, cited DOIs.

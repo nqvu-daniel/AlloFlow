@@ -1,6 +1,6 @@
 # METHODS — Lite (What to Implement)
 
-Status: Lite (NMA) in development; Full is a hypothesis (unpinned)
+Status: Lite (NMA) entering Phase‑1 “Topo & Generalisation”; Full remains a hypothesis (unpinned).
 
 **Tier context:**
 
@@ -17,8 +17,9 @@ Status: Lite (NMA) in development; Full is a hypothesis (unpinned)
 - JSON artifact layout plus evaluation helper (`python -m alloflow_lite.eval`) for top-k/Jaccard metrics against curated residue sets.
 - Batch orchestration script (`scripts/run_phase0_benchmark.py`) to compare vendor vs. PoC predictions on multiple targets.
 
-**Lite deltas (in progress):**
-- Persistent homology / PRS feature extraction and aggregation across clusters.
-- Retrained AutoML head aligned to DeepAllo, using multi‑conformer geometric lane (and optional calibration).
-- Dataset manifests, remote-homology splits, and benchmark scripts for ASD/CryptoBench-scale evaluation.
-- Reliability plots, ablations, pocket evolution visuals, and documentation updates contingent on real evaluation runs.
+**Phase‑1 objectives (SOTA push):**
+- Upgrade the geometric lane with topology on actual 3‑D pocket geometry (alpha/VR complexes, multi-scale PH) and expose interpretable statistics (lifetimes, Betti curves, PH variance). Current implementation gates PH by persistence/energy and logs `ph_stats`; next steps add coordinate-derived topology.
+- Retrain and calibrate AutoML heads with stratified cross-target validation (train vs DeepAllo test set), plus optional LambdaRank ensembles. Training/eval now use the vendor MTL manifests (`data/deepallo_train_ids_chains.txt`, `data/deepallo_test_ids_chains.txt`) with `--no-auto-chain` to keep one chain per PDB.
+- Extend diagnostics: per-cluster conformer contributions, PH gating signals, failure-mode dashboards, and richer evaluation exports.
+- Establish reproducible manifests (train/val/test, remote-homology splits) and external benchmarks beyond DeepAllo.
+- Document every experiment in `research_paper/progress_core.md` and keep scripts authoritative for automation.
