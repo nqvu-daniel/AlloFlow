@@ -43,6 +43,7 @@ def run_poc(
     include_original: bool = True,
     device: Optional[str] = None,
     local_files_only: bool = False,
+    jobs: Optional[int] = None,
 ) -> Path:
     """Run Phase-0 PoC: ANM → DeepAllo per conformer → majority-vote aggregation.
 
@@ -56,7 +57,8 @@ def run_poc(
     out_root.mkdir(parents=True, exist_ok=True)
 
     # 1) Generate or reuse conformers via ANM, with a shared per‑PDB cache.
-    anm_cfg = ANMConfig(n_conformers=n_conformers, seed=seed)
+    # Use per-chain ANM selection to keep ensembles aligned to the evaluation chain.
+    anm_cfg = ANMConfig(n_conformers=n_conformers, seed=seed, chain_id=chain_id)
     from pathlib import PurePath
     import hashlib
     import os
@@ -72,7 +74,7 @@ def run_poc(
 
         key = (
             f"n{cfg.n_conformers}_m{cfg.n_modes}_r{cfg.rmsd_min}-{cfg.rmsd_target}-{cfg.rmsd_max}"
-            f"_sel{cfg.selection}_cut{cfg.cutoff}_g{cfg.gamma}_seed{cfg.seed}"
+            f"_sel{cfg.selection}_chain{cfg.chain_id or 'ALL'}_cut{cfg.cutoff}_g{cfg.gamma}_seed{cfg.seed}"
         )
         cfg_hash = hashlib.sha1(key.encode("utf-8")).hexdigest()[:10]
         pdb_id = PurePath(pdb).stem
@@ -129,17 +131,81 @@ def run_poc(
     results_by_conf: Dict[str, dict] = {}
     per_conf_meta: Dict[str, dict] = {}
     failures: Dict[str, str] = {}
-    for pdb in conformer_paths:
-        conf_id = pdb.stem
+
+    # Determine worker count (default serial for PoC; opt-in parallelism)
+    import os as _os
+    # Decide worker count
+    auto_pick = False
+    if jobs is None:
         try:
-            result = predict_all_pockets(str(pdb), chain_id, cfg=deepallo_cfg)
-            results_by_conf[conf_id] = result
-            per_conf_meta[conf_id] = result.get("meta", {})
-            _write_json(res_dir / f"{conf_id}.json", result)
-        except Exception as e:
-            failures[conf_id] = str(e)
-            # Write a small error stub for traceability
-            _write_json(res_dir / f"{conf_id}.error.json", {"error": str(e)})
+            env_jobs = int(_os.environ.get("ALLOFLOW_LITE_JOBS", "0") or "0")
+        except Exception:
+            env_jobs = 0
+        if env_jobs > 0:
+            jobs = env_jobs
+        else:
+            auto_pick = True
+    elif isinstance(jobs, int) and jobs <= 0:
+        auto_pick = True
+
+    if auto_pick:
+        try:
+            cpu_count = int(_os.cpu_count() or 2)
+        except Exception:
+            cpu_count = 2
+        # Conservative default on laptops: half the CPUs, cap at 6
+        # and never exceed the number of conformers
+        tentative = max(1, min(6, cpu_count // 2))
+        jobs = max(1, min(tentative, len(conformer_paths)))
+
+    def _predict_one(pdb_file: Path) -> tuple[str, Optional[dict], Optional[str]]:
+        cid = pdb_file.stem
+        try:
+            out = predict_all_pockets(str(pdb_file), chain_id, cfg=deepallo_cfg)
+            return cid, out, None
+        except Exception as ex:  # pragma: no cover - runtime
+            return cid, None, str(ex)
+
+    if jobs <= 1:
+        for pdb in conformer_paths:
+            conf_id, result, err = _predict_one(pdb)
+            if result is not None:
+                results_by_conf[conf_id] = result
+                per_conf_meta[conf_id] = result.get("meta", {})
+                _write_json(res_dir / f"{conf_id}.json", result)
+            else:
+                failures[conf_id] = err or "unknown error"
+                _write_json(res_dir / f"{conf_id}.error.json", {"error": failures[conf_id]})
+    else:
+        # Prewarm model/asset cache with a single sequential call to avoid races
+        if conformer_paths:
+            first = conformer_paths[0]
+            conf_id, result, err = _predict_one(first)
+            if result is not None:
+                results_by_conf[conf_id] = result
+                per_conf_meta[conf_id] = result.get("meta", {})
+                _write_json(res_dir / f"{conf_id}.json", result)
+            else:
+                failures[conf_id] = err or "unknown error"
+                _write_json(res_dir / f"{conf_id}.error.json", {"error": failures[conf_id]})
+
+        # Submit remaining conformers to a thread pool (fpocket CLI is external/CPU)
+        from concurrent.futures import ThreadPoolExecutor, as_completed
+
+        todo = conformer_paths[1:] if len(conformer_paths) > 1 else []
+        if todo:
+            max_workers = max(1, int(jobs or 1))
+            with ThreadPoolExecutor(max_workers=max_workers) as ex:
+                futs = {ex.submit(_predict_one, p): p for p in todo}
+                for fut in as_completed(futs):
+                    conf_id, result, err = fut.result()
+                    if result is not None:
+                        results_by_conf[conf_id] = result
+                        per_conf_meta[conf_id] = result.get("meta", {})
+                        _write_json(res_dir / f"{conf_id}.json", result)
+                    else:
+                        failures[conf_id] = err or "unknown error"
+                        _write_json(res_dir / f"{conf_id}.error.json", {"error": failures[conf_id]})
 
     if not results_by_conf:
         raise RuntimeError("All conformers failed during DeepAllo prediction; see *.error.json files for details.")
@@ -223,6 +289,7 @@ def run_poc(
             "center_distance_threshold": center_threshold,
             "device": device or "auto",
             "local_files_only": local_files_only,
+            "parallel_workers": int(jobs or 1),
             "per_conformer_meta": per_conf_meta,
             "automl_dir": pocket_collection.automl_dir,
             "lane_feature_dims": pocket_collection.feature_dimensions,
@@ -253,6 +320,15 @@ def main(argv: Optional[List[str]] = None) -> int:
     p.add_argument("--no-original", action="store_true", help="Do not include the original structure")
     p.add_argument("--cpu", action="store_true", help="Force CPU for DeepAllo")
     p.add_argument("--local", action="store_true", help="Require local HF files only (no download)")
+    p.add_argument(
+        "--jobs",
+        type=int,
+        default=None,
+        help=(
+            "Parallel fpocket workers across conformers (default: auto; "
+            "set ALLOFLOW_LITE_JOBS or pass an integer; 0 means auto)"
+        ),
+    )
     args = p.parse_args(argv)
 
     try:
@@ -267,6 +343,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             include_original=(not args.no_original),
             device=("cpu" if args.cpu else None),
             local_files_only=args.local,
+            jobs=args.jobs,
         )
         print(str(agg_path))
         return 0

@@ -132,6 +132,10 @@ Handy flags:
 - `--local` requires cached HF artefacts and refuses network fetches.
 - `--center` adds centroid distance gating in Å.
 - `--no-original` removes the base structure from the conformer ensemble.
+- `--jobs N` parallelises per‑conformer fpocket runs. If omitted or set to 0,
+  we auto‑pick based on CPU count and ensemble size (roughly half the CPUs,
+  capped, and never exceeding the number of conformers). You can also set
+  `ALLOFLOW_LITE_JOBS=N`. Start with 2–4 on laptops to avoid oversubscription.
 
 ## 4. AutoML Head Retraining (DeepAllo-aligned)
 

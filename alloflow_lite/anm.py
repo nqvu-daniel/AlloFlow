@@ -1,23 +1,30 @@
 """AlloFlow-Lite (NMA) — ANM conformer generation.
 
-Lightweight ProDy-based ANM sampling to create small ensembles of conformers
-for downstream pocket detection and aggregation. Keeps sampling deterministic
-by seed and avoids modifying the input structure.
+Lightweight ProDy-based ANM sampling to create ensembles of conformers for
+downstream pocket detection and aggregation. Defaults follow literature
+guidance for cryptic/allosteric pocket discovery: sample along the lowest
+30 normal modes with ± displacements (~60 conformers total) as suggested by
+Zheng, Proteins (2021; doi:10.1002/prot.26027) and J. Chem. Phys. (2023; doi:10.1063/5.0141630).
+
+Keeps sampling deterministic by seed and avoids modifying the input structure.
 """
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterable, List, Optional
+from typing import Iterable, List, Optional, Tuple
 
 
 @dataclass
 class ANMConfig:
-    n_conformers: int = 8
-    n_modes: int = 6  # non-trivial modes to sample (skipping rigid/zero)
+    # Literature-backed defaults: 30 lowest modes, ± per mode → ~60 conformers.
+    # See: 10.1002/prot.26027 (2021); 10.1063/5.0141630 (2023).
+    n_conformers: int = 60
+    n_modes: int = 30  # non-trivial modes to sample (skipping rigid/zero)
     rmsd_target: float = 1.0  # Å, approximate per-conformer backbone RMSD
     rmsd_min: float = 0.6
     rmsd_max: float = 1.5
-    selection: str = "name CA"  # atom selection for ANM
+    selection: str = "name CA"  # atom selection for ANM (overridden by chain_id)
+    chain_id: Optional[str] = None  # if set, restrict ANM to this chain (e.g., 'A')
     cutoff: float = 15.0
     gamma: float = 1.0
     seed: int = 0
@@ -75,17 +82,32 @@ def generate_conformers(
 
     structure = parsePDB(pdb_path)
     seqres_lines = _extract_seqres(Path(pdb_path))
-    sel = structure.select(cfg.selection)
+    # Restrict the ANM to the working chain when requested (per-chain ensembles)
+    sel_str = cfg.selection
+    if cfg.chain_id:
+        sel_str = f"chain {cfg.chain_id} and ({cfg.selection})"
+    sel = structure.select(sel_str)
     if sel is None or sel.numAtoms() < 10:
-        raise RuntimeError("Selection too small for ANM (selection='name CA').")
+        raise RuntimeError("Selection too small for ANM (check chain/selection criteria).")
 
     anm = ANM("AlloFlowLite-ANM")
     anm.buildHessian(sel, cutoff=cfg.cutoff, gamma=cfg.gamma)
-    anm.calcModes(cfg.n_modes + 6)  # add extra to skip rigid-body modes
+    # Request enough modes to include 6 rigid-body + desired non-trivial modes
+    anm.calcModes(cfg.n_modes + 6)
 
-    # Determine the first non-trivial mode index (skip 6 rigid-body modes)
+    # First non-trivial mode index (skip 6 rigid-body modes)
     mode_offset = 6
     modes = [anm[i] for i in range(mode_offset, mode_offset + cfg.n_modes)]
+    # Enumerative ± schedule across the first n_modes (Zheng 2021/2023)
+    # If n_conformers < 2*n_modes, cover a prefix of modes; if greater, cycle.
+    schedule: List[Tuple[int, float]] = []  # (mode_idx_in_list, sign)
+    base = [(j, +1.0) for j in range(len(modes))] + [(j, -1.0) for j in range(len(modes))]
+    if cfg.n_conformers <= len(base):
+        schedule = base[: cfg.n_conformers]
+    else:
+        import math as _math
+        reps = int(_math.ceil(cfg.n_conformers / float(len(base)))) if len(base) else 0
+        schedule = (base * max(1, reps))[: cfg.n_conformers]
 
     rng = np.random.default_rng(cfg.seed)
     written: List[Path] = []
@@ -94,9 +116,9 @@ def generate_conformers(
     ref_coords = sel.getCoords().copy()
 
     for i in range(cfg.n_conformers):
-        # Select a mode (cycle) and a sign; sample amplitude towards target RMSD
-        mode = modes[i % len(modes)]
-        sign = -1.0 if (i % 2) else 1.0
+        # Select mode/sign from the enumerative schedule
+        j, sign = schedule[i]
+        mode = modes[j]
 
         # Try a few times to avoid zero‑RMSD and keep within [rmsd_min, rmsd_max]
         attempt = 0
@@ -110,7 +132,7 @@ def generate_conformers(
 
             if rmsd <= 1e-8:
                 # Degenerate displacement for this mode/selection; try next mode
-                mode = modes[(i + attempt + 1) % len(modes)]
+                mode = modes[(j + attempt + 1) % len(modes)]
                 attempt += 1
                 continue
 
@@ -127,7 +149,8 @@ def generate_conformers(
         # Write a copy of the full structure with deformed selection only
         # Map selection coordinates back into the full structure
         full = structure.copy()
-        full_sel = full.select(cfg.selection)
+        # Map back using the same selection string used to build the ANM
+        full_sel = full.select(sel_str)
         if full_sel is None:
             raise RuntimeError("Unexpected selection failure on full structure.")
         full_sel.setCoords(deformed.getCoords())
