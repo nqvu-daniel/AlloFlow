@@ -339,9 +339,22 @@ def ensure_truth_files(
         rows = [row for row in table if row[4].upper() == pdb_id.upper()]
         if not rows:
             return []
-        residue_field = rows[0][-1]
-        chunks = residue_field.split(";")
-        return _extract_truth(chunks, chain)
+        truth_sites: List[Dict[str, Iterable[str]]] = []
+        for entry in rows:
+            residue_field = entry[-1]
+            chunks = residue_field.split(";")
+            truth_sites.extend(_extract_truth(chunks, chain))
+        if not truth_sites:
+            return []
+        unique_sites: list[Dict[str, Iterable[str]]] = []
+        seen: set[tuple[str, ...]] = set()
+        for site in truth_sites:
+            residues = tuple(site.get("residue_indices", ()))
+            if not residues or residues in seen:
+                continue
+            seen.add(residues)
+            unique_sites.append(site)
+        return unique_sites
 
     written: Dict[str, Path] = {}
 
