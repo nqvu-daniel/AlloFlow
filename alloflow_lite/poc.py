@@ -1,8 +1,9 @@
 """AlloFlow-Lite (NMA) — Phase‑0 PoC orchestrator.
 
-Generates ANM conformers, runs the DeepAllo baseline per conformer via the
-wrapper, aggregates pockets across conformers, and writes JSON artifacts.
-Designed for reproducible, small-scope validation; no vendor code changes.
+Generates ANM conformers, runs fpocket (geometry-only) per conformer via the
+vendor DeepAllo wrapper with PLM/proba disabled, aggregates pockets across
+conformers, then computes the PLM lane once on the original sequence for the
+final clusters before scoring. No vendor code is modified.
 """
 
 from __future__ import annotations
@@ -45,7 +46,7 @@ def run_poc(
     local_files_only: bool = False,
     jobs: Optional[int] = None,
 ) -> Path:
-    """Run Phase-0 PoC: ANM → DeepAllo per conformer → majority-vote aggregation.
+    """Run Phase-0 PoC: ANM → fpocket per conformer (geometry-only) → aggregation.
 
     Returns path to the aggregated JSON file.
     """
@@ -57,8 +58,13 @@ def run_poc(
     out_root.mkdir(parents=True, exist_ok=True)
 
     # 1) Generate or reuse conformers via ANM, with a shared per‑PDB cache.
-    # Use per-chain ANM selection to keep ensembles aligned to the evaluation chain.
-    anm_cfg = ANMConfig(n_conformers=n_conformers, seed=seed, chain_id=chain_id)
+    # Default to global-structure ANM (no chain restriction) to mirror vendor
+    # semantics (DeepAllo does not alter coordinates per-chain). Allow opting
+    # into per-chain ANM via ALLOFLOW_LITE_ANM_SCOPE=chain.
+    import os as _os_scope
+    scope = (_os_scope.environ.get("ALLOFLOW_LITE_ANM_SCOPE", "global") or "global").strip().lower()
+    anm_chain = chain_id if scope in {"chain", "per_chain", "per-chain"} else None
+    anm_cfg = ANMConfig(n_conformers=n_conformers, seed=seed, chain_id=anm_chain)
     from pathlib import PurePath
     import hashlib
     import os
@@ -118,7 +124,7 @@ def run_poc(
     except Exception:
         pass
 
-    # 2) DeepAllo per conformer
+    # 2) Geometry lane per conformer (fpocket only via vendor wrapper)
     orig_id = Path(pdb_path).stem
     deepallo_cfg = PredictConfig(
         chain_id=chain_id,
@@ -231,48 +237,102 @@ def run_poc(
         feature_dimensions=pocket_collection.feature_dimensions,
         geom_reducer=geom_reducer,
     )
-    # 3b) Add sequence PLM once per cluster (sequence-only lane)
+    # 3b) Add sequence PLM once per chain; pool to clusters by policy (member_mean|union)
     plm_stats: Optional[dict] = None
-    residue_sets = [c.get("residue_union", []) for c in clusters]
+    pool_mode = (os.environ.get("ALLOFLOW_LITE_PLM_POOL", "member_mean") or "member_mean").strip().lower()
+    weight_mode = (os.environ.get("ALLOFLOW_LITE_PLM_POOL_WEIGHTS", "uniform") or "uniform").strip().lower()
+
     try:
-        plm_vecs = compute_plm_for_residue_sets(
-            pdb_path,
-            chain_id,
-            residue_sets,
-            cfg=PredictConfig(chain_id=chain_id, device=device, local_files_only=local_files_only, mapping_pdb_id=orig_id),
-        )
+        if pool_mode in {"union", "cluster_union"}:
+            residue_sets = [c.get("residue_union", []) for c in clusters]
+            plm_vecs = compute_plm_for_residue_sets(
+                pdb_path,
+                chain_id,
+                residue_sets,
+                cfg=PredictConfig(chain_id=chain_id, device=device, local_files_only=local_files_only, mapping_pdb_id=orig_id),
+            )
+            # assign directly
+            for cl, plm in zip(clusters, plm_vecs):
+                if plm:
+                    cl["plm_vec"] = plm
+        else:
+            # member_mean: compute per-member pocket PLM, then (weighted) mean per cluster
+            member_sets: List[List[str]] = []
+            member_index_ranges: List[tuple[int, int]] = []
+            for cl in clusters:
+                start = len(member_sets)
+                for m in cl.get("members", []):
+                    rs = m.get("residue_indices") or []
+                    if rs:
+                        member_sets.append(rs)
+                end = len(member_sets)
+                member_index_ranges.append((start, end))
+
+            member_plms: List[List[float]] = []
+            if member_sets:
+                member_plms = compute_plm_for_residue_sets(
+                    pdb_path,
+                    chain_id,
+                    member_sets,
+                    cfg=PredictConfig(chain_id=chain_id, device=device, local_files_only=local_files_only, mapping_pdb_id=orig_id),
+                )
+            # reduce to clusters
+            import numpy as _np  # type: ignore
+            for cl, (start, end) in zip(clusters, member_index_ranges):
+                vecs = [v for v in member_plms[start:end] if v]
+                if not vecs:
+                    continue
+                W = _np.ones((len(vecs),), dtype=_np.float32)
+                if weight_mode in {"fpocket_score", "fpocket"}:
+                    # extract fpocket score per matching member
+                    w_list: List[float] = []
+                    mi = 0
+                    for m in cl.get("members", [])[: (end - start)]:
+                        feats = m.get("fpocket") or {}
+                        try:
+                            w_list.append(float(feats.get("score", 1.0)))
+                        except Exception:
+                            w_list.append(1.0)
+                        mi += 1
+                    if w_list and len(w_list) == len(vecs):
+                        W = _np.asarray(w_list, dtype=_np.float32)
+                # normalize weights
+                if W.sum() > 0:
+                    W = W / W.sum()
+                arr = _np.asarray(vecs, dtype=_np.float32)
+                pooled = (W.reshape(-1, 1) * arr).sum(axis=0)
+                cl["plm_vec"] = pooled.astype(float).tolist()
+
+        # Fuse PLM with geom for each cluster
+        for cl in clusters:
+            plm = cl.get("plm_vec")
+            if not plm:
+                continue
+            geom = cl.get("geom_vec")
+            if geom is not None:
+                import numpy as np  # type: ignore
+                fused = np.concatenate((np.asarray(plm, dtype=float), np.asarray(geom, dtype=float))).astype(float).tolist()
+                cl["fused_vec"] = fused
+                cl["automl_features"] = fused  # legacy alias
+            dims = cl.setdefault("lane_feature_dims", {})
+            dims["plm_dim"] = dims.get("plm_dim", len(plm))
+            if cl.get("fused_vec") is not None:
+                dims["fused_dim"] = dims.get("fused_dim", len(cl["fused_vec"]))
+
+        # Summarize PLM coverage
+        try:
+            n_total = len(clusters)
+            n_plm = sum(1 for c in clusters if c.get("plm_vec"))
+            n_fused = sum(1 for c in clusters if c.get("fused_vec") is not None)
+            plm_stats = {"clusters_total": n_total, "plm_computed": n_plm, "clusters_with_fused_vec": n_fused, "pool_mode": pool_mode, "weight_mode": weight_mode}
+        except Exception:
+            plm_stats = None
     except Exception as e:
-        # Strict research mode: log and stop — do not proceed without PLM
         warnings.warn(
             f"PLM computation failed: {e!r}. Aborting to preserve scientific integrity.",
             RuntimeWarning,
         )
         raise
-
-    for cl, plm in zip(clusters, plm_vecs):
-        if plm:
-            cl["plm_vec"] = plm
-            # If we already have an aggregated geometric vector, fuse it
-            geom = cl.get("geom_vec")
-            if geom is not None:
-                import numpy as np  # type: ignore
-
-                fused = np.concatenate((np.asarray(plm, dtype=float), np.asarray(geom, dtype=float))).astype(float).tolist()
-                cl["fused_vec"] = fused
-                cl["automl_features"] = fused  # legacy alias
-            # Update lane dims if present
-            dims = cl.setdefault("lane_feature_dims", {})
-            dims["plm_dim"] = dims.get("plm_dim", len(plm))
-            if cl.get("fused_vec") is not None:
-                dims["fused_dim"] = dims.get("fused_dim", len(cl["fused_vec"]))
-    # Summarize PLM fusion coverage
-    try:
-        n_total = len(clusters)
-        n_plm = sum(1 for v in plm_vecs if v)
-        n_fused = sum(1 for c in clusters if c.get("fused_vec") is not None)
-        plm_stats = {"clusters_total": n_total, "plm_computed": n_plm, "clusters_with_fused_vec": n_fused}
-    except Exception:
-        plm_stats = None
 
     clusters_ranked = rank_clusters(clusters)
 

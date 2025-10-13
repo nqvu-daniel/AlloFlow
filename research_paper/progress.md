@@ -31,3 +31,16 @@
 2025‑10‑12 — Research plan note
 - Change/Result: Documented literature supporting compact ANM ensembles (Greener & Sternberg 2015; Yao et al. 2016; Zheng 2020/2023) and PH gating (Cohen-Steiner et al. 2007; Fasy et al. 2014; Bubenik 2015). Planned experiments include ensemble sweeps, PH gating calibration, coordinate-based PH ablations, and cross-target ranker validation.
 - Evidence: `research_paper/progress_core.md` (2025‑10‑12 entries), README/docs updates, cited DOIs.
+
+2025‑10‑13 — Tooling cleanup & automation refactor
+- Change/Result: Split the 900+ line `scripts/run_phase0_autoeval.py` into modular helpers under `alloflow_lite/automation/` (targets, truths, reports, phase0) and replaced the CLI shim with a 250-line wrapper. Removed `scripts/__pycache__`.
+- Evidence: `alloflow_lite/automation/{__init__,targets,truths,reports,phase0}.py`; `scripts/run_phase0_autoeval.py`; `git status`.
+- Impact: Reuseable automation utilities for manifests, ASD truth handling, benchmarking, and reporting; easier to maintain and test. CLI arguments unchanged for existing Phase-0 runs.
+- 2025‑10‑13 — ANM scope change (global structure by default)
+- Change/Result: Switched ANM sampling to operate on the full structure by default (no per‑chain restriction) to mirror DeepAllo’s global geometry semantics; fpocket still filters pockets by target chain (`-k <chain>`), and PLM remains sequence‑only. Per‑chain ANM remains available via `ALLOFLOW_LITE_ANM_SCOPE=chain`.
+- Files: `alloflow_lite/poc.py` (scope env; default global), `alloflow_lite/anm.py` (selection unchanged; chain filter no longer passed by default).
+
+2025‑10‑13 — Vendor‑aligned preprocessing (JSON)
+- Change/Result: Added `scripts/run_vendor_preprocess.py` to replicate DeepAllo’s 1–4 preprocessing (single‑chain modulator, resolution≤3Å, ligand–pocket distance≤10Å, greedy identity≤0.25, nearest/≥9‑atom labeling) but writing JSON instead of pickles to avoid dependency lock‑in.
+- Outputs: `data/vendor_prep/{pdb_info.json,pdb_distance.json,pdb_diverse.json,featurized/<PDB>.json}`.
+- Rationale: Parity with peer‑reviewed preprocessing while keeping artifacts portable; enables apples‑to‑apples comparisons and reduces drift from ad‑hoc scripts.

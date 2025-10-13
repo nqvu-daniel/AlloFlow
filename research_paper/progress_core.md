@@ -199,15 +199,29 @@ Historical Core Entries
 
 2025‑10‑08 — [Milestone] Gate‑0 cleared by Mode Trained
 - Change/Result: Mode Trained passes Phase‑0 Gate with substantial margin — 90% top‑1 and top‑3 accuracy, +30% relative improvement over DeepAllo baseline (60%→90% top‑1), consistent performance across both metrics, Jaccard improvement +0.023 (0.474→0.497).
-- Evidence: test_results-2/phase0_eval_mode_trained.json; summary shows aggregate_mean top1_hit=0.9, top3_hit=0.9, best_jaccard=0.497 vs baseline_mean top1_hit=0.6, top3_hit=0.7, best_jaccard=0.474.
-- Impact: Validates ensemble aggregation hypothesis — conformer voting (mode) with AutoML retraining successfully improves allosteric site ranking over single-structure baseline. Mode features (simple, interpretable, direct voting counts) prove superior to PH features for this task.
-- Next: Lock Mode Trained as Phase‑0 winner; document in methods; proceed to Phase‑1 architecture design with Mode Trained aggregation as foundation.
+    - Evidence: test_results-2/phase0_eval_mode_trained.json; summary shows aggregate_mean top1_hit=0.9, top3_hit=0.9, best_jaccard=0.497 vs baseline_mean top1_hit=0.6, top3_hit=0.7, best_jaccard=0.474.
+    - Impact: Validates ensemble aggregation hypothesis — conformer voting (mode) with AutoML retraining successfully improves allosteric site ranking over single-structure baseline. Mode features (simple, interpretable, direct voting counts) prove superior to PH features for this task.
+    - Next: Lock Mode Trained as Phase‑0 winner; document in methods; proceed to Phase‑1 architecture design with Mode Trained aggregation as foundation.
+
+2025‑10‑13 — [Design] PLM pooling moved to member_mean (with weights)
+- Change/Result: Cluster PLM now defaults to the mean of member pocket PLMs computed from a single ProtBERT pass (sequence‑only). Weighted averaging by fpocket `score` is supported via `ALLOFLOW_LITE_PLM_POOL_WEIGHTS=fpocket_score`. Union pooling remains as an ablation.
+- Implementation: alloflow_lite/poc.py (pooling logic, env toggles), alloflow_lite/aggregate.py (retain `residue_indices` per member), alloflow_lite/deepallo_api.py (single ProtBERT pass; mean‑pool per residue set).
+- Rationale:
+  - Vendor parity: DeepAllo learns on per‑pocket fused vectors; averaging pocket PLMs across a cluster preserves that granularity and avoids biasing toward larger unions.
+  - Robustness: Mean pooling dampens the influence of marginal/noisy pockets across conformers; optional fpocket‑score weighting emphasizes higher‑quality members.
+  - Efficiency: Still one ProtBERT embedding per chain; conformers only change which pockets contribute to clusters.
+- Conformer interpretation: Conformers expand/prune member pockets; cluster PLM is the (weighted) average over member pocket PLMs. Persistence/vote features separately capture conformer support signals.
+- Next: A/B `member_mean` vs `union` (and `uniform` vs `fpocket_score` weights) on DeepAllo test cohort; report top‑k, best‑Jaccard, and vendor‑style confusion metrics.
 
 2025‑10‑08 — [Tooling] Improved AutoML training controls for small datasets
 - Change/Result: Enhanced scripts/train_automl_head.py with overfitting prevention and GPU support. Added arguments: --num-bag-folds (default 5-fold CV vs simple holdout), --exclude-nn (exclude neural nets on <500 samples), --num-gpus (GPU acceleration), --preset (quality level), --num-stack-levels (stacking depth control).
 - Evidence: scripts/train_automl_head.py:68-72 (new arguments), scripts/train_automl_head.py:124-165 (CUDA detection, fit configuration); CLAUDE.md:141-170 (usage documentation).
 - Rationale: Previous minimal configuration used simple 80/20 holdout with no controls, enabling NeuralNetTorch to memorize 51-sample validation fold (perfect 1.0 ROC-AUC → 40% test). New defaults use 5-fold CV bagging for robust validation estimates on 254-sample datasets. --exclude-nn option prevents neural net overfitting when positives <20. GPU support addresses "gpus=0" in all training logs despite CUDA availability.
 - Impact: Training now defaults to robust cross-validation; users can opt into GPU or exclude overfit-prone models. Recommended: --num-bag-folds 5 --exclude-nn for Phase-0 scale; --num-gpus 1 --preset best when scaling to larger datasets.
+
+- Change/Result: Locked the default success threshold to Jaccard ≥0.4 across Lite automation, AutoML labeling, and evaluation so we mirror DeepAllo’s published metric. Added vendor-style confusion metrics (precision/recall/F1/accuracy/specificity/ROC-AUC) for both Lite aggregates and the DeepAllo baseline so Phase‑0 reports speak the same language as the peer-reviewed paper.
+- Evidence: alloflow_lite/eval.py:138 (default), alloflow_lite/poc.py:313 (clustering parameter), scripts/run_phase0_autoeval.py:63 (CLI default); new confusion metrics pipeline lives in alloflow_lite/automation/metrics.py with wiring in scripts/run_phase0_autoeval.py. Vendor `utils/evaluation.py` is loaded dynamically so we reuse their formulas.
+- Rationale: ASD annotations mark a hit when ≥40 % of the annotated residues overlap a predicted pocket (per AlloBench protocol). Deviating would inflate/deflate our hit rates relative to the vendor baseline and the literature benchmarks that DeepAllo targets. Reporting the same confusion-matrix metrics lets us benchmark Lite vs DeepAllo without bespoke score translation.
 
 2025‑10‑10 — [Experiment] Scaling from Phase‑0 test set to full DeepAllo training cohort
 - Change/Result: Prior Mode Trained AutoML head used only the 55-target Phase‑0 test set (data/deepallo_test_ids.txt); now expanding training to the full 165-target DeepAllo training cohort (data/deepallo_train_ids.txt) to assess whether larger dataset improves generalization and reduces overfitting risk.

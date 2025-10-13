@@ -142,7 +142,7 @@ python scripts/train_automl_head.py \
   "${TRAIN_COMMON_ARGS[@]}" "${TRAIN_GPU_ARGS[@]}" \
   2>&1 | tee -a "${LOG_DIR}/train_ph.log"
 
-echo "[autotrain] Step 6/6: Evaluate with trained heads"
+echo "[autotrain] Step 6/6: Evaluate with trained heads (train cohort)"
 
 echo "[autotrain] 6a: AlloFlow mode (trained head)"
 export ALLOFLOW_LITE_AUTOML_DIR=${REPO_ROOT}/models/autogluon/alloflow_mode
@@ -199,6 +199,36 @@ else
   echo "[autotrain] 6c: LightGBM ranker skipped (model not found at '${LGBM_MODEL_PATH}')."
 fi
 
+echo "[autotrain] Step 7/7: Evaluate trained heads on DeepAllo test cohort"
+TEST_TARGETS_FILE="data/deepallo_test_ids_chains.txt"
+TEST_TARGETS_FILE_FLAG=(--targets-file "${TEST_TARGETS_FILE}")
+
+echo "[autotrain] 7a: Test cohort — AlloFlow mode (trained head)"
+export ALLOFLOW_LITE_AUTOML_DIR=${REPO_ROOT}/models/autogluon/alloflow_mode
+export ALLOFLOW_LITE_GEOM_REDUCER=mode
+python scripts/run_phase0_autoeval.py ${CPU_FLAG} ${LOCAL_FLAG} "${TEST_TARGETS_FILE_FLAG[@]}" --no-auto-chain \
+  --out test_results/phase0_eval_test_mode_trained.json \
+  --out-baseline test_results/phase0_eval_test_deepallo.json \
+  --out-aggregate test_results/phase0_eval_test_mode_trained_only.json \
+  2>&1 | tee -a "${LOG_DIR}/eval_test_mode_trained.log"
+unset ALLOFLOW_LITE_AUTOML_DIR
+
+echo "[autotrain] 7b: Test cohort — AlloFlow mode+PH (trained head)"
+export ALLOFLOW_LITE_AUTOML_DIR=${REPO_ROOT}/models/autogluon/alloflow_ph16
+export ALLOFLOW_LITE_GEOM_REDUCER=ph_ripser_pi
+export ALLOFLOW_LITE_PH_SCALE=${ALLOFLOW_LITE_PH_SCALE:-robust}
+export ALLOFLOW_LITE_PH_PIXELS=${ALLOFLOW_LITE_PH_PIXELS:-16x16}
+export ALLOFLOW_LITE_PH_SPREAD=${ALLOFLOW_LITE_PH_SPREAD:-0.08}
+export ALLOFLOW_LITE_PH_MIN_MEMBERS=${ALLOFLOW_LITE_PH_MIN_MEMBERS:-3}
+export ALLOFLOW_LITE_PH_TOPK=${ALLOFLOW_LITE_PH_TOPK:-0}
+export ALLOFLOW_LITE_PH_NORM=${ALLOFLOW_LITE_PH_NORM:-l2}
+export ALLOFLOW_LITE_PH_ALPHA=${ALLOFLOW_LITE_PH_ALPHA:-0.3}
+python scripts/run_phase0_autoeval.py ${CPU_FLAG} ${LOCAL_FLAG} "${TEST_TARGETS_FILE_FLAG[@]}" --no-auto-chain \
+  --out test_results/phase0_eval_test_ph_trained.json \
+  --out-aggregate test_results/phase0_eval_test_ph_trained_only.json \
+  2>&1 | tee -a "${LOG_DIR}/eval_test_ph_trained.log"
+unset ALLOFLOW_LITE_AUTOML_DIR
+
 echo "[autotrain] Completed. Key outputs:"
 echo "  - Vendor baseline (combined):        test_results/phase0_eval_mode.json (baseline section)"
 echo "  - DeepAllo-only baseline:            test_results/phase0_eval_deepallo.json"
@@ -209,3 +239,6 @@ echo "  - AlloFlow mode+PH (trained head):   test_results/phase0_eval_ph_trained
 if [[ -f "${LGBM_MODEL_PATH}" ]]; then
   echo "  - AlloFlow mode (LightGBM ranker):   test_results/phase0_eval_lgbm_only.json"
 fi
+echo "  - Test cohort (mode, trained):       test_results/phase0_eval_test_mode_trained.json"
+echo "  - Test cohort (mode, baseline):      test_results/phase0_eval_test_deepallo.json"
+echo "  - Test cohort (mode+PH, trained):    test_results/phase0_eval_test_ph_trained.json"

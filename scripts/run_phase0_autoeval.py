@@ -1,733 +1,66 @@
 """One-shot Phase-0 automation for AlloFlow-Lite.
 
-This helper script stitches together the three manual steps we have been
-running by hand:
+This script glues together the typical research workflow:
 
-1. Extract ASD residue annotations for the DeepAllo protein set and materialise
-   them as JSON truth files under ``test_results/ground_truth/``.
-2. Execute the Phase-0 benchmark wrapper, generating both vendor DeepAllo
-   baselines and the PoC (ANM ensemble) aggregates for each target.
-3. Evaluate the aggregates against the ASD truths and produce a summary report.
+1. Materialise ASD residue annotations as JSON truth files.
+2. Run vendor DeepAllo and the AlloFlow-Lite PoC pipelines over the target set.
+3. Evaluate both outputs and optionally emit diagnostic tables.
 
-The defaults mirror the protein list embedded in ``vendor/deepallo-main``.
+The heavy lifting now lives under ``alloflow_lite.automation`` so the CLI stays lean.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
-import pickle
-from dataclasses import dataclass
-import re
 from pathlib import Path
-from typing import Dict, Iterable, List, Optional, Sequence, Set, Tuple
+from typing import Dict, List, Sequence
 
-from alloflow_lite.deepallo_api import FPOCKET_FEATURE_NAMES
-from alloflow_lite.eval import evaluate
-from alloflow_lite.features import CLUSTER_FEATURE_NAMES, cluster_feature_dict
-from scripts.run_phase0_benchmark import (
-    Target as BenchmarkTarget,
-    download_pdb,
-    run_poc_pipeline,
-    run_vendor,
+from alloflow_lite.automation import (
+    aggregate_reports,
+    adjust_targets_to_asd_chains,
+    compute_confusion_metrics,
+    ensure_truth_files,
+    expand_targets_to_all_asd_chains,
+    export_feature_tables,
+    parse_targets,
+    run_benchmark,
 )
+from alloflow_lite.automation.targets import Target
 
 
-# Maintain a local Target dataclass so we can carry an optional conformer count
-# while still reusing the benchmark helpers.
-@dataclass(frozen=True)
-class Target:
-    pdb_id: str
-    chain: str
-    n_conformers: int = 8
-
-    @property
-    def name(self) -> str:
-        return f"{self.pdb_id}_{self.chain}"
-
-    def to_benchmark(self) -> BenchmarkTarget:
-        return BenchmarkTarget(self.pdb_id, self.chain, self.n_conformers)
-
-
-
-
-def _to_residue_set(residue_indices: Iterable[str]) -> Set[str]:
-    return {str(r).strip() for r in residue_indices if str(r).strip()}
-
-
-def _load_truth_sets(truth_path: Path) -> List[Set[str]]:
-    data = json.loads(truth_path.read_text())
-    if isinstance(data, dict) and "sites" in data:
-        return [_to_residue_set(site.get("residue_indices", [])) for site in data["sites"]]
-    if isinstance(data, list):
-        return [_to_residue_set(site) for site in data]
-    raise ValueError(
-        "Truth file must contain either {'sites': [...]} or a list of residue sets."
-    )
-
-
-def _best_overlap_metrics(pred: Set[str], truths: Sequence[Set[str]]) -> Tuple[float, int, int]:
-    best_j = 0.0
-    best_inter = 0
-    best_truth_size = 0
-    for truth in truths:
-        if not truth:
+def _read_manifest_lines(path: Path) -> List[str]:
+    lines: List[str] = []
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
             continue
-        inter = len(pred & truth)
-        if inter == 0:
-            continue
-        union = len(pred | truth)
-        if union == 0:
-            continue
-        score = inter / union
-        if score > best_j:
-            best_j = score
-            best_inter = inter
-            best_truth_size = len(truth)
-    return best_j, best_inter, best_truth_size
-
-
-def _collect_cluster_rows(
-    target_name: str,
-    clusters: Sequence[dict],
-    truths: Sequence[Set[str]],
-    jaccard_threshold: float,
-) -> List[Dict[str, object]]:
-    rows: List[Dict[str, object]] = []
-    for rank_idx, cluster in enumerate(clusters, start=1):
-        residue_union = _to_residue_set(cluster.get("residue_union", []))
-        residues_str = ",".join(sorted(residue_union))
-        best_j, best_inter, best_truth_size = _best_overlap_metrics(residue_union, truths)
-        predicted_size = len(residue_union)
-        precision = (best_inter / predicted_size) if predicted_size else 0.0
-        recall = (best_inter / best_truth_size) if best_truth_size else 0.0
-        f1 = (2 * precision * recall / (precision + recall)) if precision and recall else 0.0
-        members: List[dict] = list(cluster.get("members", []))
-        probs = [
-            float(m.get("probability", 0.0))
-            for m in members
-            if m.get("probability") is not None
-        ]
-        size_atoms = [
-            float(m.get("size_atoms"))
-            for m in members
-            if m.get("size_atoms") is not None
-        ]
-        conformers = sorted({str(m.get("conformer_id")) for m in members if m.get("conformer_id")})
-
-        feature_values = cluster_feature_dict(cluster)
-
-        row: Dict[str, object] = {
-            "target": target_name,
-            "source": "aggregate",
-            "rank": rank_idx,
-            "cluster_id": cluster.get("id"),
-            "residue_count": predicted_size,
-            "residue_indices": residues_str,
-            "best_jaccard": best_j,
-            "hit_at_threshold": 1 if best_j >= jaccard_threshold else 0,
-            "best_overlap_count": best_inter,
-            "best_truth_size": best_truth_size,
-            "best_precision": precision,
-            "best_recall": recall,
-            "best_f1": f1,
-            "probability_max_member": max(probs) if probs else None,
-            "conformers": ";".join(conformers),
-            "member_probabilities": ";".join(f"{p:.4f}" for p in probs) if probs else "",
-        }
-        for key in CLUSTER_FEATURE_NAMES:
-            row[key] = feature_values.get(key)
-        rows.append(row)
-    return rows
-
-
-def _collect_baseline_rows(
-    target_name: str,
-    pockets: Sequence[dict],
-    truths: Sequence[Set[str]],
-    jaccard_threshold: float,
-) -> List[Dict[str, object]]:
-    rows: List[Dict[str, object]] = []
-    for rank_idx, pocket in enumerate(pockets, start=1):
-        residue_set = _to_residue_set(pocket.get("residue_indices", []))
-        residues_str = ",".join(sorted(residue_set))
-        best_j, best_inter, best_truth_size = _best_overlap_metrics(residue_set, truths)
-        predicted_size = len(residue_set)
-        precision = (best_inter / predicted_size) if predicted_size else 0.0
-        recall = (best_inter / best_truth_size) if best_truth_size else 0.0
-        f1 = (2 * precision * recall / (precision + recall)) if precision and recall else 0.0
-        fpocket = pocket.get("fpocket_features") or {}
-        row: Dict[str, object] = {
-            "target": target_name,
-            "source": "baseline",
-            "rank": rank_idx,
-            "pocket_index": pocket.get("index"),
-            "residue_count": predicted_size,
-            "residue_indices": residues_str,
-            "best_jaccard": best_j,
-            "hit_at_threshold": 1 if best_j >= jaccard_threshold else 0,
-            "best_overlap_count": best_inter,
-            "best_truth_size": best_truth_size,
-            "best_precision": precision,
-            "best_recall": recall,
-            "best_f1": f1,
-            "probability_mean": pocket.get("probability"),
-            "probability_max": pocket.get("probability"),
-            "probability_std": 0.0,
-            "probability_min": pocket.get("probability"),
-            "probability_max_member": pocket.get("probability"),
-            "size_atoms_mean": pocket.get("size_atoms"),
-            "size_atoms_max": pocket.get("size_atoms"),
-            "size_atoms_min": pocket.get("size_atoms"),
-            "conformers": "baseline",
-            "member_probabilities": f"{float(pocket.get('probability', 0.0)):.4f}",
-            "pocket_file": pocket.get("pocket_file"),
-        }
-        for name in FPOCKET_FEATURE_NAMES:
-            key = f"fpocket_{name}"
-            if isinstance(fpocket, dict) and name in fpocket:
-                row[key] = fpocket[name]
-        rows.append(row)
-    return rows
-
-
-def _build_feature_rows(
-    target: Target,
-    aggregate_path: Path,
-    baseline_path: Optional[Path],
-    truth_path: Path,
-    jaccard_threshold: float,
-) -> List[Dict[str, object]]:
-    truths = _load_truth_sets(truth_path)
-    if not truths:
-        return []
-    rows: List[Dict[str, object]] = []
-    agg_raw = json.loads(aggregate_path.read_text())
-    clusters = agg_raw.get("clusters", [])
-    rows.extend(_collect_cluster_rows(target.name, clusters, truths, jaccard_threshold))
-    if baseline_path and baseline_path.exists():
-        baseline_raw = json.loads(baseline_path.read_text())
-        pockets = baseline_raw.get("pockets", [])
-        rows.extend(_collect_baseline_rows(target.name, pockets, truths, jaccard_threshold))
-    return rows
-
-
-def export_feature_tables(
-    targets: Sequence[Target],
-    *,
-    poc_dir: Path,
-    vendor_dir: Path,
-    truth_map: Dict[str, Path],
-    jaccard_threshold: float,
-    features_root: Path,
-) -> None:
-    try:
-        import pandas as pd  # type: ignore
-    except ImportError as exc:  # pragma: no cover - optional dependency
-        raise RuntimeError(
-            "pandas is required to export feature tables. Install via `pip install pandas`."
-        ) from exc
-
-    features_root.mkdir(parents=True, exist_ok=True)
-    for target in targets:
-        truth_path = truth_map.get(target.name)
-        if truth_path is None or not truth_path.exists():
-            continue
-        aggregate_path = poc_dir / target.name / "aggregate.json"
-        if not aggregate_path.exists():
-            continue
-        baseline_path = vendor_dir / f"{target.name}_deepallo.json"
-        rows = _build_feature_rows(
-            target,
-            aggregate_path,
-            baseline_path if baseline_path.exists() else None,
-            truth_path,
-            jaccard_threshold,
-        )
-        if not rows:
-            continue
-        df = pd.DataFrame(rows)
-        out_path = features_root / f"{target.name}.parquet"
-        try:
-            df.to_parquet(out_path, index=False)
-        except Exception as exc:  # pragma: no cover - depends on engine availability
-            raise RuntimeError(
-                "Failed to write Parquet file. Install `pyarrow` (e.g., `pip install pyarrow`)."
-            ) from exc
-        rel = out_path.relative_to(features_root.parent)
-        print(f"[Phase0] Feature table written to {rel}")
-
-
-def _load_asd_table(path: Path) -> List[List[str]]:
-    rows = []
-    for line in path.read_text().splitlines()[1:]:  # skip header
-        cols = line.split("\t")
-        if len(cols) < 12:
-            continue
-        rows.append(cols)
-    return rows
-
-
-def _extract_truth(chunks: Iterable[str], target_chain: str) -> List[Dict[str, Iterable[str]]]:
-    truth_sites: List[Dict[str, Iterable[str]]] = []
-    for chunk in chunks:
-        chunk = chunk.strip()
-        if not chunk:
-            continue
-        if not chunk.lower().startswith("chain "):
-            continue
-        try:
-            chain_label, residues_blob = chunk.split(":", 1)
-        except ValueError:
-            continue
-        chain = chain_label.split()[-1].upper()
-        if chain != target_chain.upper():
-            continue
-        residues: List[str] = []
-        for token in residues_blob.split(","):
-            token = token.strip()
-            if not token:
-                continue
-            digits = "".join(ch for ch in token if ch.isdigit())
-            if digits:
-                residues.append(digits)
-        if residues:
-            truth_sites.append({"chain": target_chain.upper(), "residue_indices": residues})
-    return truth_sites
-
-
-def _fallback_candidates(primary: Path) -> list[Path]:
-    """Return ordered fallback ASD paths to try for 2019 data.
-
-    1) Same directory as primary, swapping 202309→201909 when applicable.
-    2) Same directory as primary, explicit ASD_Release_201909_AS.txt.
-    3) Repo-root data/ASD_Release_201909_AS.txt.
-    """
-    candidates: list[Path] = []
-    # 1) Same directory, token swap when present
-    name = primary.name
-    if "202309" in name:
-        candidates.append(primary.with_name(name.replace("202309", "201909")))
-    # 2) Same directory, explicit filename
-    candidates.append(primary.with_name("ASD_Release_201909_AS.txt"))
-    # 3) Repo-root data directory
-    repo_root = Path(__file__).resolve().parents[1]
-    candidates.append(repo_root / "data" / "ASD_Release_201909_AS.txt")
-    return candidates
-
-
-def ensure_truth_files(
-    targets: Sequence[Target],
-    asd_path: Path,
-    truth_root: Path,
-    allow_missing: bool = False,
-) -> Dict[str, Path]:
-    """Materialize ASD truth JSONs, with a fallback to a 2019 file.
-
-    If the primary ASD file (e.g., 202309) lacks residue listings for a
-    particular PDB:CHAIN, fall back to a sibling file named
-    ``ASD_Release_201909_AS.txt`` in the same directory, when present.
-    """
-    truth_root.mkdir(parents=True, exist_ok=True)
-
-    # use module-level _fallback_candidates
-
-    def _truth_from_asd_file(asd_file: Path, pdb_id: str, chain: str) -> List[Dict[str, Iterable[str]]]:
-        if not asd_file.exists():
-            return []
-        table = _load_asd_table(asd_file)
-        rows = [row for row in table if row[4].upper() == pdb_id.upper()]
-        if not rows:
-            return []
-        truth_sites: List[Dict[str, Iterable[str]]] = []
-        for entry in rows:
-            residue_field = entry[-1]
-            chunks = residue_field.split(";")
-            truth_sites.extend(_extract_truth(chunks, chain))
-        if not truth_sites:
-            return []
-        unique_sites: list[Dict[str, Iterable[str]]] = []
-        seen: set[tuple[str, ...]] = set()
-        for site in truth_sites:
-            residues = tuple(site.get("residue_indices", ()))
-            if not residues or residues in seen:
-                continue
-            seen.add(residues)
-            unique_sites.append(site)
-        return unique_sites
-
-    written: Dict[str, Path] = {}
-
-    for target in targets:
-        truth_path = truth_root / f"{target.name}_truth.json"
-        if truth_path.exists():
-            written[target.name] = truth_path
-            continue
-
-        used_source = asd_path
-        truth_sites = _truth_from_asd_file(asd_path, target.pdb_id, target.chain)
-
-        if not truth_sites:
-            for fb_path in _fallback_candidates(asd_path):
-                truth_sites = _truth_from_asd_file(fb_path, target.pdb_id, target.chain)
-                if truth_sites:
-                    used_source = fb_path
-                    print(f"[Phase0] Falling back to ASD 2019 for {target.name} -> {fb_path}")
-                    break
-
-        if not truth_sites:
-            msg = (
-                f"ASD entries for {target.name} do not list residues for chain {target.chain} "
-                f"in primary {asd_path} and 2019 fallbacks (same dir and repo data/)."
-            )
-            if allow_missing:
-                print(f"[Phase0][warn] {msg} Skipping truth for this target.")
-                # Do not write a file; leave it missing so downstream summary records it.
-                continue
-            raise RuntimeError(msg)
-
-        payload = {"sites": truth_sites, "source": str(used_source.resolve())}
-        truth_path.write_text(json.dumps(payload, indent=2))
-        written[target.name] = truth_path
-        print(f"[Phase0] Wrote truth file {truth_path.relative_to(truth_root.parent)}")
-
-    return written
-
-
-def _collect_truth_chains(pdb_id: str, asd_paths: Sequence[Path]) -> set[str]:
-    """Return set of chain IDs that appear in the ASD residue list for a PDB.
-
-    Scans the last column for patterns like "Chain X:..." across provided ASD files.
-    """
-    chains: set[str] = set()
-    for path in asd_paths:
-        if not path.exists():
-            continue
-        try:
-            for line in path.read_text().splitlines()[1:]:
-                cols = line.split("\t")
-                if len(cols) < 5 or cols[4].upper() != pdb_id.upper():
-                    continue
-                tail = (cols[-1] or "").replace("\r", "")
-                for m in re.finditer(r"Chain\s+([A-Za-z0-9])\s*:", tail):
-                    chains.add(m.group(1))
-        except Exception:
-            continue
-    return chains
-
-
-def _modulator_chain(pdb_id: str, asd_paths: Sequence[Path]) -> str | None:
-    """Return the modulator_chain (column 8) if present for the PDB."""
-    for path in asd_paths:
-        if not path.exists():
-            continue
-        try:
-            for line in path.read_text().splitlines()[1:]:
-                cols = line.split("\t")
-                if len(cols) < 8 or cols[4].upper() != pdb_id.upper():
-                    continue
-                val = (cols[7] or "").strip()
-                if val:
-                    return val
-        except Exception:
-            continue
-    return None
-
-
-def adjust_targets_to_asd_chains(
-    targets: Sequence[Target],
-    asd_primary: Path,
-    *,
-    prefer_modulator: bool = True,
-) -> Sequence[Target]:
-    """Adjust target chains to those that actually have ASD residues.
-
-    - If target.chain already has residues → keep as is.
-    - Else, if any chains exist: choose `modulator_chain` if available and in set,
-      else choose the only available chain, else pick lexicographically smallest.
-    Logs each adjustment.
-    """
-    fallbacks = _fallback_candidates(asd_primary)
-    asd_pool = [asd_primary, *fallbacks]
-    updated: list[Target] = []
-    for t in targets:
-        available = _collect_truth_chains(t.pdb_id, asd_pool)
-        if t.chain in available or not available:
-            updated.append(t)
-            continue
-        chosen = None
-        if prefer_modulator:
-            mod = _modulator_chain(t.pdb_id, asd_pool)
-            if mod in available:
-                chosen = mod
-        if chosen is None:
-            if len(available) == 1:
-                chosen = next(iter(available))
-            else:
-                chosen = sorted(available)[0]
-        if chosen and chosen != t.chain:
-            print(f"[Phase0] Adjusting chain for {t.pdb_id}: {t.chain} -> {chosen} (from ASD)")
-            updated.append(Target(t.pdb_id, chosen, t.n_conformers))
-        else:
-            updated.append(t)
-    return tuple(updated)
-
-
-def expand_targets_to_all_asd_chains(
-    targets: Sequence[Target],
-    asd_primary: Path,
-) -> Sequence[Target]:
-    """Expand each PDB to all chains that have ASD residue lists.
-
-    - For each unique PDB in `targets`, collect the set of chains that appear
-      in the ASD residue column across the primary file and 2019 fallbacks.
-    - If no chains are found for a PDB, keep its original target entries.
-    - Otherwise, replace its entries with one target per available chain.
-    """
-    fallbacks = _fallback_candidates(asd_primary)
-    asd_pool = [asd_primary, *fallbacks]
-
-    # Preserve one n_conformers per PDB (use the first occurrence).
-    nconf_by_pdb: dict[str, int] = {}
-    order: list[str] = []  # preserve input PDB order for stable logging
-    for t in targets:
-        if t.pdb_id not in nconf_by_pdb:
-            nconf_by_pdb[t.pdb_id] = t.n_conformers
-            order.append(t.pdb_id)
-
-    out: list[Target] = []
-    seen: set[str] = set()
-    for pdb_id in order:
-        available = _collect_truth_chains(pdb_id, asd_pool)
-        if not available:
-            # Keep originals for this PDB (could include multiple chains already)
-            for t in targets:
-                if t.pdb_id != pdb_id:
-                    continue
-                key = f"{t.pdb_id}_{t.chain}"
-                if key in seen:
-                    continue
-                out.append(t)
-                seen.add(key)
-            continue
-
-        chosen = sorted(available)
-        print(
-            f"[Phase0] Expanding {pdb_id} to chains: {','.join(chosen)} (from ASD)"
-        )
-        for ch in chosen:
-            key = f"{pdb_id}_{ch}"
-            if key in seen:
-                continue
-            out.append(Target(pdb_id, ch, nconf_by_pdb[pdb_id]))
-            seen.add(key)
-
-    return tuple(out)
-
-
-def _load_default_targets() -> tuple[Target, ...]:
-    """Load the full DeepAllo training cohort manifest and materialise PDB:CHAIN targets.
-
-    The older Phase-0 sample manifest (`data/phase0_train_ids_2025-09-30.txt`) is
-    kept for reproducibility but no longer drives default runs.
-    """
-
-    repo_root = Path(__file__).resolve().parents[1]
-    manifest = repo_root / "data" / "deepallo_train_ids.txt"
-    if not manifest.exists():
-        raise SystemExit(
-            "Missing deepallo_train_ids.txt manifest. Regenerate it or update the path."
-        )
-
-    asd_primary = (
-        repo_root
-        / "vendor"
-        / "deepallo-main"
-        / "source_data"
-        / "ASD_Release_202309_AS.txt"
-    )
-    asd_pool: list[Path] = []
-    if asd_primary.exists():
-        asd_pool = [asd_primary, *_fallback_candidates(asd_primary)]
-
-    targets: list[Target] = []
-    seen: set[str] = set()
-
-    def _append(pdb_id: str, chain: str) -> None:
-        key = f"{pdb_id.upper()}_{chain.upper()}"
-        if key in seen:
-            return
-        targets.append(Target(pdb_id.upper(), chain.upper()))
-        seen.add(key)
-
-    pending_no_chain: list[str] = []
-    with manifest.open("r", encoding="utf-8") as handle:
-        for raw in handle:
-            line = raw.strip()
-            if not line or line.startswith("#"):
-                continue
-            if ":" in line:
-                pdb_id, chain = line.split(":", 1)
-                _append(pdb_id, chain)
-            else:
-                pending_no_chain.append(line.upper())
-
-    if pending_no_chain and not asd_pool:
-        raise SystemExit(
-            "ASD annotations not found; cannot expand DeepAllo manifest without chains."
-        )
-
-    for pdb_id in pending_no_chain:
-        chains = _collect_truth_chains(pdb_id, asd_pool) if asd_pool else set()
-        if chains:
-            for chain in sorted(chains):
-                _append(pdb_id, chain)
-        else:
-            # Fall back to chain A if ASD lacks entries for this PDB.
-            _append(pdb_id, "A")
-
-    if not targets:
-        raise SystemExit(f"No targets found in {manifest}")
-
-    return tuple(targets)
-
-
-DEFAULT_TARGETS: tuple[Target, ...] = _load_default_targets()
-
-
-def run_benchmark(
-    targets: Sequence[Target],
-    *,
-    pdb_dir: Path,
-    vendor_dir: Path,
-    poc_dir: Path,
-    device: str | None,
-    local_files_only: bool,
-    redownload: bool,
-) -> Dict[str, Path]:
-    pdb_dir.mkdir(parents=True, exist_ok=True)
-    vendor_dir.mkdir(parents=True, exist_ok=True)
-    poc_dir.mkdir(parents=True, exist_ok=True)
-
-    aggregate_paths: Dict[str, Path] = {}
-    for target in targets:
-        bench_target = target.to_benchmark()
-        pdb_path = download_pdb(target.pdb_id, pdb_dir / f"{target.pdb_id}.pdb", force=redownload)
-        print(f"[Phase0] Running DeepAllo baseline for {target.name}...")
-        vendor_json = run_vendor(
-            bench_target,
-            pdb_path,
-            vendor_dir,
-            device=device,
-            local_files_only=local_files_only,
-        )
-        print(f"  -> {vendor_json.relative_to(vendor_dir.parent)}")
-
-        print(f"[Phase0] Running PoC pipeline for {target.name}...")
-        agg_path = run_poc_pipeline(
-            bench_target,
-            pdb_path,
-            poc_dir,
-            device=device,
-            local_files_only=local_files_only,
-        )
-        print(f"  -> {agg_path.relative_to(poc_dir.parent)}")
-        aggregate_paths[target.name] = agg_path
-
-    return aggregate_paths
-
-
-def aggregate_reports(
-    targets: Sequence[Target],
-    *,
-    poc_dir: Path,
-    vendor_dir: Path,
-    truth_map: Dict[str, Path],
-    topk: Sequence[int],
-    jaccard_threshold: float,
-) -> Dict[str, Dict[str, Dict[str, float]]]:
-    reports: Dict[str, Dict[str, Dict[str, float]]] = {}
-    aggregate_metrics: List[Dict[str, float]] = []
-    baseline_metrics: List[Dict[str, float]] = []
-    missing: Dict[str, List[str]] = {"aggregate": [], "baseline": [], "truth": []}
-
-    for target in targets:
-        agg_path = poc_dir / target.name / "aggregate.json"
-        if not agg_path.exists():
-            missing["aggregate"].append(target.name)
-            continue
-
-        baseline_path = vendor_dir / f"{target.name}_deepallo.json"
-        if not baseline_path.exists():
-            baseline_path = None
-            missing["baseline"].append(target.name)
-
-        truth_path = truth_map.get(target.name)
-        if truth_path is None or not truth_path.exists():
-            missing["truth"].append(target.name)
-            continue
-
-        report = evaluate(
-            agg_path,
-            baseline_path=baseline_path,
-            truth_path=truth_path,
-            topk=topk,
-            jaccard_threshold=jaccard_threshold,
-        )
-        reports[target.name] = report
-        aggregate_metrics.append(report.get("aggregate", {}))
-        if baseline_path is not None and "baseline" in report:
-            baseline_metrics.append(report["baseline"])
-
-    summary = {
-        "aggregate_mean": _gather_metrics(aggregate_metrics),
-        "baseline_mean": _gather_metrics(baseline_metrics),
-        "missing": {k: sorted(v) for k, v in missing.items() if v},
-    }
-
-    return {"targets": reports, "summary": summary}
-
-
-def _gather_metrics(values: Iterable[Dict[str, float]]) -> Dict[str, float]:
-    materialized: List[Dict[str, float]] = [v for v in values if v]
-    if not materialized:
-        return {}
-
-    buckets: Dict[str, List[float]] = {}
-    for metrics in materialized:
-        for key, value in metrics.items():
-            if isinstance(value, (int, float)):
-                buckets.setdefault(key, []).append(float(value))
-
-    return {key: sum(vals) / len(vals) for key, vals in buckets.items() if vals}
-
-
-def parse_targets(specs: Sequence[str] | None) -> Sequence[Target]:
-    if not specs:
-        return DEFAULT_TARGETS
-    targets: List[Target] = []
-    for spec in specs:
-        try:
-            pdb_id, chain = spec.split(":", 1)
-        except ValueError as exc:
-            raise SystemExit(f"Invalid target spec '{spec}'. Expected PDB:CHAIN") from exc
-        targets.append(Target(pdb_id.upper(), chain.upper()))
-    return targets
+        lines.append(line)
+    return lines
+
+
+def _parse_target_specs(args_targets: Sequence[str] | None, manifest_path: Path | None) -> Sequence[Target]:
+    specs: List[str] = list(args_targets or [])
+    if manifest_path is not None:
+        if not manifest_path.exists():
+            raise SystemExit(f"Targets file '{manifest_path}' does not exist")
+        specs.extend(_read_manifest_lines(manifest_path))
+    return parse_targets(specs)
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Automate Phase-0 truth generation, benchmark, and evaluation")
-    parser.add_argument("--targets", nargs="*", help="Optional list of PDB:CHAIN specs; defaults to manifest")
+    parser = argparse.ArgumentParser(description="Automate Phase-0 truth generation, benchmark execution, and evaluation")
+    parser.add_argument("--targets", nargs="*", help="Optional list of PDB:CHAIN specs; defaults to DeepAllo manifest")
     parser.add_argument(
         "--targets-file",
-        help="Path to a manifest of PDB:CHAIN entries (one per line) to extend --targets",
+        help="Path to a manifest of PDB:CHAIN entries (one per line) appended to --targets",
     )
     parser.add_argument("--cpu", action="store_true", help="Force CPU execution for DeepAllo")
     parser.add_argument("--local", action="store_true", help="Require local Hugging Face weights (no downloads)")
     parser.add_argument("--redownload", action="store_true", help="Force fresh PDB/mmCIF download")
     parser.add_argument("--skip-benchmark", action="store_true", help="Skip running vendor/PoC pipelines")
     parser.add_argument("--skip-truth", action="store_true", help="Assume truth JSONs already exist")
-    parser.add_argument("--skip-eval", action="store_true", help="Skip evaluation step")
+    parser.add_argument("--skip-eval", action="store_true", help="Skip evaluation step (still exports feature tables)")
     parser.add_argument("--topk", default="1,3", help="Comma-separated top-k thresholds (default: 1,3)")
     parser.add_argument("--jaccard", type=float, default=0.4, help="Minimum Jaccard to count as a hit (default: 0.4)")
     parser.add_argument(
@@ -745,7 +78,7 @@ def main() -> int:
         dest="auto_chain",
         action="store_true",
         default=True,
-        help="Auto-adjust target chain to one that has ASD residues (prefers modulator chain). Enabled by default.",
+        help="Auto-adjust target chains to those that have ASD residues (prefers modulator chain). Enabled by default.",
     )
     parser.add_argument(
         "--no-auto-chain",
@@ -756,10 +89,7 @@ def main() -> int:
     parser.add_argument(
         "--expand-all-chains",
         action="store_true",
-        help=(
-            "For each PDB listed, expand to ALL chains that have ASD residue "
-            "lists across the primary and fallback ASD files."
-        ),
+        help="Expand each PDB entry to every ASD-supported chain (supersedes --auto-chain).",
     )
     parser.add_argument(
         "--out",
@@ -774,7 +104,7 @@ def main() -> int:
         "--out-aggregate",
         help=(
             "Optional path to write an aggregate-only evaluation JSON (AlloFlow variant). "
-            "This will contain only the 'aggregate' metrics per target plus meta and an 'aggregate_mean' summary."
+            "Contains only the 'aggregate' metrics per target plus summary stats."
         ),
     )
     parser.add_argument(
@@ -785,20 +115,12 @@ def main() -> int:
     args = parser.parse_args()
 
     repo_root = Path(__file__).resolve().parents[1]
-    file_targets: List[str] = []
-    if args.targets_file:
-        manifest_path = Path(args.targets_file)
-        if not manifest_path.exists():
-            raise SystemExit(f"Targets file '{manifest_path}' does not exist")
-        file_targets = [
-            line.strip()
-            for line in manifest_path.read_text(encoding="utf-8").splitlines()
-            if line.strip() and not line.strip().startswith("#")
-        ]
+    manifest_path = Path(args.targets_file) if args.targets_file else None
+    targets = tuple(_parse_target_specs(args.targets, manifest_path))
+    if not targets:
+        raise SystemExit("No targets resolved from CLI arguments or manifest files.")
 
-    combined_targets = list(args.targets or []) + file_targets
-    targets = parse_targets(combined_targets)
-    topk = tuple(int(x) for x in args.topk.split(",") if x.strip())
+    topk = tuple(int(item) for item in args.topk.split(",") if item.strip())
 
     truth_root = (repo_root / args.truth_root).resolve()
     asd_path = (repo_root / args.asd_path).resolve()
@@ -806,24 +128,31 @@ def main() -> int:
     vendor_dir = repo_root / "test_results" / "vendor_deepallo"
     poc_dir = repo_root / "test_results" / "POC_alloflow"
 
-    truth_map: Dict[str, Path] = {}
-
-    # Optional: expand to all ASD chains. If set, this supersedes auto-chain.
+    # Optionally adjust/expand chains based on ASD residue coverage.
     if args.expand_all_chains:
-        targets = expand_targets_to_all_asd_chains(targets, asd_path)
+        targets = tuple(expand_targets_to_all_asd_chains(targets, asd_path))
     elif args.auto_chain:
-        # Optional: auto-adjust chains to those that actually have ASD residue lists
-        targets = adjust_targets_to_asd_chains(targets, asd_path)
+        targets = tuple(adjust_targets_to_asd_chains(targets, asd_path))
 
+    # Step 1: truth files.
     if args.skip_truth:
         print("[Phase0] Skipping truth generation (assuming files already exist).")
-        for target in targets:
-            truth_map[target.name] = truth_root / f"{target.name}_truth.json"
+        truth_map: Dict[str, Path] = {
+            target.name: truth_root / f"{target.name}_truth.json" for target in targets
+        }
     else:
         print("[Phase0] Generating ASD truth files...")
-        truth_map = ensure_truth_files(targets, asd_path, truth_root, allow_missing=args.allow_missing_truth)
+        truth_map = ensure_truth_files(
+            targets,
+            asd_path,
+            truth_root,
+            allow_missing=args.allow_missing_truth,
+        )
 
-    if not args.skip_benchmark:
+    # Step 2: run vendor + PoC pipelines.
+    if args.skip_benchmark:
+        print("[Phase0] Skipping benchmark execution.")
+    else:
         print("[Phase0] Running Phase-0 benchmark pipeline...")
         device = "cpu" if args.cpu else None
         run_benchmark(
@@ -835,12 +164,12 @@ def main() -> int:
             local_files_only=args.local,
             redownload=args.redownload,
         )
-    else:
-        print("[Phase0] Skipping benchmark execution.")
 
+    features_root = repo_root / "test_results" / "features"
+
+    # Step 3: evaluation + diagnostics.
     if args.skip_eval:
         print("[Phase0] Evaluation skipped by flag; exporting feature tables only…")
-        features_root = repo_root / "test_results" / "features"
         export_feature_tables(
             targets,
             poc_dir=poc_dir,
@@ -861,7 +190,16 @@ def main() -> int:
         jaccard_threshold=args.jaccard,
     )
 
-    features_root = repo_root / "test_results" / "features"
+    confusion = compute_confusion_metrics(
+        targets,
+        poc_dir=poc_dir,
+        vendor_dir=vendor_dir,
+        truth_map=truth_map,
+        jaccard_threshold=args.jaccard,
+    )
+    if any(confusion.values()):
+        report.setdefault("summary", {})["confusion_metrics"] = confusion
+
     export_feature_tables(
         targets,
         poc_dir=poc_dir,
@@ -876,48 +214,60 @@ def main() -> int:
     out_path.write_text(json.dumps(report, indent=2))
     print(f"[Phase0] Evaluation report written to {out_path.relative_to(repo_root)}")
 
-    # Optional separate outputs
     if args.out_baseline:
-        base_out = repo_root / args.out_baseline
-        base_out.parent.mkdir(parents=True, exist_ok=True)
-        base_report: Dict[str, Dict[str, Dict[str, float]]] = {"targets": {}}
-        for name, res in report.get("targets", {}).items():
+        baseline_out = repo_root / args.out_baseline
+        baseline_out.parent.mkdir(parents=True, exist_ok=True)
+
+        baseline_report: Dict[str, Dict[str, Dict[str, float]]] = {"targets": {}}
+        for name, result in report.get("targets", {}).items():
             entry: Dict[str, Dict[str, float]] = {}
-            if "baseline" in res:
-                entry["baseline"] = res["baseline"]
-            if "meta" in res:
-                entry["meta"] = res["meta"]  # type: ignore[assignment]
-            base_report["targets"][name] = entry  # type: ignore[index]
-        base_report["summary"] = {  # type: ignore[index]
+            if "baseline" in result:
+                entry["baseline"] = result["baseline"]
+            if "meta" in result:
+                entry["meta"] = result["meta"]  # type: ignore[assignment]
+            baseline_report["targets"][name] = entry  # type: ignore[index]
+        baseline_report["summary"] = {  # type: ignore[index]
             "baseline_mean": report.get("summary", {}).get("baseline_mean", {}),
-            "missing": {k: v for k, v in report.get("summary", {}).get("missing", {}).items() if k in {"baseline", "truth"}},
+            "missing": {
+                key: values
+                for key, values in report.get("summary", {}).get("missing", {}).items()
+                if key in {"baseline", "truth"}
+            },
         }
-        base_out.write_text(json.dumps(base_report, indent=2))
-        print(f"[Phase0] Baseline-only report written to {base_out.relative_to(repo_root)}")
+        baseline_out.write_text(json.dumps(baseline_report, indent=2))
+        print(f"[Phase0] Baseline-only report written to {baseline_out.relative_to(repo_root)}")
 
     if args.out_aggregate:
-        agg_out = repo_root / args.out_aggregate
-        agg_out.parent.mkdir(parents=True, exist_ok=True)
-        agg_report: Dict[str, Dict[str, Dict[str, float]]] = {"targets": {}}
-        for name, res in report.get("targets", {}).items():
+        aggregate_out = repo_root / args.out_aggregate
+        aggregate_out.parent.mkdir(parents=True, exist_ok=True)
+
+        aggregate_report: Dict[str, Dict[str, Dict[str, float]]] = {"targets": {}}
+        for name, result in report.get("targets", {}).items():
             entry: Dict[str, Dict[str, float]] = {}
-            if "aggregate" in res:
-                entry["aggregate"] = res["aggregate"]
-            if "meta" in res:
-                entry["meta"] = res["meta"]  # type: ignore[assignment]
-            agg_report["targets"][name] = entry  # type: ignore[index]
-        agg_report["summary"] = {  # type: ignore[index]
+            if "aggregate" in result:
+                entry["aggregate"] = result["aggregate"]
+            if "meta" in result:
+                entry["meta"] = result["meta"]  # type: ignore[assignment]
+            aggregate_report["targets"][name] = entry  # type: ignore[index]
+        aggregate_report["summary"] = {  # type: ignore[index]
             "aggregate_mean": report.get("summary", {}).get("aggregate_mean", {}),
-            "missing": {k: v for k, v in report.get("summary", {}).get("missing", {}).items() if k in {"aggregate", "truth"}},
+            "missing": {
+                key: values
+                for key, values in report.get("summary", {}).get("missing", {}).items()
+                if key in {"aggregate", "truth"}
+            },
         }
-        agg_out.write_text(json.dumps(agg_report, indent=2))
-        print(f"[Phase0] Aggregate-only report written to {agg_out.relative_to(repo_root)}")
+        aggregate_out.write_text(json.dumps(aggregate_report, indent=2))
+        print(f"[Phase0] Aggregate-only report written to {aggregate_out.relative_to(repo_root)}")
 
     missing = report.get("summary", {}).get("missing", {})
     if missing:
         print("[Phase0] Warning: missing artefacts for targets:")
         for key, values in missing.items():
-            print(f"  - {key}: {', '.join(values)}")
+            if not values:
+                continue
+            joined = ", ".join(values)
+            print(f"  - {key}: {joined}")
 
     return 0
 

@@ -34,6 +34,20 @@ PYTHONPATH=$PWD python scripts/run_phase0_autoeval.py
 - Outputs: `test_results/{ground_truth,vendor_deepallo,POC_alloflow,features}/`, summary metrics in `test_results/phase0_eval.json`.
 - Default ANM ensemble: 8 conformers covering ± displacements of the lowest four non-trivial modes (original structure retained unless `--no-original` is set).
 - Optional flags: `--targets-file data/deepallo_train_ids_chains.txt --no-auto-chain` reproduce the vendor MTL train cohort one chain per PDB; use `data/deepallo_test_ids_chains.txt` for held-out evaluation. The `--cpu`, `--local`, and `--targets` overrides remain for constrained runs.
+- Dev hook: automation internals now live in `alloflow_lite/automation/{targets,truths,phase0,reports}.py`, so you can script custom sweeps without cloning the CLI.
+
+### Vendor-Aligned Preprocessing (optional)
+
+To reproduce DeepAllo’s 1–4 preprocessing (PasserRank lineage) without pickle files:
+
+```bash
+PYTHONPATH=$PWD python scripts/run_vendor_preprocess.py \
+  --out-root data/vendor_prep --pdb-dir data/pdbs \
+  --distance-thresh 10 --identity-thresh 0.25 --n-atoms 9
+```
+
+This emits JSON artifacts under `data/vendor_prep/` (`pdb_info.json`, `pdb_distance.json`, `pdb_diverse.json`, `featurized/<PDB>.json`). Add `--emit-pickle` to also write `.pkl` files alongside JSON for easier sharing.
+It mirrors vendor rules (single modulator chain; resolution≤3Å unless `--skip-resolution`; nearest‑pocket positive and ≥9‑atom rule) while staying compatible with our environment.
   
 
 ## Contribution Notes

@@ -18,12 +18,11 @@ and the 2019 fallback under data/ASD_Release_201909_AS.txt.
 from __future__ import annotations
 
 import argparse
-import sys
-import re
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterable, Sequence
+from typing import Sequence
 
+from alloflow_lite.automation import collect_truth_chains, fallback_candidates, modulator_chain
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 ASD_PRIMARY = REPO_ROOT / "vendor" / "deepallo-main" / "source_data" / "ASD_Release_202309_AS.txt"
@@ -54,13 +53,9 @@ def read_manifest(path: Path) -> list[Entry]:
 
 
 def _all_asd_paths() -> list[Path]:
-    paths: list[Path] = []
-    paths.append(ASD_PRIMARY)
-    # same-dir token swap if exists
-    if ASD_PRIMARY.name.endswith("202309_AS.txt"):
-        paths.append(ASD_PRIMARY.with_name(ASD_PRIMARY.name.replace("202309", "201909")))
-    for p in ASD_FALLBACKS:
-        paths.append(p)
+    paths: list[Path] = [ASD_PRIMARY]
+    paths.extend(fallback_candidates(ASD_PRIMARY))
+    paths.extend(ASD_FALLBACKS)
     # de-duplicate while preserving order
     seen = set()
     uniq: list[Path] = []
@@ -70,41 +65,6 @@ def _all_asd_paths() -> list[Path]:
         seen.add(p)
         uniq.append(p)
     return uniq
-
-
-def available_truth_chains(pdb_id: str, paths: Sequence[Path]) -> set[str]:
-    chains: set[str] = set()
-    for path in paths:
-        if not path.exists():
-            continue
-        try:
-            for raw in path.read_text(encoding="utf-8").splitlines()[1:]:
-                cols = raw.split("\t")
-                if len(cols) < 5 or cols[4].upper() != pdb_id.upper():
-                    continue
-                tail = (cols[-1] or "").replace("\r", "")
-                for m in re.finditer(r"Chain\s+([A-Za-z0-9])\s*:", tail):
-                    chains.add(m.group(1))
-        except Exception:
-            continue
-    return chains
-
-
-def modulator_chain(pdb_id: str, paths: Sequence[Path]) -> str | None:
-    for path in paths:
-        if not path.exists():
-            continue
-        try:
-            for raw in path.read_text(encoding="utf-8").splitlines()[1:]:
-                cols = raw.split("\t")
-                if len(cols) < 8 or cols[4].upper() != pdb_id.upper():
-                    continue
-                val = (cols[7] or "").strip()
-                if val:
-                    return val
-        except Exception:
-            continue
-    return None
 
 
 def recommend_chain(current: str, avail: set[str], mod: str | None) -> str | None:
@@ -133,7 +93,7 @@ def main() -> int:
     fixed_lines: list[str] = []
     print("spec\tchains\tmod_chain\trecommended\tstatus")
     for e in entries:
-        avail = available_truth_chains(e.pdb, asd_paths)
+        avail = collect_truth_chains(e.pdb, asd_paths)
         mod = modulator_chain(e.pdb, asd_paths)
         rec = recommend_chain(e.chain, avail, mod)
         status = "ok" if rec == e.chain else ("fixed" if rec else "no_truth")
@@ -160,7 +120,7 @@ def main() -> int:
 
         expanded_lines: list[str] = []
         for pdb in order:
-            avail = available_truth_chains(pdb, asd_paths)
+            avail = collect_truth_chains(pdb, asd_paths)
             if avail:
                 for ch in sorted(avail):
                     expanded_lines.append(f"{pdb}:{ch}")
