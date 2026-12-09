@@ -24,7 +24,6 @@
 
 ### Supporting Documentation
 - **`PAPER_RELATIONSHIP_DOCUMENTATION.md`** - Naming conventions and architecture comparison
-- **`bckh.md`** - Background research notes
 - **`ETHICS_TEMPLATE.md`** - Ethics statement template
 
 ### Archive
