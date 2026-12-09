@@ -1,61 +1,31 @@
-# AlloFlow — Project Overview
+# AlloFlow
 
-AlloFlow is an exploration of allosteric-pocket discovery via two complementary modes:
+AlloFlow is a research proof of concept for studying how conformational changes affect predicted allosteric pockets in proteins. It uses DeepAllo as an upstream baseline.
 
-- **AlloFlow-Lite (NMA)** — the current focus. Uses ANM-generated conformer ensembles plus the vendored DeepAllo predictor, with cross-conformer aggregation and ranking tweaks.
-- **AlloFlow-Full (flow/diffusion)** — a research hypothesis around learned ensemble generation; no public checkpoint yet.
+- **AlloFlow-Lite (NMA)** adds conformer sampling, cross-conformer aggregation, ranking, and evaluation around the baseline.
+- **AlloFlow-Full (flow/diffusion)** is a research hypothesis for learned ensemble generation. This repository does not include a public Full checkpoint.
 
-## Quick Links
+The Phase 0 benchmark is intended to test whether the ensemble approach improves on single-structure predictions. See the [research log](research_paper/progress.md) for the recorded experiments and their scope.
 
-- 📘 Lite Phase-0 playbook (setup, automation, tuning): [`docs/LITE_PHASE0.md`](docs/LITE_PHASE0.md)
-- 📄 Lite methodology background: [`docs/METHODS_LITE.md`](docs/METHODS_LITE.md)
-- 🧭 Research log & decisions: [`research_paper/progress.md`](research_paper/progress.md)
-- 📑 Hypotheses & protocols: [`docs/PROTOCOLS.md`](docs/PROTOCOLS.md)
-- 🧬 Vendor baseline (DeepAllo, GPLv3): [`vendor/deepallo-main/`](vendor/deepallo-main)
+## Where to start
 
-## Current Focus (October 2025)
+- [Lite Phase 0 playbook](docs/LITE_PHASE0.md) documents the research environment, model assets, and benchmark.
+- [Lite methodology](docs/METHODS_LITE.md) explains the approach.
+- [Protocols](docs/PROTOCOLS.md) tracks hypotheses and experimental plans.
+- [`alloflow_lite/`](alloflow_lite) contains the project code. [`vendor/deepallo-main/`](vendor/deepallo-main) contains the GPLv3 upstream baseline.
 
-- **Phase‑1 “Topo & Generalisation” push:** Move beyond Phase‑0 parity and turn Lite (NMA) into a publishable, state-of-the-art ensemble method. Priorities: richer topology on actual pocket geometry, calibrated rankers, and robust cross-target validation (train vs DeepAllo test set). We now mirror the vendor’s multitask (MTL) dataset exactly by reading `data/deepallo_train_ids_chains.txt` / `data/deepallo_test_ids_chains.txt` (PDB:CHAIN manifest) and running evaluations with `--no-auto-chain`.
-- **Scientific hypotheses under test:** Do learned weights over multi-conformer fpocket + 3‑D persistent homology features lift top‑1/3 performance on unseen proteins? Can diagnostics (per-cluster conformer contributions, PH variance) explain failures and guide feature gating?
-- **Documentation & reproducibility upgrades:** Fold PoC/Base learnings into a single “AlloFlow” stack, keep automation scripts authoritative, and log every experiment in `research_paper/progress_core.md`.
+The benchmark setup depends on external models and native tools. The workflow is documented in the playbook and was not run end to end for this README.
 
-## Getting Started (Lite)
+## Branches
 
-1. Follow the environment + dependency steps in the [Lite Phase-0 playbook](docs/LITE_PHASE0.md#1-environment-setup).
-2. Run the one-shot automation (truth → benchmark → evaluation) as described in the [workflow section](docs/LITE_PHASE0.md#2-phase-0-automation-workflow).
-3. Inspect `test_results/phase0_eval.json` and the Parquet feature tables; log findings in `research_paper/progress.md`.
+You are viewing `rollback-09dc3a6`, a separate line of development from Oct 12–13, 2025 that adds chain-scoped ANM, vendor preprocessing and topology gating experiments (Phase 1 work). It diverged from the default `main` branch and has not been merged.
 
-## Phase-0 Automation at a Glance
+## Credits and licensing
 
-```bash
-PYTHONPATH=$PWD python scripts/run_phase0_autoeval.py
-```
+AlloFlow builds on the work of others:
 
-- Outputs: `test_results/{ground_truth,vendor_deepallo,POC_alloflow,features}/`, summary metrics in `test_results/phase0_eval.json`.
-- Default ANM ensemble: 8 conformers covering ± displacements of the lowest four non-trivial modes (original structure retained unless `--no-original` is set).
-- Optional flags: `--targets-file data/deepallo_train_ids_chains.txt --no-auto-chain` reproduce the vendor MTL train cohort one chain per PDB; use `data/deepallo_test_ids_chains.txt` for held-out evaluation. The `--cpu`, `--local`, and `--targets` overrides remain for constrained runs.
-- Dev hook: automation internals now live in `alloflow_lite/automation/{targets,truths,phase0,reports}.py`, so you can script custom sweeps without cloning the CLI.
+- **DeepAllo** (Moaaz Khokhar, Ozlem Keskin, Attila Gursoy; [paper](https://doi.org/10.1093/bioinformatics/btaf294)) is the upstream baseline. Its code is vendored unmodified under [`vendor/deepallo-main/`](vendor/deepallo-main) and is licensed under GPLv3. AlloFlow-Lite wraps it and does not claim it.
+- Pocket detection uses **fpocket**, conformer generation uses **ProDy** (ANM), and the scoring head uses **AutoGluon** and a ProtBERT language model. These are external tools with their own licenses.
+- The conformer-ensemble aggregation, evaluation scripts and research log in `alloflow_lite/`, `scripts/` and `research_paper/` are original work in this repository.
 
-### Vendor-Aligned Preprocessing (optional)
-
-To reproduce DeepAllo’s 1–4 preprocessing (PasserRank lineage) without pickle files:
-
-```bash
-PYTHONPATH=$PWD python scripts/run_vendor_preprocess.py \
-  --out-root data/vendor_prep --pdb-dir data/pdbs \
-  --distance-thresh 10 --identity-thresh 0.25 --n-atoms 9
-```
-
-This emits JSON artifacts under `data/vendor_prep/` (`pdb_info.json`, `pdb_distance.json`, `pdb_diverse.json`, `featurized/<PDB>.json`). Add `--emit-pickle` to also write `.pkl` files alongside JSON for easier sharing.
-It mirrors vendor rules (single modulator chain; resolution≤3Å unless `--skip-resolution`; nearest‑pocket positive and ≥9‑atom rule) while staying compatible with our environment.
-  
-
-## Contribution Notes
-
-- Respect the vendored DeepAllo licensing (GPLv3) when redistributing artefacts.
-- Keep Phase-0 tweaks reproducible: document changes in `research_paper/progress.md`, and prefer scripts over notebooks for automation.
-- For larger architectural ideas (Lite upgrades, Full-mode hypotheses), start with an entry in `docs/PROTOCOLS.md` and link to supporting experiments.
-
----
-
-Questions or TODOs? Check `task.md` or open an issue in the research log.
+Results in the research log come from small evaluation sets and are exploratory, as described in [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md).
